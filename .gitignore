@@ -1,0 +1,24 @@
+node_modules/
+dist/
+target/
+*.log
+.DS_Store
+Thumbs.db
+.vite/
+*.tsbuildinfo
+
+# 游戏构建产物由 build:games 生成，不提交
+apps/client/public/games/
+
+# Tauri 生成物
+apps/client/src-tauri/gen/
+apps/client/src-tauri/target/
+
+# 后端本地数据库
+*.db
+*.db-shm
+*.db-wal
+
+# 本地临时文件
+.cleanup-list.json
+.game-ids.json

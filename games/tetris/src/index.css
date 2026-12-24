@@ -1,0 +1,390 @@
+:root {
+  --ink: #e9efff;
+  --muted: #7c8cb8;
+  --line: rgba(96, 134, 224, 0.22);
+  --panel: rgba(10, 17, 36, 0.55);
+  --cyan: #38e8ff;
+  --violet: #bd7bff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #04060e;
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  user-select: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+.app {
+  position: relative;
+  height: 100%;
+}
+
+.app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, transparent 42%, rgba(2, 4, 10, 0.78) 100%);
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.brand {
+  position: absolute;
+  top: 26px;
+  left: 32px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand p {
+  margin: 6px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.5em;
+  color: var(--muted);
+}
+
+.side {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 166px;
+}
+
+.side-left {
+  left: 32px;
+}
+
+.side-right {
+  right: 32px;
+}
+
+.panel {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: opacity 0.2s ease;
+}
+
+.panel-dim {
+  opacity: 0.42;
+}
+
+.label {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 8px;
+}
+
+.preview-next {
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.mini {
+  display: grid;
+  gap: 2px;
+}
+
+.mini span {
+  border-radius: 3px;
+}
+
+.dash {
+  color: var(--muted);
+  letter-spacing: 0.2em;
+}
+
+.keys ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keys li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.keys em {
+  font-style: normal;
+  margin-left: auto;
+}
+
+kbd {
+  min-width: 20px;
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cdd8f6;
+  font-family: inherit;
+  font-size: 10px;
+  text-align: center;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+}
+
+.stat strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  text-shadow: 0 0 18px rgba(56, 232, 255, 0.35);
+}
+
+.touch {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.touch button {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(13, 21, 42, 0.72);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  touch-action: none;
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
+}
+
+.touch button:active {
+  transform: scale(0.93);
+  background: rgba(56, 232, 255, 0.18);
+}
+
+.touch button.wide {
+  width: 70px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 6, 14, 0.6);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+
+.dialog {
+  padding: 32px 46px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(10, 16, 34, 0.88);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+.dialog h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+
+.result {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.result strong {
+  color: var(--cyan);
+  font-size: 16px;
+}
+
+.primary {
+  margin-top: 20px;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cyan), #6f8bff, var(--violet));
+  color: #04060e;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.primary:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 860px) {
+  .brand {
+    top: 14px;
+    left: 16px;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+    letter-spacing: 0.3em;
+  }
+
+  .brand p {
+    font-size: 8px;
+    letter-spacing: 0.3em;
+  }
+
+  .side {
+    top: 58px;
+    width: auto;
+    transform: none;
+  }
+
+  .side-left {
+    left: 14px;
+  }
+
+  .side-right {
+    right: 14px;
+    align-items: flex-end;
+  }
+
+  .keys {
+    display: none;
+  }
+
+  .panel {
+    padding: 8px 10px;
+    border-radius: 11px;
+  }
+
+  .stats {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .stat {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 9px;
+  }
+
+  .stat .label {
+    font-size: 8px;
+  }
+
+  .stat strong {
+    font-size: 13px;
+  }
+
+  .preview {
+    min-height: 32px;
+    margin-top: 6px;
+  }
+
+  .preview-next {
+    gap: 8px;
+  }
+
+  .touch {
+    bottom: 12px;
+    gap: 6px;
+  }
+
+  .touch button {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .touch button.wide {
+    width: 58px;
+    font-size: 9px;
+  }
+
+  .dialog {
+    padding: 24px 30px;
+  }
+}

@@ -1,0 +1,500 @@
+:root {
+  --gold: #e9c684;
+  --gold-dim: #b9924f;
+  --ink: #070b14;
+  --panel: rgba(9, 14, 24, 0.72);
+  --panel-border: rgba(233, 198, 132, 0.22);
+  --text: #eef2f8;
+  --muted: #93a0b8;
+  --green: #35c98a;
+  --red: #ef5b5b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ink);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+}
+
+.app canvas {
+  display: block;
+  touch-action: none;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  padding: 18px 22px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 45%, #101a2c 0%, #05080f 70%);
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(233, 198, 132, 0.2);
+  border-top-color: var(--gold);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hud button {
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.hud button:hover:not(:disabled) {
+  background: rgba(233, 198, 132, 0.16);
+  border-color: rgba(233, 198, 132, 0.55);
+}
+
+.hud button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.hud button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+.topbar {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 15px;
+  color: var(--gold);
+}
+
+.brand-mark {
+  color: var(--gold);
+}
+
+.stats {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stats span {
+  white-space: nowrap;
+}
+
+.ghost {
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- seats */
+
+.seat {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 10px;
+  min-width: 186px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  pointer-events: auto;
+}
+
+.seat.active {
+  border-color: rgba(233, 198, 132, 0.75);
+  box-shadow: 0 0 0 1px rgba(233, 198, 132, 0.25), 0 8px 32px rgba(233, 198, 132, 0.15);
+}
+
+.seat.out {
+  opacity: 0.55;
+}
+
+/* 左右两块玩家面板贴着牌桌左右边沿：牌桌撑满屏幕高度，所以桌沿在 50% ± 50vh 处 */
+.seat-left {
+  top: 50%;
+  left: max(16px, calc(50% - 50vh - 208px));
+  transform: translateY(-50%);
+}
+
+.seat-right {
+  top: 50%;
+  right: max(16px, calc(50% - 50vh - 208px));
+  transform: translateY(-50%);
+}
+
+/* 我的面板贴着牌桌下方边沿、水平居中；做成一条紧凑的单行 */
+.seat-me {
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  min-width: 0;
+  padding: 6px 14px 6px 8px;
+  gap: 8px;
+}
+
+.seat-me .ava {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.seat-me .seat-body {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.seat-me .seat-name {
+  font-size: 13px;
+}
+
+.seat-me .seat-cards {
+  font-size: 12px;
+}
+
+.ava {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: #0b1220;
+  background: linear-gradient(160deg, #e9c684, #c79a4e);
+}
+
+.ava[data-ava="1"] {
+  background: linear-gradient(160deg, #ff9c74, #e8613c);
+}
+
+.ava[data-ava="2"] {
+  background: linear-gradient(160deg, #6fe0b4, #33c08b);
+}
+
+.ava.me {
+  background: linear-gradient(160deg, #8fc0ff, #4f8cff);
+}
+
+.seat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.seat-name {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge {
+  display: none;
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #1a1206;
+  background: var(--gold);
+  letter-spacing: 0.08em;
+}
+
+.seat.is-landlord .badge {
+  display: inline-block;
+}
+
+.seat-cards {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.seat-cards .count {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.bubble {
+  position: absolute;
+  top: -14px;
+  right: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(233, 198, 132, 0.92);
+  color: #150e02;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  white-space: nowrap;
+}
+
+.bubble.show {
+  opacity: 1;
+  transform: translateY(-6px);
+}
+
+/* ---------------------------------------------------------------- bottom UI */
+
+/* 状态文字挪到顶栏里，底部只留操作栏和「你」面板 */
+.topbar .status {
+  font-size: 12px;
+  color: var(--gold);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 12px;
+  border-left: 1px solid rgba(233, 198, 132, 0.25);
+}
+
+.actionbar,
+.bidbar {
+  position: absolute;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.actionbar.hidden,
+.bidbar.hidden {
+  display: none;
+}
+
+.action,
+.bid {
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 11px;
+  letter-spacing: 0.04em;
+}
+
+.action.play {
+  background: linear-gradient(160deg, #f0cf92, #c79a4e);
+  color: #1a1206;
+  border-color: transparent;
+}
+
+.action.play:hover:not(:disabled) {
+  background: linear-gradient(160deg, #ffe3ae, #d8a95a);
+}
+
+.action.pass {
+  color: #dfe6f2;
+}
+
+.action.hint {
+  color: var(--muted);
+}
+
+.bid-label {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 6px 0 10px;
+}
+
+/* ---------------------------------------------------------------- toast & modal */
+
+.toast {
+  position: absolute;
+  left: 26px;
+  top: 26px;
+  transform: translateY(-8px);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(9, 14, 24, 0.88);
+  border: 1px solid var(--panel-border);
+  color: var(--gold);
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast.warn {
+  color: #ffd0a8;
+  border-color: rgba(239, 91, 91, 0.5);
+}
+
+.modal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 7, 12, 0.62);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-card {
+  min-width: 320px;
+  padding: 26px 30px 22px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(18, 26, 40, 0.98), rgba(9, 14, 24, 0.98));
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+.modal-card h2 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+
+.modal-card .sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.scores {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+}
+
+.scores li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.scores b {
+  font-size: 20px;
+}
+
+.scores .up {
+  color: var(--green);
+}
+
+.scores .down {
+  color: var(--red);
+}
+
+.fatal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  padding: 40px;
+  background: #070b14;
+  color: #ffb4a8;
+  pointer-events: auto;
+}
+
+.fatal pre {
+  white-space: pre-wrap;
+  color: #cbd5e6;
+  font-size: 12px;
+}
+
+@media (max-width: 820px) {
+  .seat {
+    min-width: 132px;
+    padding: 8px 10px;
+  }
+  .seat-left,
+  .seat-right {
+    top: 50%;
+  }
+  .topbar .status {
+    display: none;
+  }
+  .action,
+  .bid {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+}
+

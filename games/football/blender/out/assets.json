@@ -1,0 +1,272 @@
+{
+  "units": "m",
+  "forward_axis_blender": "-Y",
+  "up_axis_blender": "+Z",
+  "player": {
+    "objects": {
+      "ArmL": {
+        "verts": 60,
+        "tris": 116,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "GloveL": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "HandL": {
+        "verts": 72,
+        "tris": 140,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "SleeveTrimL": {
+        "verts": 20,
+        "tris": 36,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "ArmR": {
+        "verts": 60,
+        "tris": 116,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "GloveR": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "HandR": {
+        "verts": 72,
+        "tris": 140,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "SleeveTrimR": {
+        "verts": 20,
+        "tris": 36,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "Head": {
+        "verts": 200,
+        "tris": 396,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "BrowL": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "BrowR": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "EarL": {
+        "verts": 72,
+        "tris": 140,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "EarR": {
+        "verts": 72,
+        "tris": 140,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "EyeL": {
+        "verts": 72,
+        "tris": 140,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "EyeR": {
+        "verts": 72,
+        "tris": 140,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "Fringe": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "Hair": {
+        "verts": 127,
+        "tris": 234,
+        "boundary_edges": 18,
+        "nonmanifold_edges": 0
+      },
+      "HairSideL": {
+        "verts": 72,
+        "tris": 140,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "HairSideR": {
+        "verts": 72,
+        "tris": 140,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "Neck": {
+        "verts": 20,
+        "tris": 36,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "Hips": {
+        "verts": 36,
+        "tris": 68,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "WaistBand": {
+        "verts": 28,
+        "tris": 52,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "LegL": {
+        "verts": 60,
+        "tris": 116,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "BootL": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "SockBandL": {
+        "verts": 20,
+        "tris": 36,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "SoleL": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "LegR": {
+        "verts": 60,
+        "tris": 116,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "BootR": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "SockBandR": {
+        "verts": 20,
+        "tris": 36,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "SoleR": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "Torso": {
+        "verts": 60,
+        "tris": 116,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "ChestStripeL": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "ChestStripeR": {
+        "verts": 48,
+        "tris": 92,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "Collar": {
+        "verts": 28,
+        "tris": 52,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      }
+    },
+    "tris_total": 3694,
+    "height_m": 1.84,
+    "nodes": [
+      "PlayerRoot",
+      "ArmL",
+      "GloveL",
+      "HandL",
+      "SleeveTrimL",
+      "ArmR",
+      "GloveR",
+      "HandR",
+      "SleeveTrimR",
+      "Head",
+      "BrowL",
+      "BrowR",
+      "EarL",
+      "EarR",
+      "EyeL",
+      "EyeR",
+      "Fringe",
+      "Hair",
+      "HairSideL",
+      "HairSideR",
+      "Neck",
+      "Hips",
+      "WaistBand",
+      "LegL",
+      "BootL",
+      "SockBandL",
+      "SoleL",
+      "LegR",
+      "BootR",
+      "SockBandR",
+      "SoleR",
+      "Torso",
+      "ChestStripeL",
+      "ChestStripeR",
+      "Collar"
+    ]
+  },
+  "ball": {
+    "stats": {
+      "verts": 60,
+      "tris": 116,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    "radius_m": 0.115,
+    "faces": 32
+  },
+  "files": {
+    "player.glb": {
+      "bytes": 126972,
+      "md5": "da8047f817e3e11b27093437a7790762"
+    },
+    "ball.glb": {
+      "bytes": 21408,
+      "md5": "6227d395ac914461cf47b7fc2f3b0139"
+    }
+  }
+}

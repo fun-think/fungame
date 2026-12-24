@@ -1,0 +1,25 @@
+{
+  "name": "fungame",
+  "version": "0.1.0",
+  "private": true,
+  "description": "趣游盒子 — 22 款 3D 网页游戏合集（Tauri 2 + React 19 + Three.js）",
+  "packageManager": "pnpm@10.23.0",
+  "scripts": {
+    "dev": "pnpm --filter @fungame/client dev",
+    "dev:shell": "pnpm --filter @fungame/client dev",
+    "dev:game": "node scripts/dev-game.mjs",
+    "build:game": "node scripts/build-games.mjs --only",
+    "build:games": "node scripts/build-games.mjs",
+    "build:shell": "pnpm --filter @fungame/client build",
+    "build:web": "pnpm build:games && pnpm build:shell",
+    "preview": "pnpm --filter @fungame/client preview",
+    "typecheck": "pnpm --filter @fungame/client typecheck",
+    "tauri:dev": "pnpm --filter @fungame/client tauri dev",
+    "tauri:build": "pnpm --filter @fungame/client tauri build",
+    "server:dev": "cargo run --manifest-path apps/server/Cargo.toml",
+    "shots": "node scripts/capture-covers.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

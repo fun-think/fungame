@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "games/*"
+  - "packages/*"
+
+onlyBuiltDependencies:
+  - esbuild
+  - "@swc/core"
+  - sharp

@@ -1,0 +1,21 @@
+背景视差素材来源
+================
+
+原始素材：Hills Scenery Background, seamless
+作者：tigitalart
+来源：https://opengameart.org/content/hills-scenery-background-seamless
+文件：https://opengameart.org/sites/default/files/hills_scenery_background.zip
+授权：CC0 1.0 Universal（公共领域贡献，无需署名，可商用）
+      https://creativecommons.org/publicdomain/zero/1.0/
+
+原始包内共 5 层 PNG（2560x1440）：sky / clouds / background_hills / middle_part / foreground。
+本项目只用了其中 3 层地形剪影，并做了如下加工（见 tools/make_layers.py）：
+
+  background_hills.png -> layer-hills.png   远山，调成淡蓝，雾 0.34→0.62
+  middle_part.png      -> layer-mid.png     中景，调成淡青，雾 0.20→0.42
+  foreground.png       -> layer-forest.png  近景林带，调成绿，雾 0.10→0.26
+
+加工内容：只裁行（保留整幅宽度，因此水平无缝平铺特性不变）、按亮度比例换成项目
+调色板、烘焙空气透视雾、底部 alpha 渐隐（避免矩形硬边）。剪影形状未改动。
+
+未采用：sky.png（用项目自带的渐变天穹，与雾色更一致）、clouds.png（本需求要求去掉白云）。

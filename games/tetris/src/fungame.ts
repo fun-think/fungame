@@ -1,0 +1,50 @@
+import { createGameBridge } from "@fungame/game-sdk";
+import type { PlayState } from "@fungame/shared-types";
+import type { TetrisEngine } from "./game/engine";
+
+/**
+ * 俄罗斯方块 3D：游戏状态由 TetrisEngine（非 zustand）维护，
+ * 这里通过 engine.subscribe 订阅快照并转发给宿主。
+ */
+export const bridge = createGameBridge("tetris");
+
+let current: TetrisEngine | null = null;
+let lastState: PlayState | null = null;
+let lastScore = -1;
+let overReported = false;
+
+export function attachTetrisBridge(engine: TetrisEngine): void {
+  if (current === engine) return;
+  current = engine;
+  lastState = null;
+  lastScore = -1;
+  overReported = false;
+
+  const sync = () => {
+    if (current !== engine) return;
+    const snap = engine.getSnapshot();
+    const state: PlayState = snap.status === "playing" ? "playing" : snap.status === "paused" ? "paused" : "over";
+    if (state !== lastState) {
+      lastState = state;
+      bridge.setState(state);
+    }
+    if (snap.score !== lastScore) {
+      lastScore = snap.score;
+      bridge.reportScore(snap.score, undefined, { lines: snap.lines, level: snap.level });
+    }
+    if (state === "over" && !overReported) {
+      overReported = true;
+      bridge.reportGameOver({ score: snap.score, extra: { lines: snap.lines, level: snap.level } });
+    }
+  };
+
+  engine.subscribe(sync);
+  sync();
+
+  bridge.onCommand((command) => {
+    if (current !== engine) return;
+    const status = engine.getSnapshot().status;
+    if (command.type === "pause" && status === "playing") engine.togglePause();
+    else if (command.type === "resume" && status === "paused") engine.togglePause();
+  });
+}

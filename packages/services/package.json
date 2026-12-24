@@ -1,0 +1,14 @@
+{
+  "name": "@fungame/services",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@fungame/game-registry": "workspace:*",
+    "@fungame/platform": "workspace:*",
+    "@fungame/shared-types": "workspace:*"
+  }
+}

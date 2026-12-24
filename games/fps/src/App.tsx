@@ -1,0 +1,145 @@
+import { Canvas } from "@react-three/fiber";
+import { ACESFilmicToneMapping } from "three";
+import { useEffect, useRef, useState } from "react";
+import { audio } from "./game/audio";
+import { GameScene } from "./game/GameScene";
+import { installDebugApi } from "./game/debug";
+import { inputState, InputManager } from "./game/input";
+import { useGameStore } from "./game/store";
+import { DebugPanel } from "./ui/DebugPanel";
+import { HUD } from "./ui/HUD";
+import { Screens } from "./ui/Screens";
+
+export default function App() {
+  const phase = useGameStore((state) => state.phase);
+  const runId = useGameStore((state) => state.runId);
+  const masterVolume = useGameStore((state) => state.settings.masterVolume);
+  const lockTargetRef = useRef<HTMLDivElement>(null);
+  const inputManagerRef = useRef<InputManager | null>(null);
+  const [lockError, setLockError] = useState<string | null>(null);
+
+  useEffect(() => {
+    installDebugApi();
+  }, []);
+
+  useEffect(() => {
+    audio.setMasterVolume(masterVolume);
+  }, [masterVolume]);
+
+  useEffect(() => {
+    audio.setGamePhase(phase);
+  }, [phase]);
+
+  useEffect(() => {
+    const target = lockTargetRef.current;
+    if (!target) return;
+    const manager = new InputManager(target);
+    manager.attach();
+    inputManagerRef.current = manager;
+    const unsubscribe = manager.onLockChange((locked) => {
+      if (locked) return;
+      const current = useGameStore.getState().phase;
+      if (current === "playing" || current === "countdown") {
+        inputState.clear();
+        useGameStore.getState().pause();
+      }
+    });
+    return () => {
+      unsubscribe();
+      manager.detach();
+      inputManagerRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const manager = inputManagerRef.current;
+    if (!manager) return;
+    // A results/title effect may flush after the user has already started a new
+    // run. Never release the new run's pointer lock based on a stale phase.
+    if (useGameStore.getState().phase !== phase) return;
+    if (phase === "title" || phase === "results") {
+      manager.exitLock();
+      inputState.clear();
+    } else if (phase === "paused") {
+      inputState.clear();
+      manager.exitLock();
+    }
+  }, [phase]);
+
+  useEffect(() => {
+    // Gamepad-resumed sessions intentionally run without Pointer Lock, so
+    // window focus loss needs its own pause guard.
+    const pauseIfRunning = () => {
+      const current = useGameStore.getState().phase;
+      if (current === "playing" || current === "countdown") {
+        useGameStore.getState().pause();
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) pauseIfRunning();
+    };
+    window.addEventListener("blur", pauseIfRunning);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.removeEventListener("blur", pauseIfRunning);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
+
+  const inGame = phase === "playing" || phase === "countdown";
+
+  const enterGame = async (mode: "start" | "resume") => {
+    const manager = inputManagerRef.current;
+    if (!manager) {
+      setLockError("游戏尚未准备好，请稍后重试。");
+      return;
+    }
+    setLockError(null);
+    void audio.init().then(() => audio.setMasterVolume(useGameStore.getState().settings.masterVolume));
+    const locked = await manager.requestLock();
+    if (!locked) {
+      setLockError("鼠标锁定失败。请点击画面后重试，或检查浏览器是否允许 Pointer Lock。");
+      return;
+    }
+    if (mode === "resume") {
+      useGameStore.getState().resume();
+    } else {
+      useGameStore.getState().startRun();
+    }
+  };
+
+  const returnToTitle = () => {
+    inputManagerRef.current?.exitLock();
+    inputState.clear();
+    setLockError(null);
+    useGameStore.getState().returnToTitle();
+  };
+
+  return (
+    <div className={`app ${inGame ? "in-game" : ""}`}>
+      <div className="canvas-layer" ref={lockTargetRef} tabIndex={-1}>
+        <Canvas
+          shadows="percentage"
+          dpr={[1, 1.75]}
+          camera={{ fov: 75, near: 0.04, far: 220, position: [0, 1.65, 11.5] }}
+          gl={{ antialias: false, powerPreference: "high-performance" }}
+          onCreated={({ gl }) => {
+            gl.toneMapping = ACESFilmicToneMapping;
+            gl.toneMappingExposure = 1.35;
+          }}
+        >
+          {phase !== "title" && <GameScene key={runId} />}
+        </Canvas>
+      </div>
+      <HUD />
+      <Screens
+        onStart={() => void enterGame("start")}
+        onResume={() => void enterGame("resume")}
+        onRestart={() => void enterGame("start")}
+        onReturnTitle={returnToTitle}
+        lockError={lockError}
+      />
+      {import.meta.env.DEV && <DebugPanel />}
+    </div>
+  );
+}

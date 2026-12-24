@@ -1,0 +1,111 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: #080c16;
+  color: #e8eefc;
+  font-family: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.app {
+  position: relative;
+  height: 100%;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.score {
+  align-self: flex-start;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(10, 16, 30, 0.55);
+  border: 1px solid rgba(120, 200, 255, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+.score span {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #8ea6cc;
+}
+
+.score strong {
+  font-size: 26px;
+  line-height: 1;
+  color: #3ddc97;
+}
+
+.score em {
+  font-size: 12px;
+  font-style: normal;
+  color: #8ea6cc;
+}
+
+.panel {
+  pointer-events: auto;
+  max-width: 380px;
+  padding: 28px 32px;
+  text-align: center;
+  border-radius: 16px;
+  background: rgba(10, 16, 30, 0.72);
+  border: 1px solid rgba(120, 200, 255, 0.2);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.panel h1 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  color: #3ddc97;
+}
+
+.panel p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #b6c6e3;
+}
+
+.panel button {
+  padding: 10px 26px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #04120c;
+  background: linear-gradient(180deg, #56e8ab, #23b978);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.panel button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.hint {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: #7d8fae;
+}

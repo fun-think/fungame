@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#071b31" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="SKYSLIDE · 云端滑梯 — 用 React Three Fiber 打造的 3D 空中滑道竞速：在半空中向下滑，起跳、控制落点，接住下一段滑道。"
+    />
+    <title>SKYSLIDE · 云端滑梯</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #071b31;
+        overflow: hidden;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 16px;
+        color: #cfeaff;
+        font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        font-size: 11px;
+        background: radial-gradient(circle at 50% 38%, #124a7a 0%, #071b31 62%, #030c16 100%);
+        z-index: 100;
+        transition: opacity 0.6s ease;
+      }
+      #boot.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #boot .logo {
+        font-size: 40px;
+        font-weight: 900;
+        font-style: italic;
+        letter-spacing: 0.02em;
+        background: linear-gradient(110deg, #ffe27a, #ff7ab8 42%, #6fe4ff 78%, #fff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      #boot .bar {
+        width: 220px;
+        height: 3px;
+        border-radius: 99px;
+        background: rgba(120, 200, 255, 0.18);
+        overflow: hidden;
+      }
+      #boot .bar i {
+        display: block;
+        height: 100%;
+        width: 40%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, transparent, #6fe4ff, transparent);
+        animation: boot-scan 1.1s ease-in-out infinite;
+      }
+      @keyframes boot-scan {
+        0% {
+          transform: translateX(-120%);
+        }
+        100% {
+          transform: translateX(320%);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot">
+      <div class="logo">SKYSLIDE</div>
+      <div class="bar"><i></i></div>
+      <div id="boot-status">云端滑梯 · 正在组装滑道</div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
