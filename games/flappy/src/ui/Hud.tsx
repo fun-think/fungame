@@ -51,7 +51,7 @@ export function Hud({ onPrimary, onRestart, onToggleMute, onTogglePause }: HudPr
 
       {phase === "ready" && !paused ? (
         <div className="center fade">
-          <h1 className="title">FLAPPY 3D</h1>
+          <h1 className="title">WINGDASH 3D</h1>
           <p className="subtitle">穿过水管间隙，飞得越远越好</p>
           <div className="hint" onClick={onPrimary}>
             点击 / 按 <kbd>空格</kbd> 起飞

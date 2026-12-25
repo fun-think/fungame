@@ -43,20 +43,20 @@ Real in-game captures — 15 of the 22 games. The lobby is up top.
 | <img src="docs/images/neon-horde.jpg" alt="NEON HORDE gameplay" width="260" /><br/><sub><b>NEON HORDE</b> · Bullet-heaven roguelike</sub> | <img src="docs/images/last-shift.jpg" alt="LAST SHIFT gameplay" width="260" /><br/><sub><b>LAST SHIFT</b> · Wave-based FPS</sub> | <img src="docs/images/neon-breach.jpg" alt="NEON BREACH gameplay" width="260" /><br/><sub><b>NEON BREACH</b> · Third-person shooter</sub> |
 | <img src="docs/images/skyslide.jpg" alt="SKYSLIDE gameplay" width="260" /><br/><sub><b>SKYSLIDE</b> · Sky chute racing</sub> | <img src="docs/images/turbo-ring.jpg" alt="Turbo Ring gameplay" width="260" /><br/><sub><b>Turbo Ring</b> · 3D circuit racing</sub> | <img src="docs/images/blackwood.jpg" alt="BLACKWOOD gameplay" width="260" /><br/><sub><b>BLACKWOOD</b> · First-person horror escape</sub> |
 | <img src="docs/images/plant-defense.jpg" alt="Plant Defense gameplay" width="260" /><br/><sub><b>Plant Defense</b> · Lawn tower defense</sub> | <img src="docs/images/cubefall-3d.jpg" alt="CUBEFALL 3D Match-3 gameplay" width="260" /><br/><sub><b>CUBEFALL 3D Match-3</b> · Gem matching</sub> | <img src="docs/images/neon-league.jpg" alt="NEON LEAGUE gameplay" width="260" /><br/><sub><b>NEON LEAGUE</b> · 5-a-side football</sub> |
-| <img src="docs/images/cloud-ruins.jpg" alt="Cloud Ruins gameplay" width="260" /><br/><sub><b>Cloud Ruins</b> · 3D platform adventure</sub> | <img src="docs/images/angry-birds.jpg" alt="Angry Birds 3D gameplay" width="260" /><br/><sub><b>Angry Birds 3D</b> · Slingshot physics</sub> | <img src="docs/images/fruit-slice.jpg" alt="Fruit Slice 3D gameplay" width="260" /><br/><sub><b>Fruit Slice 3D</b> · 3D fruit ninja</sub> |
-| <img src="docs/images/neon-runner.jpg" alt="Neon Runner gameplay" width="260" /><br/><sub><b>Neon Runner</b> · Endless parkour</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D Roll &amp; Roll gameplay" width="260" /><br/><sub><b>3D Roll &amp; Roll</b> · Marble platformer</sub> | <img src="docs/images/flappy-3d.jpg" alt="Flappy 3D gameplay" width="260" /><br/><sub><b>Flappy 3D</b> · Low-poly flyer</sub> |
+| <img src="docs/images/cloud-ruins.jpg" alt="Cloud Ruins gameplay" width="260" /><br/><sub><b>Cloud Ruins</b> · 3D platform adventure</sub> | <img src="docs/images/slingshot-birds.jpg" alt="Slingshot Birds 3D gameplay" width="260" /><br/><sub><b>Slingshot Birds 3D</b> · Slingshot physics</sub> | <img src="docs/images/fruit-slice.jpg" alt="Fruit Slice 3D gameplay" width="260" /><br/><sub><b>Fruit Slice 3D</b> · 3D fruit slicing</sub> |
+| <img src="docs/images/neon-runner.jpg" alt="Neon Runner gameplay" width="260" /><br/><sub><b>Neon Runner</b> · Endless parkour</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D Roll &amp; Roll gameplay" width="260" /><br/><sub><b>3D Roll &amp; Roll</b> · Marble platformer</sub> | <img src="docs/images/wingdash-3d.jpg" alt="WINGDASH 3D gameplay" width="260" /><br/><sub><b>WINGDASH 3D</b> · Low-poly flyer</sub> |
 
 ## Games
 
 | # | Game | Genre | Input | Scoring |
 | - | ---- | ----- | ----- | ------- |
 | 1 | **3D Roll & Roll** — physics marble platformer | Arcade | KB / Mouse / Gamepad | Coins |
-| 2 | **Angry Birds 3D** — slingshot physics destruction | Arcade | Mouse / Touch | High score |
-| 3 | **CUBEFALL · 3D Cube** — speedrun a 3×3 Rubik's Cube | Puzzle | Keyboard / Mouse | Time (lower is better) |
-| 4 | **Flappy 3D** — low-poly one-button flyer | Arcade | Keyboard / Mouse / Touch | High score |
+| 2 | **Slingshot Birds 3D** — slingshot physics destruction | Arcade | Mouse / Touch | High score |
+| 3 | **CUBEFALL · 3D Cube** — speedrun a 3×3 twisty cube | Puzzle | Keyboard / Mouse | Time (lower is better) |
+| 4 | **WINGDASH 3D** — low-poly one-button flyer | Arcade | Keyboard / Mouse / Touch | High score |
 | 5 | **NEON LEAGUE** — top-down 3D 5-a-side football | Sports | Keyboard / Mouse | Goals |
 | 6 | **LAST SHIFT** — wave-based FPS in an industrial warehouse | Shooter | KB / Mouse / Gamepad | High score |
-| 7 | **Fruit Slice 3D** — 3D fruit ninja with combos | Arcade | Mouse / Touch | High score |
+| 7 | **Fruit Slice 3D** — 3D fruit slicing with combos | Arcade | Mouse / Touch | High score |
 | 8 | **CUBEFALL 3D Match-3** — N×N×N gem matching | Puzzle | Keyboard / Mouse | High score |
 | 9 | **BLACKWOOD · B3 Quarantine** — first-person horror escape | Horror | Keyboard / Mouse | Progress (5 fuses) |
 | 10 | **Jump Jump 3D** — charge and leap with perfect combos | Arcade | Keyboard / Mouse / Touch | High score |
@@ -68,10 +68,10 @@ Real in-game captures — 15 of the 22 games. The lobby is up top.
 | 16 | **SKYSLIDE** — glass-ball sky chute racing (12 tracks) | Sports | KB / Mouse / Touch | High score |
 | 17 | **3D Snake** — the classic, reborn in 3D | Arcade | Keyboard / Mouse | High score |
 | 18 | **8-Ball Pool** — 3D pool vs AI or local 2P | Sports | Keyboard / Mouse | Casual (unranked) |
-| 19 | **CUBEFALL · 3D Tetris** — fixed-perspective 3D Tetris | Puzzle | Keyboard / Touch | High score |
+| 19 | **CUBEFALL · 3D Block Drop** — fixed-perspective 3D block stacking | Puzzle | Keyboard / Touch | High score |
 | 20 | **NEON HORDE** — top-down bullet-heaven roguelike | Action | Keyboard / Touch | High score |
 | 21 | **NEON BREACH** — third-person wave shooter | Shooter | KB / Mouse / Gamepad | High score |
-| 22 | **Plant Defense** — 9×5 lawn tower defense, 3 levels | Action | Mouse / Keyboard | Levels cleared |
+| 22 | **Plant Defense** — 9×5 lawn tower defense, 4 levels | Action | Mouse / Keyboard | Levels cleared |
 
 Every game also ships a cover, two screenshots and a how-to-play card inside the app.
 

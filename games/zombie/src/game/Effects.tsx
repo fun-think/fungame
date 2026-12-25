@@ -1,9 +1,8 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { SCENERY, laneZ } from "./config";
-import { normalizeModel } from "./Model";
+import { laneZ } from "./config";
+import { createBulletModel, createMowerModel, createSunModel } from "./procedural";
 import { useGameStore } from "./store";
 import type { MowerEntity, ProjectileEntity, SunEntity } from "./types";
 
@@ -13,11 +12,10 @@ const SUN_GLOW = 1.8;
 let sunGlowTexture: THREE.Texture | undefined;
 
 /**
- * 贴在 td_sun 外面的暖黄柔光。
+ * 贴在太阳球外面的暖黄柔光。
  *
- * 用普通混合而不是叠加混合：叠加的暖黄压在绿草坪上会一路冲到黄绿，
- * 之前那圈「亮绿色光圈」就是这么来的。这里从中心到边缘单调衰减，
- * 中间不出现先变暗再透明的色带，所以不会看出一个环。
+ * 用普通混合而不是叠加混合：叠加的暖黄压在绿草坪上会一路冲到黄绿；
+ * 这里从中心到边缘单调衰减，中间不出现先变暗再透明的色带，所以不会看出一个环。
  */
 function createSunGlowTexture() {
   const size = 256;
@@ -45,25 +43,7 @@ function createSunGlowTexture() {
 
 function SunView({ entity }: { entity: SunEntity }) {
   const collect = useGameStore((state) => state.collectSun);
-  const { scene } = useGLTF(SCENERY.sun);
-  const model = useMemo(() => {
-    const object = normalizeModel(scene, 0.9);
-    // 模型自带 #ffbd29 自发光：调高它、并且跳过色调映射，
-    // 否则 ACES 会把高光压成发白的奶油色，看着像个实心球而不是一团光。
-    object.traverse((node) => {
-      const mesh = node as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.castShadow = false;
-      mesh.receiveShadow = false;
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const material of materials) {
-        const standard = material as THREE.MeshStandardMaterial;
-        if (standard.emissive) standard.emissiveIntensity = 1.1;
-        standard.toneMapped = false;
-      }
-    });
-    return object;
-  }, [scene]);
+  const model = useMemo(() => createSunModel(), []);
   const glowTexture = useMemo(
     () => sunGlowTexture ?? (sunGlowTexture = createSunGlowTexture()),
     []
@@ -112,29 +92,23 @@ function SunView({ entity }: { entity: SunEntity }) {
 }
 
 function ProjectileView({ entity }: { entity: ProjectileEntity }) {
-  const { scene } = useGLTF(entity.bullet);
-  const model = useMemo(
-    () => normalizeModel(scene, undefined, entity.scale),
-    [scene, entity.scale]
-  );
+  const model = useMemo(() => createBulletModel(entity.bulletKind), [entity.bulletKind]);
   const ref = useRef<THREE.Group>(null);
   useFrame(() => {
     if (ref.current) ref.current.position.set(entity.x, entity.y, entity.z);
   });
   return (
-    <group
-      ref={ref}
-      position={[entity.x, entity.y, entity.z]}
-      rotation={[0, Math.PI / 2, 0]}
-    >
-      <primitive object={model} />
+    <group ref={ref} position={[entity.x, entity.y, entity.z]}>
+      {/* 模型沿 +X 建模，最长边为 1，按弹种缩放 */}
+      <group scale={entity.scale}>
+        <primitive object={model} />
+      </group>
     </group>
   );
 }
 
 function MowerView({ entity }: { entity: MowerEntity }) {
-  const { scene } = useGLTF(SCENERY.mower);
-  const model = useMemo(() => normalizeModel(scene, 0.9), [scene]);
+  const model = useMemo(() => createMowerModel(), []);
   const ref = useRef<THREE.Group>(null);
 
   useFrame((state) => {
@@ -171,4 +145,3 @@ export function Effects() {
     </>
   );
 }
-

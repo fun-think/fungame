@@ -3,9 +3,11 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { CARD_ORDER, CARDS } from "./config";
 import { normalizeModel } from "./Model";
+import { buildTurret } from "./procedural";
 import { useCardArt } from "./cardArt";
 
 const THUMB_SIZE = 224;
+const PLANT_IDS = CARD_ORDER.filter((id) => CARDS[id].role === "producer");
 
 /**
  * 把一个模型渲成透明底缩略图。
@@ -13,8 +15,8 @@ const THUMB_SIZE = 224;
  * 用一个一次性的 WebGLRenderer + toDataURL 就够了：卡片是静态的，
  * 不需要每帧重绘，也就不必把它塞进主场景。渲完立刻丢掉上下文。
  */
-function renderThumb(gltfScene: THREE.Object3D, renderer: THREE.WebGLRenderer, rotationY: number) {
-  const object = normalizeModel(gltfScene, 1);
+function renderThumb(source: THREE.Object3D, renderer: THREE.WebGLRenderer, rotationY: number) {
+  const object = normalizeModel(source, 1);
   // 绕自身竖直轴转用一层 holder：normalizeModel 把模型「底边中心」对到了父节点原点，
   // 直接转 object 会绕偏心的几何原点甩出去。
   const holder = new THREE.Group();
@@ -49,7 +51,8 @@ function renderThumb(gltfScene: THREE.Object3D, renderer: THREE.WebGLRenderer, r
 }
 
 export function CardThumbnails() {
-  const gltfs = useGLTF(CARD_ORDER.map((id) => CARDS[id].model));
+  // 只有生产类植物需要加载 glTF；炮塔直接用程序化模型渲染缩略图
+  const gltfs = useGLTF(PLANT_IDS.map((id) => CARDS[id].model ?? ""));
   const setArt = useCardArt((state) => state.setArt);
 
   useEffect(() => {
@@ -68,17 +71,22 @@ export function CardThumbnails() {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
       try {
-        CARD_ORDER.forEach((id, index) => {
-          const gltf = gltfs[index];
-          if (!gltf) return;
+        let plantIndex = 0;
+        for (const id of CARD_ORDER) {
           try {
-            // 炮塔在场上朝右（+X），缩略图跟着转，否则枪口正对镜头只剩一个黑团
-            const rotationY = CARDS[id].role === "turret" ? Math.PI / 2 : 0;
-            setArt(id, renderThumb(gltf.scene, renderer, rotationY));
+            const def = CARDS[id];
+            if (def.role === "turret") {
+              // 炮塔朝 +X 建模，稍微转向镜头呈 3/4 侧面，能看清炮管
+              setArt(id, renderThumb(buildTurret(id), renderer, -0.5));
+            } else {
+              const gltf = gltfs[plantIndex];
+              plantIndex += 1;
+              if (gltf) setArt(id, renderThumb(gltf.scene, renderer, 0));
+            }
           } catch {
             // 缩略图只是装饰，单个失败就让它退回纯文字卡片
           }
-        });
+        }
       } finally {
         renderer.dispose();
         renderer.forceContextLoss();

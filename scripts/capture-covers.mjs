@@ -48,6 +48,8 @@ const TUNING = {
   racing: { wait: 8000 },
   football: { wait: 8000 },
   slide: { wait: 7000 },
+  flappy: { wait: 8000, playWait: 1400 },
+  fruit: { wait: 7000, playWait: 120 },
   poker: { wait: 7000 },
 };
 
@@ -136,6 +138,50 @@ const ACTIONS = {
   // 牌类：开局点在桌面中央，避免误触加注
   poker: async (page) => {
     await page.mouse.click(640, 420).catch(() => {});
+  },
+  // 扑翼：只点一下画面起飞，截飞行中的画面而不是撞地后的结算
+  flappy: async (page) => {
+    await page.mouse.click(640, 360).catch(() => {});
+    await page.waitForTimeout(450);
+    await page.keyboard.press("Space").catch(() => {});
+  },
+  // 切水果：开局后划一刀切中空中的水果，尽快截图，避免拖到炸弹/漏果
+  fruit: async (page) => {
+    await page
+      .getByRole("button", { name: /开始游戏/ })
+      .click()
+      .catch(() => {});
+    await page.waitForTimeout(1300);
+    await page.mouse.move(320, 440, { steps: 4 });
+    await page.mouse.down();
+    await page.mouse.move(1000, 280, { steps: 18 });
+    await page.mouse.up();
+    await page.waitForTimeout(160);
+    await page.mouse.move(320, 260, { steps: 4 });
+    await page.mouse.down();
+    await page.mouse.move(1000, 430, { steps: 18 });
+    await page.mouse.up();
+  },
+  // 塔防：先点「开始游戏」，用数字键选卡并在草坪上放两张，再等僵尸走进画面
+  zombie: async (page) => {
+    await page
+      .getByRole("button", { name: /开始游戏/ })
+      .click()
+      .catch(() => {});
+    await page.waitForTimeout(700);
+    const placements = [
+      { key: "1", x: 250, y: 315 },
+      { key: "3", x: 430, y: 360 },
+      { key: "1", x: 250, y: 430 },
+    ];
+    for (const placement of placements) {
+      await page.keyboard.press(placement.key).catch(() => {});
+      await page.waitForTimeout(250);
+      await page.mouse.click(placement.x, placement.y).catch(() => {});
+      await page.waitForTimeout(300);
+    }
+    // 软件渲染下游戏内时间走得比真实时间慢，多等一会儿让第一波僵尸走进草坪
+    await page.waitForTimeout(26000);
   },
 };
 

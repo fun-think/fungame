@@ -38,7 +38,7 @@ export default function HUD() {
         <div className="overlay">
           <div className="panel">
             <p className="subtitle">FRUIT SLICE</p>
-            <h1 className="title">水果忍者</h1>
+            <h1 className="title">水果切切乐</h1>
             <p className="tip">滑动鼠标或手指切开水果，连续切割可获得连击加分</p>
             <p className="tip">每一个炸弹都会结束游戏，别忘了躲开它</p>
             <button className="btn" onClick={start}>

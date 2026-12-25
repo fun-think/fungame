@@ -24,19 +24,19 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "Coins",
   },
   bird: {
-    title: "Angry Birds 3D",
+    title: "Slingshot Birds 3D",
     subtitle: "Slingshot physics",
     tags: ["Physics", "Slingshot", "Levels"],
     description:
-      "The classic slingshot formula in 3D: drag to aim, release to launch and topple wood, stone and glass forts with a limited flock of birds. 3 levels of real physics collapse and chain-reaction scoring.",
+      "Slingshot physics in 3D: drag to aim, release to launch and topple wood, stone and glass forts with a limited flock of birds. 3 levels of real physics collapse and chain-reaction scoring.",
     howToPlay:
       "Hold a bird and drag back to set angle and power, then release to launch. Break blocks for +500, pop pigs for +5000, and each unused bird is worth +10000.",
     unit: "pts",
   },
   cube: {
     title: "CUBEFALL · 3D Cube",
-    subtitle: "3D Rubik's Cube speedrun",
-    tags: ["3D", "Rubik's Cube", "Timed"],
+    subtitle: "3D twisty cube speedrun",
+    tags: ["3D", "Twisty Puzzle", "Timed"],
     description:
       "Solve a scrambled 3×3 cube as fast as possible. Turn all six faces with the keyboard or on-screen buttons, and drag to orbit the camera.",
     howToPlay:
@@ -44,11 +44,11 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "s",
   },
   flappy: {
-    title: "Flappy 3D",
+    title: "WINGDASH 3D",
     subtitle: "Low-poly flyer",
     tags: ["3D", "Arcade", "Reflex"],
     description:
-      "Low-poly 3D Flappy Bird: flap through the pipes as the pace picks up — hit a pipe or the ground and the run is over.",
+      "Low-poly 3D flyer: flap through the pipes as the pace picks up — hit a pipe or the ground and the run is over.",
     howToPlay: "Click / tap / Space / Up to flap and score through pipe gaps. P / Esc to pause, R to restart.",
     unit: "pts",
   },
@@ -77,7 +77,7 @@ export const GAME_EN: Record<string, GameTranslation> = {
     subtitle: "Slice & combo",
     tags: ["3D", "Slice", "Reflex"],
     description:
-      "3D fruit ninja: swing the mouse or finger to slice flying fruit, chain combos for bonus points, and watch out for bombs.",
+      "3D fruit slicing: swing the mouse or finger to slice flying fruit, chain combos for bonus points, and watch out for bombs.",
     howToPlay:
       "Hold and swipe with the mouse / finger to slash fruit. Missing fruit or hitting a bomb costs a life — three lives and you're out.",
     unit: "pts",
@@ -191,11 +191,11 @@ export const GAME_EN: Record<string, GameTranslation> = {
       "Move the mouse to aim, hold the left button and drag to charge, release to shoot, Esc to cancel. After a foul, click to place the cue ball.",
   },
   tetris: {
-    title: "CUBEFALL · 3D Tetris",
+    title: "CUBEFALL · 3D Block Drop",
     subtitle: "3D block stacking",
-    tags: ["3D", "Tetris", "Classic", "Touch"],
+    tags: ["3D", "Block Drop", "Classic", "Touch"],
     description:
-      "Tetris on a fixed-perspective 3D board: move, rotate, hold and hard drop. Clear lines to level up and speed up, then chase the high score.",
+      "Block stacking on a fixed-perspective 3D board: move, rotate, hold and hard drop. Clear lines to level up and speed up, then chase the high score.",
     howToPlay:
       "Left / Right to move, Up / X to rotate clockwise, Z / Ctrl to rotate counter-clockwise, Down to soft drop, Space to hard drop, C / Shift to hold, P / Esc to pause, R to restart; touch buttons supported.",
     unit: "pts",
@@ -225,7 +225,7 @@ export const GAME_EN: Record<string, GameTranslation> = {
     subtitle: "3D lawn tower defense",
     tags: ["3D", "Tower Defense", "Strategy", "Levels"],
     description:
-      "Plants vs. zombies-style 3D lawn tower defense: collect sun, deploy plants and turrets, and hold the 9×5 lawn against wave after wave of zombies across 3 levels.",
+      "3D lawn tower defense: collect sun, deploy plants and turrets, and hold the 9×5 lawn against wave after wave of zombies across 4 levels.",
     howToPlay:
       "Click a card and a lawn tile to plant, click sun to collect, number keys 1-9 to pick a card, Space to pause, Esc to cancel. Don't let the zombies reach your house.",
     unit: "Levels",

@@ -14,7 +14,7 @@ function applyMute(muted: boolean) {
   sfx.setMuted(muted);
 }
 
-/** 接入趣游盒子宿主：Flappy 3D */
+/** 接入趣游盒子宿主：WINGDASH · 扑翼飞行 */
 export const bridge = bindGameBridge("flappy", useGame, {
   mapping: {
     state: (s) => mapState(s),

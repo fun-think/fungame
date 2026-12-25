@@ -12,7 +12,7 @@ function applyMute(muted: boolean) {
   sfx.setMuted(muted);
 }
 
-/** 接入趣游盒子宿主：愤怒的小鸟 3D */
+/** 接入趣游盒子宿主：弹弓小鸟 3D */
 export const bridge = bindGameBridge("bird", useGame, {
   mapping: {
     state: (s) => mapState(s),

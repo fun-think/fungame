@@ -1,55 +1,85 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Billboard, useAnimations, useGLTF } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
 import { ZOMBIES } from "./config";
-import { normalizeModel } from "./Model";
+import { buildZombie, type ZombieRig } from "./zombieModels";
 import { useGameStore } from "./store";
-import type { ZombieEntity, ZombieState } from "./types";
+import type { ZombieEntity } from "./types";
 
 const ZOMBIE_FACING = -Math.PI / 2;
 
-const animationName: Record<ZombieState, string> = {
-  walk: "Walk",
-  attack: "Attack_1",
-  dead: "Dead",
-};
-
+/**
+ * 僵尸全部是原创程序化模型（zombieModels.ts），没有骨骼动画片段，
+ * 行走 / 攻击 / 倒地由这里按实体状态直接驱动骨架关节。
+ */
 function ZombieView({ entity }: { entity: ZombieEntity }) {
   const def = ZOMBIES[entity.defId];
-  const { scene, animations } = useGLTF(def.model);
-  const model = useMemo(() => normalizeModel(scene, def.height), [scene, def.height]);
+  const model = useMemo(() => buildZombie(entity.defId), [entity.defId]);
+  const rig = model.userData.rig as ZombieRig;
   const group = useRef<THREE.Group>(null);
   const bar = useRef<THREE.Group>(null);
   const fill = useRef<THREE.Mesh>(null);
-  const currentState = useRef<ZombieState | "">("");
-  const currentAction = useRef<THREE.AnimationAction | null>(null);
-  const { actions } = useAnimations(animations, group);
+  // 每只僵尸错开步频相位，避免整排同频摆动
+  const phase = useMemo(() => Math.random() * Math.PI * 2, []);
 
   useFrame((state) => {
     const root = group.current;
     if (!root) return;
+    const t = state.clock.elapsedTime;
 
     root.position.x = entity.x;
-    root.position.z = entity.z;
-    if (entity.flash > 0) {
-      root.position.z += Math.sin(state.clock.elapsedTime * 90) * 0.035;
-    }
+    root.position.z = entity.z + (entity.flash > 0 ? Math.sin(t * 90) * 0.035 : 0);
 
-    if (entity.state !== currentState.current) {
-      const action = actions[animationName[entity.state]];
-      if (action) {
-        currentAction.current?.fadeOut(0.15);
-        action.reset().setEffectiveWeight(1).fadeIn(0.15);
-        if (entity.state === "dead") {
-          action.setLoop(THREE.LoopOnce, 1);
-          action.clampWhenFinished = true;
-        } else {
-          action.setLoop(THREE.LoopRepeat, Infinity);
-        }
-        action.play();
-        currentAction.current = action;
-        currentState.current = entity.state;
+    if (entity.state === "dead") {
+      // 向前扑倒，随后沉入地面（实体在 deadTimer > 1.35 时移除）
+      const fall = Math.min(1, entity.deadTimer / 0.35);
+      model.rotation.x = fall * (Math.PI / 2);
+      const sink = Math.max(0, (entity.deadTimer - 0.8) / 0.55);
+      model.position.y = -sink * def.height * 0.9;
+      model.scale.setScalar(1 - sink * 0.2);
+    } else {
+      model.rotation.x = 0;
+      model.position.y = 0;
+      model.scale.setScalar(1);
+
+      const attacking = entity.state === "attack";
+      const stride = t * (attacking ? 6 : 5 + def.speed * 6) + phase;
+
+      if (rig.kind === "critter") {
+        // 爬行怪：小碎步蹦跳，攻击时往前一扑
+        rig.body.position.y =
+          Math.abs(Math.sin(stride)) * 0.06 + (attacking ? Math.abs(Math.sin(t * 10)) * 0.18 : 0);
+        rig.legs.forEach((leg, index) => {
+          leg.rotation.x = Math.sin(stride * 2 + index * 1.1) * 0.55;
+        });
+      } else if (rig.kind === "hover") {
+        // 巫师：悬浮起伏，攻击时双手前推
+        rig.body.position.y = 0.16 + Math.sin(t * 2.2 + phase) * 0.08;
+        rig.body.rotation.z = Math.sin(t * 1.3 + phase) * 0.05;
+        rig.arms.forEach((arm, index) => {
+          const side = index === 0 ? -1 : 1;
+          arm.rotation.x = -0.5 + (attacking ? -0.6 - Math.abs(Math.sin(t * 7)) * 0.5 : Math.sin(stride) * 0.15);
+          arm.rotation.y = side * 0.2;
+          arm.position.z = 0.16 + (attacking ? Math.abs(Math.sin(t * 7)) * 0.18 : 0);
+        });
+      } else {
+        // 人形：双腿交替迈步、双臂前伸，攻击时高举砸下
+        const swing = attacking ? 0.08 : 0.55;
+        rig.legs.forEach((leg, index) => {
+          leg.rotation.x = Math.sin(stride + index * Math.PI) * swing;
+        });
+        rig.arms.forEach((arm, index) => {
+          const side = index === 0 ? -1 : 1;
+          if (attacking) {
+            arm.rotation.x = -1.9 - Math.sin(t * 7 + side * 0.2) * 0.45;
+          } else {
+            arm.rotation.x = -1.15 + Math.sin(stride + index * Math.PI) * 0.18;
+            arm.rotation.z = side * 0.05;
+          }
+        });
+        rig.body.position.y = Math.abs(Math.sin(stride)) * def.height * 0.018;
+        rig.body.rotation.z = Math.sin(stride) * 0.035;
       }
     }
 

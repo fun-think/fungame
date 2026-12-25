@@ -4,6 +4,9 @@ export type PlantRole = "producer" | "turret";
 
 export type ZombieState = "walk" | "attack" | "dead";
 
+/** 程序化子弹造型 */
+export type BulletKind = "bolt" | "laser" | "shell" | "rocket";
+
 export interface Cell {
   row: number;
   col: number;
@@ -16,14 +19,15 @@ export interface PlantDef {
   cost: number;
   cooldown: number;
   hp: number;
-  model: string;
+  /** 生产类植物使用外部 CC0 盆栽模型；炮塔为程序化模型，不需要 model */
+  model?: string;
   height: number;
   color: string;
   damage?: number;
   fireRate?: number;
   projectileSpeed?: number;
   sunRate?: number;
-  bullet?: string;
+  bulletKind?: BulletKind;
   bulletScale?: number;
   splash?: number;
   /** 不发射子弹、直接命中任意一行里最靠前的僵尸（全能塔） */
@@ -33,7 +37,6 @@ export interface PlantDef {
 export interface ZombieDef {
   id: string;
   name: string;
-  model: string;
   height: number;
   hp: number;
   speed: number;
@@ -93,7 +96,7 @@ export interface ProjectileEntity {
   z: number;
   damage: number;
   speed: number;
-  bullet: string;
+  bulletKind: BulletKind;
   scale: number;
   splash: number;
 }

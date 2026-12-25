@@ -110,7 +110,7 @@ export default function App() {
       <div className="hud">
         <header className="brand">
           <h1>CUBEFALL</h1>
-          <p>3D TETRIS</p>
+          <p>3D BLOCK DROP</p>
         </header>
 
         <section className="side side-left">

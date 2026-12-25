@@ -3,7 +3,7 @@ import type { PlayState } from "@fungame/shared-types";
 import type { TetrisEngine } from "./game/engine";
 
 /**
- * 俄罗斯方块 3D：游戏状态由 TetrisEngine（非 zustand）维护，
+ * 方块坠落 3D：游戏状态由 TetrisEngine（非 zustand）维护，
  * 这里通过 engine.subscribe 订阅快照并转发给宿主。
  */
 export const bridge = createGameBridge("tetris");

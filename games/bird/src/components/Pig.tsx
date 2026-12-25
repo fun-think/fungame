@@ -8,8 +8,8 @@ import { impactDamage } from "../game/impact";
 import { useGame } from "../game/store";
 import { useModel } from "./GltfModel";
 
-const BASE_COLOR = new Color("#8ed14b");
-const HURT_COLOR = new Color("#c0392b");
+const BASE_COLOR = new Color("#b57446");
+const HURT_COLOR = new Color("#7a2f24");
 
 export function Pig({ def }: { def: PigDef }) {
   const hp = useRef(PIG_HP);

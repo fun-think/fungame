@@ -42,20 +42,20 @@
 | <img src="docs/images/neon-horde.jpg" alt="NEON HORDE 游戏画面" width="260" /><br/><sub><b>NEON HORDE</b> · 霓虹割草</sub> | <img src="docs/images/last-shift.jpg" alt="LAST SHIFT 游戏画面" width="260" /><br/><sub><b>LAST SHIFT</b> · 最后一班</sub> | <img src="docs/images/neon-breach.jpg" alt="NEON BREACH 游戏画面" width="260" /><br/><sub><b>NEON BREACH</b> · 第三人称射击</sub> |
 | <img src="docs/images/skyslide.jpg" alt="SKYSLIDE 游戏画面" width="260" /><br/><sub><b>SKYSLIDE</b> · 云端滑梯</sub> | <img src="docs/images/turbo-ring.jpg" alt="极速环道游戏画面" width="260" /><br/><sub><b>极速环道</b> · 3D 赛车</sub> | <img src="docs/images/blackwood.jpg" alt="BLACKWOOD 游戏画面" width="260" /><br/><sub><b>BLACKWOOD</b> · B3 封锁区</sub> |
 | <img src="docs/images/plant-defense.jpg" alt="植物守卫战游戏画面" width="260" /><br/><sub><b>植物守卫战</b> · 草坪塔防</sub> | <img src="docs/images/cubefall-3d.jpg" alt="CUBEFALL 3D 三消游戏画面" width="260" /><br/><sub><b>CUBEFALL 3D 三消</b> · 立体宝石消除</sub> | <img src="docs/images/neon-league.jpg" alt="NEON LEAGUE 游戏画面" width="260" /><br/><sub><b>NEON LEAGUE</b> · 霓虹足球</sub> |
-| <img src="docs/images/cloud-ruins.jpg" alt="云端遗迹游戏画面" width="260" /><br/><sub><b>云端遗迹</b> · 3D 平台冒险</sub> | <img src="docs/images/angry-birds.jpg" alt="愤怒的小鸟 3D 游戏画面" width="260" /><br/><sub><b>愤怒的小鸟 3D</b> · 弹弓物理</sub> | <img src="docs/images/fruit-slice.jpg" alt="水果忍者 3D 游戏画面" width="260" /><br/><sub><b>水果忍者 3D</b> · 切水果连击</sub> |
-| <img src="docs/images/neon-runner.jpg" alt="霓虹跑酷游戏画面" width="260" /><br/><sub><b>霓虹跑酷</b> · 三车道无尽跑酷</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D 滚球闯关游戏画面" width="260" /><br/><sub><b>3D 滚球闯关</b> · 滚球平台跳跃</sub> | <img src="docs/images/flappy-3d.jpg" alt="Flappy 3D 游戏画面" width="260" /><br/><sub><b>Flappy 3D</b> · 低多边形飞跃</sub> |
+| <img src="docs/images/cloud-ruins.jpg" alt="云端遗迹游戏画面" width="260" /><br/><sub><b>云端遗迹</b> · 3D 平台冒险</sub> | <img src="docs/images/slingshot-birds.jpg" alt="弹弓小鸟 3D 游戏画面" width="260" /><br/><sub><b>弹弓小鸟 3D</b> · 弹弓物理</sub> | <img src="docs/images/fruit-slice.jpg" alt="水果切切乐 3D 游戏画面" width="260" /><br/><sub><b>水果切切乐 3D</b> · 切水果连击</sub> |
+| <img src="docs/images/neon-runner.jpg" alt="霓虹跑酷游戏画面" width="260" /><br/><sub><b>霓虹跑酷</b> · 三车道无尽跑酷</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D 滚球闯关游戏画面" width="260" /><br/><sub><b>3D 滚球闯关</b> · 滚球平台跳跃</sub> | <img src="docs/images/wingdash-3d.jpg" alt="WINGDASH · 扑翼飞行游戏画面" width="260" /><br/><sub><b>WINGDASH · 扑翼飞行</b> · 低多边形飞跃</sub> |
 
 ## 游戏列表
 
 | # | 游戏 | 类型 | 操作 | 计分 |
 | - | ---- | ---- | ---- | ---- |
 | 1 | **3D 滚球闯关** — 物理滚球平台跳跃 | 街机休闲 | 键盘 / 鼠标 / 手柄 | 金币 |
-| 2 | **愤怒的小鸟 3D** — 弹弓物理破坏 | 街机休闲 | 鼠标 / 触屏 | 分数越高越好 |
+| 2 | **弹弓小鸟 3D** — 弹弓物理破坏 | 街机休闲 | 鼠标 / 触屏 | 分数越高越好 |
 | 3 | **CUBEFALL · 3D 魔方** — 三阶魔方速拧 | 益智解谜 | 键盘 / 鼠标 | 用时越短越好 |
-| 4 | **Flappy 3D** — 低多边形一键飞行 | 街机休闲 | 键盘 / 鼠标 / 触屏 | 分数越高越好 |
+| 4 | **WINGDASH · 扑翼飞行** — 低多边形一键飞行 | 街机休闲 | 键盘 / 鼠标 / 触屏 | 分数越高越好 |
 | 5 | **NEON LEAGUE 霓虹足球** — 俯视 3D 五人制足球 | 竞速运动 | 键盘 / 鼠标 | 进球数 |
 | 6 | **LAST SHIFT · 最后一班** — 仓库波次第一人称射击 | 射击对抗 | 键盘 / 鼠标 / 手柄 | 分数越高越好 |
-| 7 | **水果忍者 3D** — 3D 切水果连击 | 街机休闲 | 鼠标 / 触屏 | 分数越高越好 |
+| 7 | **水果切切乐 3D** — 3D 切水果连击 | 街机休闲 | 鼠标 / 触屏 | 分数越高越好 |
 | 8 | **CUBEFALL 3D 三消** — N×N×N 立体宝石三消 | 益智解谜 | 键盘 / 鼠标 | 分数越高越好 |
 | 9 | **BLACKWOOD · B3 封锁区** — 第一人称恐怖逃生 | 惊悚生存 | 键盘 / 鼠标 | 进度（5 枚保险丝） |
 | 10 | **跳一跳 3D** — 蓄力跳跃与完美连击 | 街机休闲 | 键盘 / 鼠标 / 触屏 | 分数越高越好 |
@@ -67,10 +67,10 @@
 | 16 | **SKYSLIDE · 云端滑梯** — 玻璃球空中滑道竞速（12 张地图） | 竞速运动 | 键盘 / 鼠标 / 触屏 | 分数越高越好 |
 | 17 | **3D 贪吃蛇** — 经典重生 | 街机休闲 | 键盘 / 鼠标 | 分数越高越好 |
 | 18 | **8 球台球** — 对战 AI 或本地双人 | 竞速运动 | 键盘 / 鼠标 | 休闲（不计分） |
-| 19 | **CUBEFALL · 3D 俄罗斯方块** — 固定视角 3D 俄罗斯方块 | 益智解谜 | 键盘 / 触屏 | 分数越高越好 |
+| 19 | **CUBEFALL · 3D 方块坠落** — 固定视角 3D 方块堆叠 | 益智解谜 | 键盘 / 触屏 | 分数越高越好 |
 | 20 | **NEON HORDE · 霓虹割草** — 俯视 3D 割草肉鸽 | 动作冒险 | 键盘 / 触屏 | 分数越高越好 |
 | 21 | **NEON BREACH · 第三人称射击** — 波次射击 | 射击对抗 | 键盘 / 鼠标 / 手柄 | 分数越高越好 |
-| 22 | **植物守卫战** — 9×5 草坪塔防，3 个关卡 | 动作冒险 | 鼠标 / 键盘 | 通关关卡数 |
+| 22 | **植物守卫战** — 9×5 草坪塔防，4 个关卡 | 动作冒险 | 鼠标 / 键盘 | 通关关卡数 |
 
 每款游戏在大厅内都配有封面、两张截图与操作说明卡片。
 

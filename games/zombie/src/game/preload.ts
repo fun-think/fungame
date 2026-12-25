@@ -1,15 +1,12 @@
 import { useGLTF } from "@react-three/drei";
-import { CARDS, SCENERY, ZOMBIES } from "./config";
+import { PLANTS, SCENERY } from "./config";
 
-for (const def of Object.values(CARDS)) {
-  useGLTF.preload(def.model);
-  if (def.bullet) useGLTF.preload(def.bullet);
+// 只有生产类植物用的是外部盆栽模型；炮塔、僵尸、子弹、太阳与割草机都是程序化模型
+for (const def of Object.values(PLANTS)) {
+  if (def.model) useGLTF.preload(def.model);
 }
-for (const def of Object.values(ZOMBIES)) useGLTF.preload(def.model);
 
 const scenery = [
-  SCENERY.sun,
-  SCENERY.mower,
   SCENERY.house,
   SCENERY.fence,
   SCENERY.tree1,
@@ -17,8 +14,6 @@ const scenery = [
   SCENERY.rock1,
   SCENERY.rock2,
   SCENERY.rock3,
-  SCENERY.cone,
-  SCENERY.bucket,
   SCENERY.mailbox,
   SCENERY.doormat,
   SCENERY.boots,

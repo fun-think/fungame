@@ -36,8 +36,8 @@ export const GAMES: GameMeta[] = [
   },
   {
     id: "bird",
-    title: "愤怒的小鸟 3D",
-    subtitle: "Angry Birds 3D",
+    title: "弹弓小鸟 3D",
+    subtitle: "Slingshot Birds 3D",
     categories: ["arcade"],
     tags: ["物理", "弹射", "闯关"],
     accent: "#f97316",
@@ -45,7 +45,7 @@ export const GAMES: GameMeta[] = [
     cover: "covers/bird.jpg",
     screenshots: screenshots("bird"),
     description:
-      "经典弹弓玩法 3D 化：拖拽瞄准、松手发射，用有限的小鸟击垮木石玻璃建筑，消灭所有野猪。3 个关卡、真实的物理坍塌与连锁得分。",
+      "弹弓物理 3D：拖拽瞄准、松手发射，用有限的小鸟击垮木石玻璃建筑，击倒所有野猪。3 个关卡、真实的物理坍塌与连锁得分。",
     howToPlay:
       "按住小鸟向后拖拽调整角度与力度，松手发射；击碎方块 +500、消灭野猪 +5000，过关剩余小鸟每只 +10000。",
     input: ["mouse", "touch"],
@@ -90,7 +90,7 @@ export const GAMES: GameMeta[] = [
   },
   {
     id: "flappy",
-    title: "Flappy 3D",
+    title: "WINGDASH · 扑翼飞行",
     subtitle: "低多边形飞跃",
     categories: ["arcade"],
     tags: ["3D", "街机", "反应"],
@@ -99,7 +99,7 @@ export const GAMES: GameMeta[] = [
     cover: "covers/flappy.jpg",
     screenshots: screenshots("flappy"),
     description:
-      "低多边形风格的 3D Flappy Bird：拍动翅膀穿越水管，越飞越快，撞管或落地即结束。",
+      "低多边形风格的 3D 扑翼飞行：拍动翅膀穿越水管，越飞越快，撞管或落地即结束。",
     howToPlay: "点击 / 触屏 / 空格 / ↑ 拍翅，穿过水管间隙得分；P / Esc 暂停，R 重开。",
     input: ["keyboard", "mouse", "touch"],
     orientation: "any",
@@ -170,7 +170,7 @@ export const GAMES: GameMeta[] = [
   },
   {
     id: "fruit",
-    title: "水果忍者 3D",
+    title: "水果切切乐 3D",
     subtitle: "Fruit Slice",
     categories: ["arcade"],
     tags: ["3D", "切水果", "反应"],
@@ -179,7 +179,7 @@ export const GAMES: GameMeta[] = [
     cover: "covers/fruit.jpg",
     screenshots: screenshots("fruit"),
     description:
-      "3D 版水果忍者：挥动鼠标或手指切开飞起的水果，连切触发连击加分，小心别切到炸弹。",
+      "3D 切水果：挥动鼠标或手指切开飞起的水果，连切触发连击加分，小心别切到炸弹。",
     howToPlay:
       "按住并滑动鼠标 / 手指挥刀切水果；漏切水果或切到炸弹会损失生命，3 条命耗尽结束。",
     input: ["mouse", "touch"],
@@ -489,16 +489,16 @@ export const GAMES: GameMeta[] = [
   },
   {
     id: "tetris",
-    title: "CUBEFALL · 3D 俄罗斯方块",
-    subtitle: "3D 俄罗斯方块",
+    title: "CUBEFALL · 3D 方块坠落",
+    subtitle: "3D 方块堆叠",
     categories: ["puzzle"],
-    tags: ["3D", "俄罗斯方块", "经典", "触屏"],
+    tags: ["3D", "方块", "经典", "触屏"],
     accent: "#a855f7",
     accent2: "#38bdf8",
     cover: "covers/tetris.jpg",
     screenshots: screenshots("tetris"),
     description:
-      "固定透视 3D 棋盘上的俄罗斯方块：移动、旋转、暂存与硬降，消行升级提速，挑战最高分。",
+      "固定透视 3D 棋盘上的方块堆叠：移动、旋转、暂存与硬降，消行升级提速，挑战最高分。",
     howToPlay:
       "← → 移动，↑ / X 顺时针旋转，Z / Ctrl 逆时针，↓ 软降，空格硬降，C / Shift 暂存，P / Esc 暂停，R 重开；支持触屏按钮。",
     input: ["keyboard", "touch"],
@@ -581,7 +581,7 @@ export const GAMES: GameMeta[] = [
     cover: "covers/zombie.jpg",
     screenshots: screenshots("zombie"),
     description:
-      "植物大战僵尸式 3D 草坪塔防：收集阳光、部署各式植物与炮台，守住 9×5 草坪，抵御一波波僵尸进攻，共 3 关。",
+      "3D 草坪塔防：收集阳光、部署各式植物与炮台，守住 9×5 草坪，抵御一波波僵尸进攻，共 4 关。",
     howToPlay:
       "点击卡片选择植物与草坪格子放置，点击收集阳光，数字键 1-9 选卡，Space 暂停，Esc 取消选择；别让僵尸越过房屋。",
     input: ["mouse", "keyboard"],

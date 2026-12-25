@@ -1,6 +1,6 @@
-# Flappy 3D
+# WINGDASH · 扑翼飞行
 
-用 Three.js（React Three Fiber）实现的 3D 版 Flappy Bird：一只低多边形小鸟在草地上空穿行于水管之间，
+用 Three.js（React Three Fiber）实现的 3D 扑翼飞行小游戏：一只低多边形小鸟在草地上空穿行于水管之间，
 点击 / 空格拍翅，撞管或落地即结束。模型、地面贴图、天空、音效都由代码生成，
 只有远景视差背景用了外部 CC0 素材（见下方「素材与授权」）。
 
@@ -50,7 +50,7 @@ public/bg/          # 加工后的背景贴图 + LICENSE.txt（来源/授权/加
 
 ### 几个设计决定
 
-**物理自己写，不用物理引擎。** Flappy Bird 要的是逐帧可复现的手感：重力、终端速度、
+**物理自己写，不用物理引擎。** 一键扑翼飞行要的是逐帧可复现的手感：重力、终端速度、
 一次拍翅给定向速度、球体对水管的宽容判定（判定半径 = 视觉半径 × 0.8）。
 用物理引擎反而要处理高速穿模、`fixedTimeStep` 与判定容差。半隐式欧拉 + 每帧 `dt` 钳制
 （`min(dt, 1/30)`）就够了，也挡掉了切后台回来一帧跨过半张地图的「时间炸弹」。
@@ -97,8 +97,8 @@ public/bg/          # 加工后的背景贴图 + LICENSE.txt（来源/授权/加
 ## 已知边界
 
 - 音频用 WebAudio 现场合成，第一次用户手势后才创建 `AudioContext`（浏览器自动播放策略）。
-- 本仓库的模板依赖（`@react-three/rapier`、`ecctrl`、`@react-three/uikit` 等）本项目并未使用，
-  没有卸载以免动 lockfile。实际只用到 `three`、`@react-three/fiber`、`zustand`、`react`。
+- 依赖只保留实际用到的 `three`、`@react-three/fiber`、`zustand`、`react`（模板里的
+  `@react-three/rapier`、`ecctrl`、`@react-three/uikit` 等冗余依赖已移除）。
 - 开发构建会把世界实例挂在 `window.__flappy`（`import.meta.env.DEV` 才生效），方便在控制台
   逐帧推演复现问题；生产构建不含这段代码。
 - 无头浏览器里 `requestAnimationFrame` 会被饿到 1–2fps，所以「实时手感」必须在真实浏览器里

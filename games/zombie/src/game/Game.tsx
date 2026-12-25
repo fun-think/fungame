@@ -288,7 +288,7 @@ function updatePlants(dt: number) {
               z: plant.z,
               damage: def.damage ?? 20,
               speed: def.projectileSpeed ?? 12,
-              bullet: def.bullet ?? "",
+              bulletKind: def.bulletKind ?? "bolt",
               scale: def.bulletScale ?? 0.5,
               splash: def.splash ?? 0,
             });
