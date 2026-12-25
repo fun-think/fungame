@@ -14,9 +14,9 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconCheck, IconCopy, IconGift, IconShare3, IconUsers } from "@tabler/icons-react";
-import { getGame } from "@fungame/game-registry";
 import { formatScoreValue } from "@fungame/game-registry";
 import type { ShareResult } from "@fungame/shared-types";
+import { useGame, useT } from "../i18n";
 import { services } from "../lib/services";
 import { useAppStore } from "../store/appStore";
 import { useShareStore } from "../store/dialogStore";
@@ -29,6 +29,8 @@ export function ShareModal() {
   const identity = useAppStore((s) => s.identity);
   const config = useAppStore((s) => s.config);
   const refreshWallet = useAppStore((s) => s.refreshWallet);
+  const { t, locale } = useT();
+  const game = useGame(options.gameId);
 
   const [result, setResult] = useState<ShareResult | null>(null);
   const [inviteInput, setInviteInput] = useState("");
@@ -42,86 +44,92 @@ export function ShareModal() {
     setResult(null);
     let cancelled = false;
     services.share
-      .createShare({ gameId: options.gameId, score: options.score })
+      .createShare({ gameId: options.gameId, score: options.score, locale })
       .then((res) => {
         if (!cancelled) setResult(res);
       })
       .catch((err) => {
         console.error(err);
-        notifications.show({ title: "生成分享信息失败", message: String(err), color: "red" });
+        notifications.show({ title: t("share.createFailed"), message: String(err), color: "red" });
       });
     return () => {
       cancelled = true;
     };
-  }, [opened, options.gameId, options.score, options.initialInvite]);
+    // t 仅在错误提示中使用，语言切换由 locale 触发重新生成分享文案
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opened, options.gameId, options.score, options.initialInvite, locale]);
 
-  const copy = useCallback(async (text: string, field: string, okMessage: string) => {
-    const ok = await services.platform.copyText(text);
-    if (ok) {
-      setCopiedField(field);
-      notifications.show({ message: okMessage, color: "teal" });
-      window.setTimeout(() => setCopiedField((cur) => (cur === field ? null : cur)), 1800);
-    } else {
-      notifications.show({ message: "复制失败，请手动选择复制", color: "red" });
-    }
-  }, []);
+  const copy = useCallback(
+    async (text: string, field: string, okMessage: string) => {
+      const ok = await services.platform.copyText(text);
+      if (ok) {
+        setCopiedField(field);
+        notifications.show({ message: okMessage, color: "teal" });
+        window.setTimeout(() => setCopiedField((cur) => (cur === field ? null : cur)), 1800);
+      } else {
+        notifications.show({ message: t("share.copyFailed"), color: "red" });
+      }
+    },
+    [t],
+  );
 
   const handleNativeShare = async () => {
     if (!result) return;
     const ok = await services.platform.share({
-      title: "趣游盒子 FunGame",
+      title: t("share.nativeTitle"),
       text: result.text,
       url: result.url,
     });
     if (ok) {
-      notifications.show({ message: "分享链接已复制 / 已调起系统分享", color: "teal" });
+      notifications.show({ message: t("share.shareDone"), color: "teal" });
       services.analytics.track("share_click", { channel: "system" });
     }
   };
 
   const handleClaim = async () => {
     if (!inviteInput.trim()) {
-      notifications.show({ message: "请输入好友的邀请码", color: "yellow" });
+      notifications.show({ message: t("share.pleaseEnter"), color: "yellow" });
       return;
     }
     setClaiming(true);
     try {
       const res = await services.share.claimInvite(inviteInput);
       if (res.ok) {
-        notifications.show({ title: "邀请码绑定成功", message: res.message, color: "teal" });
+        notifications.show({ title: t("share.bindSuccess"), message: res.message, color: "teal" });
         setInviteInput("");
         await refreshWallet();
       } else {
-        notifications.show({ title: "无法绑定", message: res.message, color: "orange" });
+        notifications.show({ title: t("share.bindFailTitle"), message: res.message, color: "orange" });
       }
     } catch (err) {
-      notifications.show({ title: "绑定失败", message: String(err), color: "red" });
+      notifications.show({ title: t("share.bindFail"), message: String(err), color: "red" });
     } finally {
       setClaiming(false);
     }
   };
 
-  const game = getGame(options.gameId);
   const shareScoreText =
-    game && options.score !== undefined ? `我在《${game.title}》拿下 ${formatScoreValue(game, options.score)}，快来挑战我！` : null;
+    game && options.score !== undefined
+      ? t("share.willShareScore", { game: game.title, score: formatScoreValue(game, options.score, locale) })
+      : "";
   const rewardCoins = config?.shareRewardCoins ?? 50;
 
   return (
-    <Modal opened={opened} onClose={close} title="分享有礼" centered size="md" zIndex={1000}>
+    <Modal opened={opened} onClose={close} title={t("share.title")} centered size="md" zIndex={1000}>
       <Stack gap="md">
         <Group gap="sm" wrap="nowrap">
           <ThemeIcon size={44} radius="xl" variant="gradient" gradient={{ from: "violet", to: "pink" }}>
             <IconUsers size={24} />
           </ThemeIcon>
           <Text size="sm" c="dimmed">
-            把你的邀请码分享给好友，好友首次填写后双方都可获得金币奖励。
-            {shareScoreText ? ` 将分享：${shareScoreText}` : ""}
+            {t("share.desc")}
+            {shareScoreText}
           </Text>
         </Group>
 
         <Paper withBorder p="md" radius="md" style={{ background: "rgba(255,255,255,0.03)" }}>
           <Text size="xs" c="dimmed" mb={4}>
-            我的邀请码
+            {t("share.myCode")}
           </Text>
           <Group justify="space-between" wrap="nowrap">
             <Text fw={900} fz={30} ff="monospace" style={{ letterSpacing: 4 }}>
@@ -129,15 +137,17 @@ export function ShareModal() {
             </Text>
             <Group gap="xs">
               <Badge variant="light" color="yellow" leftSection={<IconGift size={12} />}>
-                奖励 +{rewardCoins} 金币
+                {t("share.reward", { coins: rewardCoins })}
               </Badge>
               <ActionIcon
                 variant="light"
                 color={copiedField === "code" ? "teal" : "violet"}
                 size="lg"
                 radius="md"
-                aria-label="复制邀请码"
-                onClick={() => copy(identity?.inviteCode ?? result?.code ?? "", "code", "邀请码已复制")}
+                aria-label={t("share.copyCode")}
+                onClick={() =>
+                  copy(identity?.inviteCode ?? result?.code ?? "", "code", t("share.codeCopied"))
+                }
               >
                 {copiedField === "code" ? <IconCheck size={18} /> : <IconCopy size={18} />}
               </ActionIcon>
@@ -147,23 +157,23 @@ export function ShareModal() {
 
         <Stack gap={6}>
           <Text size="xs" c="dimmed">
-            邀请链接
+            {t("share.inviteLink")}
           </Text>
           <Group gap="xs" wrap="nowrap">
             <TextInput
-              value={result?.url ?? "生成中…"}
+              value={result?.url ?? t("share.generating")}
               readOnly
               style={{ flex: 1 }}
               size="sm"
-              aria-label="邀请链接"
+              aria-label={t("share.inviteLink")}
             />
             <Button
               variant="light"
               leftSection={copiedField === "link" ? <IconCheck size={16} /> : <IconCopy size={16} />}
-              onClick={() => result && copy(`${result.text} ${result.url}`, "link", "邀请文案与链接已复制")}
+              onClick={() => result && copy(`${result.text} ${result.url}`, "link", t("share.linkCopied"))}
               disabled={!result}
             >
-              复制
+              {t("common.copy")}
             </Button>
           </Group>
         </Stack>
@@ -176,14 +186,14 @@ export function ShareModal() {
           disabled={!result}
           fullWidth
         >
-          立即分享给好友
+          {t("share.shareNow")}
         </Button>
 
-        <Divider label="填写好友的邀请码" labelPosition="center" />
+        <Divider label={t("share.enterFriend")} labelPosition="center" />
 
         <Group gap="xs" wrap="nowrap" align="flex-end">
           <TextInput
-            placeholder="输入 6 位邀请码"
+            placeholder={t("share.placeholder")}
             value={inviteInput}
             onChange={(e) => setInviteInput(e.currentTarget.value.toUpperCase())}
             maxLength={6}
@@ -191,11 +201,11 @@ export function ShareModal() {
             leftSection={<IconUsers size={16} />}
           />
           <Button onClick={handleClaim} loading={claiming} disabled={!inviteInput.trim()}>
-            绑定领取
+            {t("share.bind")}
           </Button>
         </Group>
         <Text size="xs" c="dimmed">
-          每位玩家只能绑定一次好友邀请码，绑定成功立即到账 {rewardCoins} 金币。
+          {t("share.bindNote", { coins: rewardCoins })}
         </Text>
       </Stack>
     </Modal>

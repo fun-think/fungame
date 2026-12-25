@@ -31,14 +31,10 @@ import {
   IconTrophy,
 } from "@tabler/icons-react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  GAMES,
-  formatScoreValue,
-  getCategoryName,
-  getGame,
-} from "@fungame/game-registry";
+import { formatScoreValue, getCategoryName } from "@fungame/game-registry";
 import type { GameInput, LeaderboardEntry } from "@fungame/shared-types";
 import { CoverImage } from "../components/CoverImage";
+import { useGame, useGames, useT } from "../i18n";
 import { assetUrl, services } from "../lib/services";
 import { timeAgo } from "../lib/format";
 import { useAppStore } from "../store/appStore";
@@ -46,17 +42,19 @@ import { useShareStore } from "../store/dialogStore";
 import { GRADIENT_TEXT, PANEL_BG, SURFACE, SURFACE_BORDER } from "../theme";
 import { NotFoundPage } from "./NotFoundPage";
 
-const INPUT_LABEL: Record<GameInput, string> = {
-  keyboard: "键盘",
-  mouse: "鼠标",
-  touch: "触屏",
-  gamepad: "手柄",
+const INPUT_LABEL_KEY: Record<GameInput, "input.keyboard" | "input.mouse" | "input.touch" | "input.gamepad"> = {
+  keyboard: "input.keyboard",
+  mouse: "input.mouse",
+  touch: "input.touch",
+  gamepad: "input.gamepad",
 };
 
 export function GameDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const game = getGame(id);
+  const { t, locale } = useT();
+  const game = useGame(id);
+  const games = useGames();
 
   const bests = useAppStore((s) => s.bests);
   const favorites = useAppStore((s) => s.favorites);
@@ -67,15 +65,17 @@ export function GameDetailPage() {
   const [top, setTop] = useState<LeaderboardEntry[]>([]);
 
   useEffect(() => {
-    if (!game) return;
+    if (!id) return;
+    const target = games.find((g) => g.id === id);
+    if (!target) return;
     let cancelled = false;
     const load = async () => {
       try {
-        setPlayCount(await services.progress.getPlayCount(game.id));
-        if (game.scoring.type !== "none") {
+        setPlayCount(await services.progress.getPlayCount(target.id));
+        if (target.scoring.type !== "none") {
           const [rank, entries] = await Promise.all([
-            services.leaderboard.myRank(game.id, "all"),
-            services.leaderboard.top(game.id, "all", 5),
+            services.leaderboard.myRank(target.id, "all"),
+            services.leaderboard.top(target.id, "all", 5),
           ]);
           if (!cancelled) {
             setMyRank(rank);
@@ -93,31 +93,44 @@ export function GameDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [game]);
+    // games 仅用于判断游戏是否存在，语言切换不应重复请求
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   if (!game) return <NotFoundPage />;
 
   const best = bests[game.id];
   const isFavorite = favorites.includes(game.id);
   const hasScore = game.scoring.type !== "none";
-  const related = GAMES.filter(
-    (g) => g.id !== game.id && g.categories.some((c) => game.categories.includes(c)),
-  )
+  const related = games
+    .filter((g) => g.id !== game.id && g.categories.some((c) => game.categories.includes(c)))
     .sort((a, b) => b.sortWeight - a.sortWeight)
     .slice(0, 4);
 
   const handleFavorite = async () => {
     const next = await toggleFavorite(game.id);
     notifications.show({
-      message: next.includes(game.id) ? `已收藏《${game.title}》` : `已取消收藏《${game.title}》`,
+      message: next.includes(game.id)
+        ? t("detail.favAdded", { title: game.title })
+        : t("detail.favRemoved", { title: game.title }),
       color: next.includes(game.id) ? "pink" : "gray",
     });
   };
 
   const steps = game.howToPlay
-    .split(/[；;\n]/)
+    .split(/[；;\n]|\.\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
+
+  const unitSuffix = game.scoring.unit ? t("scoring.unit", { unit: game.scoring.unit }) : "";
+  const scoringRule =
+    game.scoring.type === "none"
+      ? t("scoring.none")
+      : game.scoring.type === "low"
+        ? t("scoring.low", { unit: unitSuffix })
+        : game.scoring.type === "progress"
+          ? t("scoring.progress", { unit: unitSuffix })
+          : t("scoring.high", { unit: unitSuffix });
 
   return (
     <Container size="xl" px={{ base: "md", md: "xl" }} py={{ base: "md", md: "xl" }}>
@@ -130,7 +143,7 @@ export function GameDetailPage() {
           onClick={() => navigate("/games")}
           style={{ alignSelf: "flex-start" }}
         >
-          返回游戏库
+          {t("detail.back")}
         </Button>
 
         {/* 封面 Hero */}
@@ -160,12 +173,12 @@ export function GameDetailPage() {
             <Group gap="xs">
               {game.categories.map((c) => (
                 <Badge key={c} variant="light" color="violet" size="md">
-                  {getCategoryName(c)}
+                  {getCategoryName(c, locale)}
                 </Badge>
               ))}
               {game.featured && (
                 <Badge variant="gradient" gradient={{ from: "violet", to: "cyan", deg: 90 }} size="md">
-                  编辑推荐
+                  {t("detail.editorPick")}
                 </Badge>
               )}
             </Group>
@@ -185,7 +198,7 @@ export function GameDetailPage() {
               <Group gap={4}>
                 <IconFlame size={15} color="#fb923c" />
                 <Text size="sm" c="dimmed">
-                  热度 {game.heat}
+                  {t("detail.heat", { heat: game.heat })}
                 </Text>
               </Group>
               <Text size="sm" c="dimmed">
@@ -202,7 +215,7 @@ export function GameDetailPage() {
                 leftSection={<IconPlayerPlay size={20} />}
                 onClick={() => navigate(`/play/${game.id}`)}
               >
-                开始游戏
+                {t("detail.play")}
               </Button>
               <Button
                 size="lg"
@@ -212,7 +225,7 @@ export function GameDetailPage() {
                 leftSection={isFavorite ? <IconHeartFilled size={18} /> : <IconHeart size={18} />}
                 onClick={() => void handleFavorite()}
               >
-                {isFavorite ? "已收藏" : "收藏"}
+                {isFavorite ? t("detail.favorited") : t("detail.favorite")}
               </Button>
               <Button
                 size="lg"
@@ -222,7 +235,7 @@ export function GameDetailPage() {
                 leftSection={<IconShare3 size={18} />}
                 onClick={() => useShareStore.getState().open({ gameId: game.id, score: best })}
               >
-                分享有礼
+                {t("detail.share")}
               </Button>
             </Group>
           </Stack>
@@ -234,9 +247,9 @@ export function GameDetailPage() {
             color="yellow"
             variant="light"
             radius="lg"
-            title="桌面端体验更佳"
+            title={t("detail.desktopTitle")}
           >
-            《{game.title}》为重型 3D 键鼠游戏，推荐在 Windows 桌面端或 Web 大屏下使用键盘鼠标游玩，移动端可能帧率较低。
+            {t("detail.desktopBody", { title: game.title })}
           </Alert>
         )}
 
@@ -244,31 +257,35 @@ export function GameDetailPage() {
         <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md">
           <Paper radius="lg" p="md" withBorder style={{ background: PANEL_BG, borderColor: SURFACE_BORDER }}>
             <Text size="xs" c="dimmed">
-              我的最高分
+              {t("detail.best")}
             </Text>
             <Text fz="xl" fw={900} mt={4} c="violet.3">
-              {hasScore ? (best !== undefined ? formatScoreValue(game, best) : "暂无成绩") : "不计分"}
+              {hasScore
+                ? best !== undefined
+                  ? formatScoreValue(game, best, locale)
+                  : t("detail.noBest")
+                : t("detail.notScored")}
             </Text>
           </Paper>
           <Paper radius="lg" p="md" withBorder style={{ background: PANEL_BG, borderColor: SURFACE_BORDER }}>
             <Text size="xs" c="dimmed">
-              我玩过次数
+              {t("detail.plays")}
             </Text>
             <Text fz="xl" fw={900} mt={4}>
-              {playCount} 次
+              {t("common.times", { n: playCount })}
             </Text>
           </Paper>
           <Paper radius="lg" p="md" withBorder style={{ background: PANEL_BG, borderColor: SURFACE_BORDER }}>
             <Text size="xs" c="dimmed">
-              全服排名
+              {t("detail.rank")}
             </Text>
             <Text fz="xl" fw={900} mt={4} c="cyan.3">
-              {hasScore ? (myRank ? `第 ${myRank.rank} 名` : "未上榜") : "—"}
+              {hasScore ? (myRank ? t("rankings.rankN", { rank: myRank.rank }) : t("detail.notRanked")) : "—"}
             </Text>
           </Paper>
           <Paper radius="lg" p="md" withBorder style={{ background: PANEL_BG, borderColor: SURFACE_BORDER }}>
             <Text size="xs" c="dimmed">
-              玩家评分
+              {t("detail.rating")}
             </Text>
             <Text fz="xl" fw={900} mt={4} c="yellow.4">
               {game.rating.toFixed(1)}
@@ -281,7 +298,7 @@ export function GameDetailPage() {
           <Stack gap="lg" style={{ gridColumn: "span 2" }}>
             <Paper radius="lg" p="lg" withBorder style={{ background: SURFACE, borderColor: SURFACE_BORDER }}>
               <Text fw={800} fz="lg" mb="sm">
-                游戏介绍
+                {t("detail.about")}
               </Text>
               <Text size="sm" c="gray.3" style={{ lineHeight: 1.8 }}>
                 {game.description}
@@ -298,7 +315,7 @@ export function GameDetailPage() {
             <Paper radius="lg" p="lg" withBorder style={{ background: SURFACE, borderColor: SURFACE_BORDER }}>
               <Group justify="space-between" mb="sm" wrap="wrap" gap="xs">
                 <Text fw={800} fz="lg">
-                  操作说明
+                  {t("detail.how")}
                 </Text>
                 <Group gap="xs">
                   {game.input.map((inp) => (
@@ -309,11 +326,15 @@ export function GameDetailPage() {
                       size="sm"
                       leftSection={inp === "keyboard" ? <IconKeyboard size={12} /> : undefined}
                     >
-                      {INPUT_LABEL[inp]}
+                      {t(INPUT_LABEL_KEY[inp])}
                     </Badge>
                   ))}
                   <Badge variant="light" color="violet" size="sm">
-                    {game.orientation === "landscape" ? "横屏" : game.orientation === "portrait" ? "竖屏" : "任意方向"}
+                    {game.orientation === "landscape"
+                      ? t("orientation.landscape")
+                      : game.orientation === "portrait"
+                        ? t("orientation.portrait")
+                        : t("orientation.any")}
                   </Badge>
                 </Group>
               </Group>
@@ -335,14 +356,7 @@ export function GameDetailPage() {
                 <Group gap="xs" c="dimmed">
                   <IconTrophy size={14} />
                   <Text size="xs" c="dimmed">
-                    计分规则：
-                    {game.scoring.type === "none"
-                      ? "对弈类游戏，不计入分数排行榜"
-                      : game.scoring.type === "low"
-                        ? `用时/数值越低越好${game.scoring.unit ? `（单位：${game.scoring.unit}）` : ""}`
-                        : game.scoring.type === "progress"
-                          ? `按进度/关卡计数，越高越好${game.scoring.unit ? `（单位：${game.scoring.unit}）` : ""}`
-                          : `分数越高越好${game.scoring.unit ? `（单位：${game.scoring.unit}）` : ""}`}
+                    {t("detail.scoring", { rule: scoringRule })}
                   </Text>
                 </Group>
               </Box>
@@ -352,7 +366,7 @@ export function GameDetailPage() {
               <Group gap="xs" mb="sm">
                 <IconPhoto size={18} color="#a78bfa" />
                 <Text fw={800} fz="lg">
-                  游戏截图
+                  {t("detail.screenshots")}
                 </Text>
               </Group>
               <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
@@ -360,7 +374,7 @@ export function GameDetailPage() {
                   <Box key={shot} style={{ borderRadius: 12, overflow: "hidden", border: `1px solid ${SURFACE_BORDER}` }}>
                     <CoverImage
                       src={assetUrl(shot)}
-                      alt={`${game.title} 截图 ${idx + 1}`}
+                      alt={t("detail.screenshotAlt", { title: game.title, n: idx + 1 })}
                       title={`${game.title} ${idx + 1}`}
                       accent={game.accent}
                       accent2={game.accent2}
@@ -379,7 +393,7 @@ export function GameDetailPage() {
                 <Group gap="xs">
                   <IconTrophy size={18} color="#fbbf24" />
                   <Text fw={800} fz="lg">
-                    排行榜 TOP5
+                    {t("detail.top5")}
                   </Text>
                 </Group>
                 {hasScore && (
@@ -390,17 +404,17 @@ export function GameDetailPage() {
                     leftSection={<IconEye size={14} />}
                     onClick={() => navigate(`/rankings?game=${game.id}`)}
                   >
-                    查看全部
+                    {t("detail.viewAll")}
                   </Button>
                 )}
               </Group>
               {!hasScore ? (
                 <Text size="sm" c="dimmed">
-                  该游戏为对弈玩法，不参与分数排行。
+                  {t("detail.noBoard")}
                 </Text>
               ) : top.length === 0 ? (
                 <Text size="sm" c="dimmed">
-                  暂无排行数据，快来抢占榜首！
+                  {t("detail.emptyBoard")}
                 </Text>
               ) : (
                 <Stack gap={8}>
@@ -430,7 +444,7 @@ export function GameDetailPage() {
                         <Box style={{ minWidth: 0 }}>
                           <Text size="sm" fw={600} truncate>
                             {entry.nickname}
-                            {entry.isMe ? "（我）" : ""}
+                            {entry.isMe ? t("detail.me") : ""}
                           </Text>
                           <Text size="xs" c="dimmed">
                             {timeAgo(entry.updatedAt)}
@@ -438,7 +452,7 @@ export function GameDetailPage() {
                         </Box>
                       </Group>
                       <Text size="sm" fw={800} c="violet.3" style={{ flexShrink: 0 }}>
-                        {formatScoreValue(game, entry.score)}
+                        {formatScoreValue(game, entry.score, locale)}
                       </Text>
                     </Group>
                   ))}
@@ -448,11 +462,11 @@ export function GameDetailPage() {
 
             <Paper radius="lg" p="lg" withBorder style={{ background: SURFACE, borderColor: SURFACE_BORDER }}>
               <Text fw={800} fz="lg" mb="sm">
-                同类推荐
+                {t("detail.related")}
               </Text>
               {related.length === 0 ? (
                 <Text size="sm" c="dimmed">
-                  暂无同类游戏
+                  {t("detail.noRelated")}
                 </Text>
               ) : (
                 <Stack gap="sm">
@@ -483,7 +497,7 @@ export function GameDetailPage() {
                           <Group gap={4}>
                             <IconStarFilled size={11} color="#fbbf24" />
                             <Text size="xs" c="dimmed">
-                              {item.rating.toFixed(1)} · {getCategoryName(item.categories[0])}
+                              {item.rating.toFixed(1)} · {getCategoryName(item.categories[0], locale)}
                             </Text>
                           </Group>
                         </Box>

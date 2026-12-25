@@ -7,6 +7,7 @@ import {
   Button,
   Container,
   Group,
+  SegmentedControl,
   Text,
   ThemeIcon,
   Tooltip,
@@ -22,15 +23,18 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { GAMES } from "@fungame/game-registry";
+import type { Locale } from "@fungame/shared-types";
+import { useT } from "../i18n";
 import { useAppStore } from "../store/appStore";
 import { useShareStore } from "../store/dialogStore";
 import { PAGE_BG, SURFACE_BORDER } from "../theme";
 
 const NAV = [
-  { to: "/", label: "大厅", icon: IconHome },
-  { to: "/games", label: "游戏库", icon: IconApps },
-  { to: "/rankings", label: "排行榜", icon: IconTrophy },
-  { to: "/profile", label: "我的", icon: IconUser },
+  { to: "/", labelKey: "nav.lobby", icon: IconHome },
+  { to: "/games", labelKey: "nav.games", icon: IconApps },
+  { to: "/rankings", labelKey: "nav.rankings", icon: IconTrophy },
+  { to: "/profile", labelKey: "nav.profile", icon: IconUser },
 ] as const;
 
 export function AppLayout() {
@@ -38,6 +42,8 @@ export function AppLayout() {
   const location = useLocation();
   const wallet = useAppStore((s) => s.wallet);
   const booted = useAppStore((s) => s.booted);
+  const updateSetting = useAppStore((s) => s.updateSetting);
+  const { t, locale } = useT();
   const handledInvite = useRef<string | null>(null);
 
   useEffect(() => {
@@ -80,7 +86,7 @@ export function AppLayout() {
                   FUN GAME
                 </Text>
                 <Text fz={10} c="dimmed" lh={1.2} visibleFrom="sm">
-                  趣游盒子 · 22 款 3D 游戏
+                  {t("brand.subtitle", { count: GAMES.length })}
                 </Text>
               </Box>
             </Group>
@@ -96,13 +102,25 @@ export function AppLayout() {
                   leftSection={<item.icon size={16} />}
                   onClick={() => navigate(item.to)}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </Button>
               ))}
             </Group>
 
             <Group gap="xs" wrap="nowrap">
-              <Tooltip label="金币余额">
+              <SegmentedControl
+                visibleFrom="sm"
+                size="xs"
+                radius="md"
+                value={locale}
+                onChange={(value) => void updateSetting("locale", value as Locale)}
+                aria-label={t("nav.language")}
+                data={[
+                  { label: "中", value: "zh" },
+                  { label: "EN", value: "en" },
+                ]}
+              />
+              <Tooltip label={t("coins.balance")}>
                 <Badge
                   variant="light"
                   color="yellow"
@@ -120,7 +138,7 @@ export function AppLayout() {
                 color="gray"
                 size="lg"
                 radius="md"
-                aria-label="设置"
+                aria-label={t("nav.settings")}
                 onClick={() => navigate("/settings")}
               >
                 <IconSettings size={20} />
@@ -161,7 +179,7 @@ export function AppLayout() {
               >
                 <item.icon size={20} />
                 <Text fz={10} fw={active ? 700 : 500}>
-                  {item.label}
+                  {t(item.labelKey)}
                 </Text>
               </UnstyledButton>
             );

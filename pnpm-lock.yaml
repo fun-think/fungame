@@ -503,7 +503,7 @@ importers:
         specifier: ^5.1.0
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12))
 
-  games/game3:
+  games/cube3d:
     dependencies:
       '@fungame/game-sdk':
         specifier: workspace:*

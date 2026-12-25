@@ -16,43 +16,45 @@ import { notifications } from "@mantine/notifications";
 import {
   IconAlertTriangle,
   IconArrowLeft,
-  IconRotate,
   IconFlag,
   IconMaximize,
   IconPlayerPause,
   IconPlayerPlay,
   IconRefresh,
+  IconRotate,
   IconVolume,
   IconVolumeOff,
 } from "@tabler/icons-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { createGameHost, type GameHost } from "@fungame/game-sdk";
-import { formatScoreValue, getGame, isBetterScore } from "@fungame/game-registry";
+import { formatScoreValue, isBetterScore } from "@fungame/game-registry";
 import type { GameMeta, GameResult, PlayState, PosterData } from "@fungame/shared-types";
 import { PosterModal } from "../components/PosterModal";
 import { ResultModal, type PlayResult } from "../components/ResultModal";
+import { getLocale, translate, useGame, useT } from "../i18n";
 import { assetUrl, platform, services } from "../lib/services";
 import { useAppStore } from "../store/appStore";
 import { useShareStore } from "../store/dialogStore";
 import { NotFoundPage } from "./NotFoundPage";
 
-const STATE_LABEL: Record<PlayState, string> = {
-  menu: "准备中",
-  playing: "游玩中",
-  paused: "已暂停",
-  over: "已结束",
+const STATE_LABEL_KEY: Record<PlayState, "play.state.menu" | "play.state.playing" | "play.state.paused" | "play.state.over"> = {
+  menu: "play.state.menu",
+  playing: "play.state.playing",
+  paused: "play.state.paused",
+  over: "play.state.over",
 };
 
 /** 游戏运行页：全屏 iframe + SDK 桥 + 结算 / 广告 / 海报 / 分享 */
 export function PlayPage() {
   const { id } = useParams();
-  const game = getGame(id);
+  const game = useGame(id);
   if (!game) return <NotFoundPage />;
   return <PlaySession key={game.id} game={game} />;
 }
 
 function PlaySession({ game }: { game: GameMeta }) {
   const navigate = useNavigate();
+  const { t, locale } = useT();
   const settings = useAppStore((s) => s.settings);
   const updateSetting = useAppStore((s) => s.updateSetting);
   const refreshWallet = useAppStore((s) => s.refreshWallet);
@@ -141,7 +143,7 @@ function PlaySession({ game }: { game: GameMeta }) {
         try {
           const base = state.config?.dailyBaseCoins ?? 10;
           if (base > 0) {
-            await services.wallet.grant(base, `${meta.title} · 对局奖励`);
+            await services.wallet.grant(base, translate(getLocale(), "play.rewardReason", { title: meta.title }));
             baseCoins = base;
             await refreshWallet();
           }
@@ -240,7 +242,7 @@ function PlaySession({ game }: { game: GameMeta }) {
       },
       onError: (message) => {
         console.error("[fungame] 游戏内错误", message);
-        notifications.show({ title: "游戏运行提示", message, color: "orange" });
+        notifications.show({ title: translate(getLocale(), "play.errorTitle"), message, color: "orange" });
       },
     });
     hostRef.current = host;
@@ -303,7 +305,7 @@ function PlaySession({ game }: { game: GameMeta }) {
     if (!result) return;
     const state = useAppStore.getState();
     const inviteCode = state.identity?.inviteCode ?? "FUNGAME";
-    const share = await services.share.createShare({ gameId: game.id, score: result.score }).catch(() => null);
+    const share = await services.share.createShare({ gameId: game.id, score: result.score, locale }).catch(() => null);
     setPosterData({
       gameId: game.id,
       gameTitle: game.title,
@@ -312,15 +314,16 @@ function PlaySession({ game }: { game: GameMeta }) {
       accent: game.accent,
       accent2: game.accent2,
       score: result.score,
-      scoreUnit: game.scoring.unit ?? "分",
+      scoreUnit: game.scoring.unit ?? t("poster.defaultUnit"),
       isRecord: result.isNewRecord,
       best: result.best,
       rank: result.rank ?? 0,
-      nickname: state.identity?.nickname ?? "玩家",
+      nickname: state.identity?.nickname ?? t("play.player"),
       inviteCode,
       inviteUrl: share?.url ?? "",
-      date: new Date().toLocaleDateString("zh-CN"),
+      date: new Date().toLocaleDateString(locale === "en" ? "en-US" : "zh-CN"),
       platform: platform.name,
+      locale,
     });
     setPosterOpen(true);
   };
@@ -376,7 +379,7 @@ function PlaySession({ game }: { game: GameMeta }) {
               color="gray"
               size="lg"
               radius="md"
-              aria-label="返回详情"
+              aria-label={t("play.back")}
               onClick={() => navigate(`/games/${game.id}`)}
             >
               <IconArrowLeft size={20} />
@@ -386,7 +389,7 @@ function PlaySession({ game }: { game: GameMeta }) {
                 {game.title}
               </Text>
               <Text fz={10} c="dimmed" lh={1.2}>
-                {STATE_LABEL[playState]}
+                {t(STATE_LABEL_KEY[playState])}
               </Text>
             </Box>
           </Group>
@@ -394,17 +397,17 @@ function PlaySession({ game }: { game: GameMeta }) {
           <Group gap={6} wrap="nowrap">
             {hasScore && (
               <Badge variant="light" color="violet" size="md" radius="md" ff="monospace">
-                {formatScoreValue(game, liveScore)}
+                {formatScoreValue(game, liveScore, locale)}
               </Badge>
             )}
             {game.supportsPause && (
-              <Tooltip label={paused ? "继续游戏" : "暂停游戏"}>
+              <Tooltip label={paused ? t("play.resume") : t("play.pause")}>
                 <ActionIcon
                   variant="light"
                   color="violet"
                   size="lg"
                   radius="md"
-                  aria-label={paused ? "继续游戏" : "暂停游戏"}
+                  aria-label={paused ? t("play.resume") : t("play.pause")}
                   disabled={playState !== "playing" && playState !== "paused"}
                   onClick={togglePause}
                 >
@@ -412,50 +415,50 @@ function PlaySession({ game }: { game: GameMeta }) {
                 </ActionIcon>
               </Tooltip>
             )}
-            <Tooltip label="重新开始">
+            <Tooltip label={t("play.restart")}>
               <ActionIcon
                 variant="subtle"
                 color="gray"
                 size="lg"
                 radius="md"
-                aria-label="重新开始"
+                aria-label={t("play.restart")}
                 onClick={restart}
               >
                 <IconRefresh size={18} />
               </ActionIcon>
             </Tooltip>
-            <Tooltip label={settings.muted ? "取消静音" : "静音"}>
+            <Tooltip label={settings.muted ? t("play.unmute") : t("play.mute")}>
               <ActionIcon
                 variant="subtle"
                 color={settings.muted ? "orange" : "gray"}
                 size="lg"
                 radius="md"
-                aria-label={settings.muted ? "取消静音" : "静音"}
+                aria-label={settings.muted ? t("play.unmute") : t("play.mute")}
                 onClick={toggleMute}
               >
                 {settings.muted ? <IconVolumeOff size={18} /> : <IconVolume size={18} />}
               </ActionIcon>
             </Tooltip>
-            <Tooltip label="全屏">
+            <Tooltip label={t("play.fullscreen")}>
               <ActionIcon
                 variant="subtle"
                 color="gray"
                 size="lg"
                 radius="md"
-                aria-label="全屏"
+                aria-label={t("play.fullscreen")}
                 onClick={() => void platform.toggleFullscreen(containerRef.current)}
               >
                 <IconMaximize size={18} />
               </ActionIcon>
             </Tooltip>
             {hasScore && (
-              <Tooltip label="结束本局并结算">
+              <Tooltip label={t("play.settle")}>
                 <ActionIcon
                   variant="subtle"
                   color="orange"
                   size="lg"
                   radius="md"
-                  aria-label="结束本局并结算"
+                  aria-label={t("play.settle")}
                   disabled={playState === "menu" || playState === "over" || resultOpen}
                   onClick={manualSettle}
                 >
@@ -486,7 +489,7 @@ function PlaySession({ game }: { game: GameMeta }) {
               {game.title}
             </Text>
             <Text size="sm" c="dimmed" ta="center">
-              正在加载 3D 游戏资源，请稍候…
+              {t("play.loading")}
             </Text>
             <Progress value={loadTimedOut ? 100 : 55} animated={!loadTimedOut} w={260} color="violet" radius="xl" />
             {loadTimedOut && (
@@ -494,18 +497,18 @@ function PlaySession({ game }: { game: GameMeta }) {
                 <Group gap={6} c="orange.4">
                   <IconAlertTriangle size={16} />
                   <Text size="sm" c="orange.4">
-                    加载时间超出预期（15 秒）
+                    {t("play.timeout")}
                   </Text>
                 </Group>
                 <Text size="xs" c="dimmed" ta="center">
-                  重型 3D 游戏首次加载需要下载较多资源；如长时间无响应可尝试重新加载。
+                  {t("play.timeoutHint")}
                 </Text>
                 <Group gap="xs">
                   <Button variant="light" leftSection={<IconRefresh size={16} />} onClick={restart}>
-                    重新加载
+                    {t("play.reload")}
                   </Button>
                   <Button variant="subtle" color="gray" onClick={() => setLoadTimedOut(false)}>
-                    继续等待
+                    {t("play.wait")}
                   </Button>
                 </Group>
               </Stack>
@@ -533,10 +536,10 @@ function PlaySession({ game }: { game: GameMeta }) {
           <Group justify="space-between" gap="xs" wrap="nowrap">
             <Group gap="xs" wrap="nowrap">
               <IconRotate size={18} color="#b197fc" />
-              <Text size="sm">建议横屏游玩《{game.title}》，体验更佳</Text>
+              <Text size="sm">{t("play.rotateHint", { title: game.title })}</Text>
             </Group>
             <Button size="xs" variant="light" color="gray" onClick={() => setLandscapeHintOpen(false)}>
-              知道了
+              {t("play.gotIt")}
             </Button>
           </Group>
         </Paper>

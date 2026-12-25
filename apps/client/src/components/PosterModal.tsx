@@ -3,8 +3,8 @@ import { Button, Center, Group, Loader, Modal, Stack, Text } from "@mantine/core
 import { notifications } from "@mantine/notifications";
 import { IconDownload, IconRefresh, IconShare3 } from "@tabler/icons-react";
 import type { PosterData } from "@fungame/shared-types";
-import { formatScoreValue } from "@fungame/game-registry";
-import { getGame } from "@fungame/game-registry";
+import { formatScoreValue, getGame } from "@fungame/game-registry";
+import { useT } from "../i18n";
 import { platform, posterFileName, services } from "../lib/services";
 
 interface PosterModalProps {
@@ -15,6 +15,7 @@ interface PosterModalProps {
 
 /** 成绩海报预览弹窗：Canvas 生成 → 预览 → 保存 / 分享 */
 export function PosterModal({ opened, onClose, data }: PosterModalProps) {
+  const { t, locale } = useT();
   const [url, setUrl] = useState<string | null>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [loading, setLoading] = useState(false);
@@ -57,12 +58,12 @@ export function PosterModal({ opened, onClose, data }: PosterModalProps) {
       const result = await platform.saveImage(blob, posterFileName(data));
       if (result.ok) {
         notifications.show({
-          title: "海报已保存",
-          message: result.via === "tauri" && result.path ? `已保存到：${result.path}` : "已开始下载海报图片",
+          title: t("poster.savedTitle"),
+          message: result.via === "tauri" && result.path ? t("poster.savedPath", { path: result.path }) : t("poster.savedDownload"),
           color: "teal",
         });
       } else {
-        notifications.show({ title: "保存失败", message: result.message ?? "请重试", color: "red" });
+        notifications.show({ title: t("poster.saveFailed"), message: result.message ?? t("poster.retry"), color: "red" });
       }
     } finally {
       setSaving(false);
@@ -71,29 +72,34 @@ export function PosterModal({ opened, onClose, data }: PosterModalProps) {
 
   const handleShare = async () => {
     if (!blob || !data) return;
-    const game = getGame(data.gameId);
-    const scoreText = game ? formatScoreValue(game, data.score) : String(data.score);
+    const rawGame = getGame(data.gameId);
+    const scoreText = rawGame ? formatScoreValue(rawGame, data.score, locale) : String(data.score);
     const ok = await platform.share({
-      title: "趣游盒子 · 成绩海报",
-      text: `我在《${data.gameTitle}》拿下 ${scoreText}${data.isRecord ? "（新纪录）" : ""}，快来挑战我！邀请码：${data.inviteCode}`,
+      title: t("poster.shareTitle"),
+      text: t("poster.shareText", {
+        game: data.gameTitle,
+        score: scoreText,
+        record: data.isRecord ? t("poster.recordSuffix") : "",
+        code: data.inviteCode,
+      }),
       blob,
       filename: posterFileName(data),
     });
     if (ok) {
-      notifications.show({ message: "海报已分享 / 文案已复制", color: "teal" });
+      notifications.show({ message: t("poster.shared"), color: "teal" });
       services.analytics.track("poster_share", { gameId: data.gameId });
     }
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title="成绩海报" centered size="lg">
+    <Modal opened={opened} onClose={onClose} title={t("poster.title")} centered size="lg">
       <Stack gap="md" align="center">
         {loading && (
           <Center h={420}>
             <Stack align="center" gap="sm">
               <Loader color="violet" />
               <Text size="sm" c="dimmed">
-                正在绘制 1080×1440 成绩海报…
+                {t("poster.generating")}
               </Text>
             </Stack>
           </Center>
@@ -101,11 +107,11 @@ export function PosterModal({ opened, onClose, data }: PosterModalProps) {
         {!loading && error && (
           <Stack align="center" gap="sm" py="xl">
             <Text c="red" size="sm">
-              海报生成失败：{error}
+              {t("poster.failed", { error })}
             </Text>
             {data && (
               <Button variant="light" leftSection={<IconRefresh size={16} />} onClick={() => void generate(data)}>
-                重新生成
+                {t("poster.regenerate")}
               </Button>
             )}
           </Stack>
@@ -113,7 +119,7 @@ export function PosterModal({ opened, onClose, data }: PosterModalProps) {
         {!loading && !error && url && (
           <img
             src={url}
-            alt="成绩海报预览"
+            alt={t("poster.alt")}
             style={{
               width: "100%",
               maxWidth: 420,
@@ -126,15 +132,15 @@ export function PosterModal({ opened, onClose, data }: PosterModalProps) {
         {!loading && !error && url && (
           <Group grow w="100%">
             <Button leftSection={<IconDownload size={18} />} onClick={handleSave} loading={saving}>
-              保存海报
+              {t("poster.save")}
             </Button>
             <Button variant="light" leftSection={<IconShare3 size={18} />} onClick={handleShare}>
-              分享海报
+              {t("poster.share")}
             </Button>
           </Group>
         )}
         <Text size="xs" c="dimmed">
-          海报为 1080×1440 竖版；桌面端将保存到图片目录的 FunGame 文件夹，Web 端直接下载。
+          {t("poster.hint")}
         </Text>
       </Stack>
     </Modal>

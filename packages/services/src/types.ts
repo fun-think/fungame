@@ -7,6 +7,7 @@ import type {
   InviteRecord,
   LeaderboardEntry,
   LeaderboardPeriod,
+  Locale,
   PosterData,
   RecentPlay,
   RemoteConfig,
@@ -78,7 +79,7 @@ export interface AdService {
 
 export interface ShareService {
   getInviteCode(): Promise<string>;
-  createShare(input: { gameId?: string; score?: number; channel?: string }): Promise<ShareResult>;
+  createShare(input: { gameId?: string; score?: number; channel?: string; locale?: Locale }): Promise<ShareResult>;
   claimInvite(code: string): Promise<InviteClaimResult>;
   myInvites(): Promise<InviteRecord[]>;
 }

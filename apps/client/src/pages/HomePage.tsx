@@ -32,20 +32,15 @@ import {
   IconRun,
   IconShare3,
   IconStarFilled,
-  IconTrophy,
 } from "@tabler/icons-react";
 import { useNavigate } from "react-router-dom";
-import {
-  GAMES,
-  formatScoreValue,
-  getCategoryName,
-  getGame,
-} from "@fungame/game-registry";
+import { formatScoreValue, getCategoryName, getGame } from "@fungame/game-registry";
 import { GAME_CATEGORIES } from "@fungame/shared-types";
 import type { GameCategoryId, PosterData } from "@fungame/shared-types";
 import { CoverImage } from "../components/CoverImage";
 import { GameCard } from "../components/GameCard";
 import { PosterModal } from "../components/PosterModal";
+import { useGames, useT } from "../i18n";
 import { assetUrl, platform, services } from "../lib/services";
 import { timeAgo } from "../lib/format";
 import { useAppStore } from "../store/appStore";
@@ -102,6 +97,8 @@ function SectionHeader({
 
 export function HomePage() {
   const navigate = useNavigate();
+  const { t, locale } = useT();
+  const games = useGames();
   const booted = useAppStore((s) => s.booted);
   const config = useAppStore((s) => s.config);
   const wallet = useAppStore((s) => s.wallet);
@@ -110,23 +107,25 @@ export function HomePage() {
   const identity = useAppStore((s) => s.identity);
   const refreshWallet = useAppStore((s) => s.refreshWallet);
 
+  const gameById = useMemo(() => new Map(games.map((g) => [g.id, g])), [games]);
+
   const featured = useMemo(() => {
     const ids = config?.featuredGameIds?.length
       ? config.featuredGameIds
-      : GAMES.filter((g) => g.featured).map((g) => g.id);
-    return ids.map((id) => getGame(id)).filter((g): g is NonNullable<typeof g> => Boolean(g));
-  }, [config]);
+      : games.filter((g) => g.featured).map((g) => g.id);
+    return ids.map((id) => gameById.get(id)).filter((g): g is NonNullable<typeof g> => Boolean(g));
+  }, [config, games, gameById]);
 
   const [heroIndex, setHeroIndex] = useState(0);
-  const hero = featured[heroIndex] ?? featured[0] ?? GAMES[0];
+  const hero = featured[heroIndex] ?? featured[0] ?? games[0];
 
   const recommended = useMemo(() => {
     const ids = new Set(featured.map((g) => g.id));
-    const rest = [...GAMES].sort((a, b) => b.sortWeight - a.sortWeight).filter((g) => !ids.has(g.id));
+    const rest = [...games].sort((a, b) => b.sortWeight - a.sortWeight).filter((g) => !ids.has(g.id));
     return [...featured, ...rest].slice(0, 8);
-  }, [featured]);
+  }, [featured, games]);
 
-  const hot = useMemo(() => [...GAMES].sort((a, b) => b.heat - a.heat).slice(0, 5), []);
+  const hot = useMemo(() => [...games].sort((a, b) => b.heat - a.heat).slice(0, 5), [games]);
   const maxHeat = hot[0]?.heat ?? 1;
 
   const [posterOpen, setPosterOpen] = useState(false);
@@ -138,18 +137,18 @@ export function HomePage() {
     try {
       const ad = await services.ads.showRewarded("coins");
       if (!ad.completed) {
-        notifications.show({ message: "未完成观看，未获得金币", color: "orange" });
+        notifications.show({ message: t("home.ad.incomplete"), color: "orange" });
         return;
       }
       const before = useAppStore.getState().wallet.coins;
       const account = await services.wallet.claimAdReward("coins");
       await refreshWallet();
       notifications.show({
-        message: `看广告奖励 +${Math.max(0, account.coins - before)} 金币已到账`,
+        message: t("home.ad.success", { coins: Math.max(0, account.coins - before) }),
         color: "teal",
       });
     } catch (err) {
-      notifications.show({ message: `领取失败：${String(err)}`, color: "red" });
+      notifications.show({ message: t("home.ad.failed", { error: String(err) }), color: "red" });
     } finally {
       setAdLoading(false);
     }
@@ -158,10 +157,11 @@ export function HomePage() {
   const openSamplePoster = async () => {
     const state = useAppStore.getState();
     const playedId = state.recent[0]?.gameId;
-    const game = (playedId ? getGame(playedId) : undefined) ?? GAMES.find((g) => g.featured) ?? GAMES[0];
+    const rawGame = (playedId ? getGame(playedId) : undefined) ?? games.find((g) => g.featured) ?? games[0];
+    const game = gameById.get(rawGame.id) ?? rawGame;
     const score = state.bests[game.id] ?? 0;
     const inviteCode = state.identity?.inviteCode ?? "FUNGAME";
-    const share = await services.share.createShare({ gameId: game.id, score }).catch(() => null);
+    const share = await services.share.createShare({ gameId: game.id, score, locale }).catch(() => null);
     setPosterData({
       gameId: game.id,
       gameTitle: game.title,
@@ -170,15 +170,16 @@ export function HomePage() {
       accent: game.accent,
       accent2: game.accent2,
       score,
-      scoreUnit: game.scoring.unit ?? "分",
+      scoreUnit: game.scoring.unit ?? t("poster.defaultUnit"),
       isRecord: score > 0,
       best: score,
       rank: 0,
-      nickname: identity?.nickname ?? "玩家",
+      nickname: identity?.nickname ?? t("common.player"),
       inviteCode,
       inviteUrl: share?.url ?? "",
-      date: new Date().toLocaleDateString("zh-CN"),
+      date: new Date().toLocaleDateString(locale === "en" ? "en-US" : "zh-CN"),
       platform: platform.name,
+      locale,
     });
     setPosterOpen(true);
   };
@@ -228,10 +229,10 @@ export function HomePage() {
           >
             <Group gap="xs">
               <Badge variant="gradient" gradient={{ from: "violet", to: "cyan", deg: 90 }} size="md">
-                今日主打
+                {t("home.featured")}
               </Badge>
               <Badge variant="light" color="violet" size="md">
-                {hero.categories.map((c) => getCategoryName(c)).join(" · ")}
+                {hero.categories.map((c) => getCategoryName(c, locale)).join(" · ")}
               </Badge>
             </Group>
             <Text fz={{ base: 32, md: 46 }} fw={900} lh={1.08} style={GRADIENT_TEXT("#c4b5fd", "#67e8f9")}>
@@ -250,7 +251,7 @@ export function HomePage() {
                 leftSection={<IconPlayerPlay size={18} />}
                 onClick={() => navigate(`/play/${hero.id}`)}
               >
-                开始游戏
+                {t("home.playNow")}
               </Button>
               <Button
                 size="md"
@@ -259,7 +260,7 @@ export function HomePage() {
                 color="gray"
                 onClick={() => navigate(`/games/${hero.id}`)}
               >
-                查看详情
+                {t("home.details")}
               </Button>
             </Group>
             {featured.length > 1 && (
@@ -284,10 +285,10 @@ export function HomePage() {
         {/* 继续玩 */}
         {recent.length > 0 && (
           <Box>
-            <SectionHeader title="继续玩" subtitle="最近玩过的游戏，一键回到战场" />
+            <SectionHeader title={t("home.recent")} subtitle={t("home.recentSubtitle")} />
             <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="md">
               {recent.slice(0, 4).map((item) => {
-                const game = getGame(item.gameId);
+                const game = gameById.get(item.gameId);
                 if (!game) return null;
                 const best = bests[game.id];
                 return (
@@ -317,11 +318,13 @@ export function HomePage() {
                         <Group gap={4} c="dimmed">
                           <IconClock size={12} />
                           <Text size="xs" c="dimmed">
-                            {timeAgo(item.playedAt)} · 玩过 {item.playCount} 次
+                            {t("home.recentMeta", { time: timeAgo(item.playedAt), count: item.playCount })}
                           </Text>
                         </Group>
                         <Text size="xs" c="yellow.5" fw={600}>
-                          {best !== undefined ? `最高 ${formatScoreValue(game, best)}` : "尚未有成绩"}
+                          {best !== undefined
+                            ? t("home.best", { score: formatScoreValue(game, best, locale) })
+                            : t("home.noScore")}
                         </Text>
                       </Stack>
                       <ThemeIcon variant="light" color="violet" radius="xl" size="md">
@@ -337,10 +340,10 @@ export function HomePage() {
 
         {/* 分类入口 */}
         <Box>
-          <SectionHeader title="游戏分类" subtitle="按玩法快速找到想玩的游戏" />
+          <SectionHeader title={t("home.categories")} subtitle={t("home.categoriesSubtitle")} />
           <SimpleGrid cols={{ base: 2, sm: 4, md: 7 }} spacing="sm">
             {GAME_CATEGORIES.map((category) => {
-              const count = GAMES.filter((g) => g.categories.includes(category.id)).length;
+              const count = games.filter((g) => g.categories.includes(category.id)).length;
               return (
                 <UnstyledButton
                   key={category.id}
@@ -359,10 +362,10 @@ export function HomePage() {
                     {CATEGORY_ICON[category.id]}
                   </ThemeIcon>
                   <Text fw={700} size="sm">
-                    {category.name}
+                    {getCategoryName(category.id, locale)}
                   </Text>
                   <Text size="xs" c="dimmed">
-                    {count} 款游戏
+                    {t("common.games", { n: count })}
                   </Text>
                 </UnstyledButton>
               );
@@ -373,9 +376,9 @@ export function HomePage() {
         {/* 今日推荐 */}
         <Box>
           <SectionHeader
-            title="今日推荐"
-            subtitle="编辑精选与高人气 3D 游戏"
-            actionLabel="全部游戏"
+            title={t("home.recommended")}
+            subtitle={t("home.recommendedSubtitle")}
+            actionLabel={t("home.allGames")}
             onAction={() => navigate("/games")}
           />
           <SimpleGrid cols={{ base: 2, sm: 2, md: 3, lg: 4 }} spacing="md">
@@ -389,9 +392,9 @@ export function HomePage() {
         <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="lg">
           <Paper radius="lg" p="lg" withBorder style={{ background: SURFACE, borderColor: SURFACE_BORDER }}>
             <SectionHeader
-              title="热门榜 TOP5"
-              subtitle="大家都在玩"
-              actionLabel="完整排行"
+              title={t("home.hot")}
+              subtitle={t("home.hotSubtitle")}
+              actionLabel={t("home.fullRanking")}
               onAction={() => navigate("/rankings")}
             />
             <Stack gap="sm">
@@ -448,7 +451,7 @@ export function HomePage() {
           </Paper>
 
           <Paper radius="lg" p="lg" withBorder style={{ background: SURFACE, borderColor: SURFACE_BORDER }}>
-            <SectionHeader title="活动中心" subtitle="做任务领金币，更多福利即将上线" />
+            <SectionHeader title={t("home.events")} subtitle={t("home.eventsSubtitle")} />
             <Stack gap="sm">
               <Paper
                 radius="md"
@@ -462,15 +465,15 @@ export function HomePage() {
                     </ThemeIcon>
                     <Box style={{ minWidth: 0 }}>
                       <Text fw={700} size="sm">
-                        看广告领金币
+                        {t("home.ad.title")}
                       </Text>
                       <Text size="xs" c="dimmed">
-                        观看激励视频，每次 +{rewardCoins} 金币（模拟广告位）
+                        {t("home.ad.desc", { coins: rewardCoins })}
                       </Text>
                     </Box>
                   </Group>
                   <Button size="xs" radius="xl" color="yellow" variant="filled" loading={adLoading} onClick={handleWatchAd}>
-                    去观看
+                    {t("home.ad.cta")}
                   </Button>
                 </Group>
               </Paper>
@@ -487,10 +490,10 @@ export function HomePage() {
                     </ThemeIcon>
                     <Box style={{ minWidth: 0 }}>
                       <Text fw={700} size="sm">
-                        分享有礼
+                        {t("home.share.title")}
                       </Text>
                       <Text size="xs" c="dimmed">
-                        邀请好友填写邀请码，双方各得 {shareCoins} 金币
+                        {t("home.share.desc", { coins: shareCoins })}
                       </Text>
                     </Box>
                   </Group>
@@ -501,7 +504,7 @@ export function HomePage() {
                     variant="light"
                     onClick={() => useShareStore.getState().open()}
                   >
-                    去邀请
+                    {t("home.share.cta")}
                   </Button>
                 </Group>
               </Paper>
@@ -518,22 +521,27 @@ export function HomePage() {
                     </ThemeIcon>
                     <Box style={{ minWidth: 0 }}>
                       <Text fw={700} size="sm">
-                        成绩海报
+                        {t("home.poster.title")}
                       </Text>
                       <Text size="xs" c="dimmed">
-                        把最高成绩生成 1080×1440 炫酷海报，晒给好友
+                        {t("home.poster.desc")}
                       </Text>
                     </Box>
                   </Group>
                   <Button size="xs" radius="xl" variant="light" color="violet" onClick={() => void openSamplePoster()}>
-                    生成海报
+                    {t("home.poster.cta")}
                   </Button>
                 </Group>
               </Paper>
             </Stack>
             {identity && (
               <Text size="xs" c="dimmed" mt="sm">
-                当前身份：{identity.nickname} · 邀请码 {identity.inviteCode} · 金币 {wallet.coins} · {booted ? "本地数据已同步（Mock 模式）" : "初始化中…"}
+                {t("home.identity", {
+                  nickname: identity.nickname,
+                  code: identity.inviteCode,
+                  coins: wallet.coins,
+                  status: booted ? t("home.statusSynced") : t("home.statusBooting"),
+                })}
               </Text>
             )}
           </Paper>

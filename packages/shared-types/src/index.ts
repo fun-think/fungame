@@ -1,5 +1,10 @@
 /** 趣游盒子跨包共享类型：游戏元数据、宿主↔游戏协议、业务服务数据模型 */
 
+/** 界面语言 */
+export type Locale = "zh" | "en";
+
+export const SUPPORTED_LOCALES: Locale[] = ["zh", "en"];
+
 /* ------------------------------------------------------------------ */
 /* 游戏注册表                                                          */
 /* ------------------------------------------------------------------ */
@@ -16,16 +21,17 @@ export type GameCategoryId =
 export interface GameCategory {
   id: GameCategoryId;
   name: string;
+  nameEn: string;
 }
 
 export const GAME_CATEGORIES: GameCategory[] = [
-  { id: "arcade", name: "街机休闲" },
-  { id: "action", name: "动作冒险" },
-  { id: "shooter", name: "射击对抗" },
-  { id: "sports", name: "竞速运动" },
-  { id: "puzzle", name: "益智解谜" },
-  { id: "board", name: "棋牌对弈" },
-  { id: "horror", name: "惊悚生存" },
+  { id: "arcade", name: "街机休闲", nameEn: "Arcade & Casual" },
+  { id: "action", name: "动作冒险", nameEn: "Action & Adventure" },
+  { id: "shooter", name: "射击对抗", nameEn: "Shooters" },
+  { id: "sports", name: "竞速运动", nameEn: "Racing & Sports" },
+  { id: "puzzle", name: "益智解谜", nameEn: "Puzzle" },
+  { id: "board", name: "棋牌对弈", nameEn: "Board & Cards" },
+  { id: "horror", name: "惊悚生存", nameEn: "Horror & Survival" },
 ];
 
 export type GameInput = "keyboard" | "mouse" | "touch" | "gamepad";
@@ -159,6 +165,7 @@ export interface AppSettings {
   vibrate: boolean;
   quality: GameQuality;
   showRotateHint: boolean;
+  locale: Locale;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -167,6 +174,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   vibrate: true,
   quality: "high",
   showRotateHint: true,
+  locale: "zh",
 };
 
 /* ------------------------------------------------------------------ */
@@ -231,6 +239,18 @@ export const AD_PLACEMENT_LABEL: Record<AdPlacement, string> = {
   extra: "额外奖励",
 };
 
+export const AD_PLACEMENT_LABEL_EN: Record<AdPlacement, string> = {
+  revive: "Revive once",
+  double: "Double result coins",
+  coins: "Claim coins",
+  unlock: "Unlock a skin",
+  extra: "Extra reward",
+};
+
+export function getAdPlacementLabel(placement: AdPlacement, locale: Locale = "zh"): string {
+  return (locale === "en" ? AD_PLACEMENT_LABEL_EN : AD_PLACEMENT_LABEL)[placement];
+}
+
 export interface AdResult {
   completed: boolean;
   rewardToken?: string;
@@ -288,6 +308,7 @@ export interface PosterData {
   inviteUrl: string;
   date: string;
   platform: PlatformName;
+  locale: Locale;
 }
 
 export interface RemoteConfig {

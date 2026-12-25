@@ -16,37 +16,47 @@ import {
 } from "@mantine/core";
 import { IconCrown, IconMedal, IconTrophy } from "@tabler/icons-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { GAMES, formatScoreValue, getGame } from "@fungame/game-registry";
+import { formatScoreValue } from "@fungame/game-registry";
 import type { LeaderboardEntry, LeaderboardPeriod } from "@fungame/shared-types";
+import { useGames, useT } from "../i18n";
 import { services } from "../lib/services";
 import { timeAgo } from "../lib/format";
 import { useAppStore } from "../store/appStore";
 import { GRADIENT_TEXT, PANEL_BG, SURFACE, SURFACE_BORDER } from "../theme";
 
-const PERIOD_OPTIONS: { value: LeaderboardPeriod; label: string }[] = [
-  { value: "daily", label: "今日榜" },
-  { value: "weekly", label: "本周榜" },
-  { value: "all", label: "总榜" },
-];
+const PERIOD_VALUES: LeaderboardPeriod[] = ["daily", "weekly", "all"];
+
+const PERIOD_LABEL_KEY: Record<LeaderboardPeriod, "period.daily" | "period.weekly" | "period.all"> = {
+  daily: "period.daily",
+  weekly: "period.weekly",
+  all: "period.all",
+};
 
 const RANK_COLOR: Record<number, string> = { 1: "#facc15", 2: "#cbd5e1", 3: "#fb923c" };
 
 export function RankingsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { t, locale } = useT();
+  const allGames = useGames();
   const bests = useAppStore((s) => s.bests);
   const identity = useAppStore((s) => s.identity);
 
-  const rankedGames = useMemo(() => GAMES.filter((g) => g.scoring.type !== "none"), []);
+  const rankedGames = useMemo(() => allGames.filter((g) => g.scoring.type !== "none"), [allGames]);
   const paramGame = searchParams.get("game");
   const gameId = rankedGames.some((g) => g.id === paramGame)
     ? (paramGame as string)
     : (rankedGames.find((g) => g.featured)?.id ?? rankedGames[0].id);
   const rawPeriod = searchParams.get("period");
-  const period: LeaderboardPeriod = PERIOD_OPTIONS.some((p) => p.value === rawPeriod)
+  const period: LeaderboardPeriod = PERIOD_VALUES.includes(rawPeriod as LeaderboardPeriod)
     ? (rawPeriod as LeaderboardPeriod)
     : "all";
-  const game = getGame(gameId) ?? rankedGames[0];
+  const game = rankedGames.find((g) => g.id === gameId) ?? rankedGames[0];
+
+  const periodOptions = useMemo(
+    () => PERIOD_VALUES.map((value) => ({ value, label: t(PERIOD_LABEL_KEY[value]) })),
+    [t],
+  );
 
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [mine, setMine] = useState<LeaderboardEntry | null>(null);
@@ -90,7 +100,7 @@ export function RankingsPage() {
     };
   }, [gameId, period, bests]);
 
-  const periodLabel = PERIOD_OPTIONS.find((p) => p.value === period)?.label ?? "总榜";
+  const periodLabel = t(PERIOD_LABEL_KEY[period]);
   const showMineOutside = mine && !entries.some((e) => e.isMe);
 
   const renderRow = (entry: LeaderboardEntry, big = false) => (
@@ -125,7 +135,7 @@ export function RankingsPage() {
             </Text>
             {entry.isMe && (
               <Badge size="xs" variant="filled" color="violet">
-                我
+                {t("rankings.mine")}
               </Badge>
             )}
           </Group>
@@ -135,7 +145,7 @@ export function RankingsPage() {
         </Box>
       </Group>
       <Text fw={900} fz={big ? "xl" : "md"} c={entry.rank <= 3 ? "yellow.4" : "violet.3"} style={{ flexShrink: 0 }}>
-        {formatScoreValue(game, entry.score)}
+        {formatScoreValue(game, entry.score, locale)}
       </Text>
     </Group>
   );
@@ -145,17 +155,17 @@ export function RankingsPage() {
       <Stack gap="lg">
         <Box>
           <Text fz={{ base: 26, md: 34 }} fw={900} lh={1.15} style={GRADIENT_TEXT("#c4b5fd", "#67e8f9")}>
-            排行榜
+            {t("rankings.title")}
           </Text>
           <Text size="sm" c="dimmed" mt={6}>
-            看看谁才是真正的游戏高手 · 当前榜单：{game.title} · {periodLabel}
+            {t("rankings.subtitle", { game: game.title, period: periodLabel })}
           </Text>
         </Box>
 
         <Paper radius="lg" p="md" withBorder style={{ background: SURFACE, borderColor: SURFACE_BORDER }}>
           <Group gap="sm" align="flex-end" wrap="wrap">
             <Select
-              label="选择游戏"
+              label={t("rankings.selectGame")}
               value={gameId}
               onChange={(value) => value && update({ game: value })}
               data={rankedGames.map((g) => ({ value: g.id, label: g.title }))}
@@ -165,12 +175,12 @@ export function RankingsPage() {
             />
             <Box>
               <Text size="xs" c="dimmed" mb={6}>
-                榜单周期
+                {t("rankings.period")}
               </Text>
               <SegmentedControl
                 value={period}
                 onChange={(value) => update({ period: value })}
-                data={PERIOD_OPTIONS}
+                data={periodOptions}
                 style={{ background: "rgba(255,255,255,0.05)" }}
               />
             </Box>
@@ -190,26 +200,29 @@ export function RankingsPage() {
           <Group justify="space-between" wrap="wrap" gap="md">
             <Group gap="md" wrap="nowrap">
               <Avatar size={54} radius="xl" color="violet">
-                {(mine?.nickname ?? identity?.nickname ?? "玩").slice(0, 1)}
+                {(mine?.nickname ?? identity?.nickname ?? t("common.player")).slice(0, 1)}
               </Avatar>
               <Box>
                 <Text size="xs" c="dimmed">
-                  我的{mine ? `${periodLabel}成绩` : "排名"}
+                  {mine ? t("rankings.myLabel", { period: periodLabel }) : t("rankings.myLabelFallback")}
                 </Text>
                 <Text fw={900} fz="xl">
-                  {mine ? `第 ${mine.rank} 名` : "未上榜"}
+                  {mine ? t("rankings.rankN", { rank: mine.rank }) : t("rankings.unranked")}
                 </Text>
                 <Text size="xs" c="dimmed">
                   {mine
-                    ? `成绩 ${formatScoreValue(game, mine.score)} · ${timeAgo(mine.updatedAt)}`
-                    : `还没有《${game.title}》的${periodLabel}成绩，快去挑战吧`}
+                    ? t("rankings.scoreLine", {
+                        score: formatScoreValue(game, mine.score, locale),
+                        time: timeAgo(mine.updatedAt),
+                      })
+                    : t("rankings.noScoreLine", { game: game.title, period: periodLabel })}
                 </Text>
               </Box>
             </Group>
             <Group gap="sm">
               {mine && (
                 <Badge size="lg" variant="light" color="violet" leftSection={<IconTrophy size={14} />}>
-                  {formatScoreValue(game, mine.score)}
+                  {formatScoreValue(game, mine.score, locale)}
                 </Badge>
               )}
               <Button
@@ -218,7 +231,7 @@ export function RankingsPage() {
                 radius="xl"
                 onClick={() => navigate(`/play/${gameId}`)}
               >
-                去挑战
+                {t("rankings.challenge")}
               </Button>
             </Group>
           </Group>
@@ -230,11 +243,15 @@ export function RankingsPage() {
             <Group gap="xs">
               <IconTrophy size={20} color="#fbbf24" />
               <Text fw={800} fz="lg">
-                {game.title} · {periodLabel} TOP10
+                {t("rankings.boardTitle", { game: game.title, period: periodLabel })}
               </Text>
             </Group>
             <Badge variant="light" color="gray">
-              {game.scoring.type === "low" ? "数值越低越好" : game.scoring.type === "progress" ? "进度越高越好" : "分数越高越好"}
+              {game.scoring.type === "low"
+                ? t("rankings.ruleLow")
+                : game.scoring.type === "progress"
+                  ? t("rankings.ruleProgress")
+                  : t("rankings.ruleHigh")}
             </Badge>
           </Group>
 
@@ -242,18 +259,18 @@ export function RankingsPage() {
             <Stack align="center" py={48} gap="sm">
               <Loader color="violet" />
               <Text size="sm" c="dimmed">
-                正在加载排行榜…
+                {t("rankings.loading")}
               </Text>
             </Stack>
           ) : entries.length === 0 ? (
             <Stack align="center" py={40} gap="xs">
               <IconTrophy size={44} color="#4b5563" />
-              <Text fw={700}>榜单暂无数据</Text>
+              <Text fw={700}>{t("rankings.empty")}</Text>
               <Text size="sm" c="dimmed">
-                成为第一个上榜的玩家吧！
+                {t("rankings.emptyHint")}
               </Text>
               <Button variant="light" onClick={() => navigate(`/play/${gameId}`)}>
-                立即挑战
+                {t("rankings.challengeNow")}
               </Button>
             </Stack>
           ) : (
@@ -262,7 +279,7 @@ export function RankingsPage() {
               {showMineOutside && mine && (
                 <>
                   <Text size="xs" c="dimmed" ta="center" my={4}>
-                    ··· 我的排名 ···
+                    {t("rankings.mineDivider")}
                   </Text>
                   {renderRow(mine)}
                 </>

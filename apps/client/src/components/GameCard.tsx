@@ -3,6 +3,7 @@ import { IconStarFilled } from "@tabler/icons-react";
 import { useNavigate } from "react-router-dom";
 import { formatScoreValue, getCategoryName } from "@fungame/game-registry";
 import type { GameMeta } from "@fungame/shared-types";
+import { useT } from "../i18n";
 import { assetUrl } from "../lib/services";
 import { useAppStore } from "../store/appStore";
 import { SURFACE, SURFACE_BORDER } from "../theme";
@@ -10,6 +11,7 @@ import { CoverImage } from "./CoverImage";
 
 export function GameCard({ game }: { game: GameMeta }) {
   const navigate = useNavigate();
+  const { t, locale } = useT();
   const best = useAppStore((s) => s.bests[game.id]);
   const touch = game.input.includes("touch");
   const go = () => navigate(`/games/${game.id}`);
@@ -66,12 +68,12 @@ export function GameCard({ game }: { game: GameMeta }) {
         <Group pos="absolute" top={10} left={10} gap={6}>
           {game.featured && (
             <Badge size="xs" variant="filled" color="violet">
-              推荐
+              {t("game.featured")}
             </Badge>
           )}
           {game.desktopRecommended && (
             <Badge size="xs" variant="filled" color="dark" style={{ background: "rgba(0,0,0,0.55)" }}>
-              键鼠
+              {t("game.desktop")}
             </Badge>
           )}
         </Group>
@@ -98,18 +100,18 @@ export function GameCard({ game }: { game: GameMeta }) {
         <Group gap={4} mt="auto">
           {game.categories.slice(0, 2).map((c) => (
             <Badge key={c} size="xs" variant="light" color="violet">
-              {getCategoryName(c)}
+              {getCategoryName(c, locale)}
             </Badge>
           ))}
           {touch && (
             <Badge size="xs" variant="light" color="teal">
-              触屏
+              {t("input.touch")}
             </Badge>
           )}
           <Box style={{ flex: 1 }} />
           {best !== undefined && (
             <Text size="xs" c="yellow.5" fw={600}>
-              最高 {formatScoreValue(game, best)}
+              {t("home.best", { score: formatScoreValue(game, best, locale) })}
             </Text>
           )}
         </Group>

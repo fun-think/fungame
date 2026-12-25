@@ -1,4 +1,4 @@
-import { formatScoreValue, getGame } from "@fungame/game-registry";
+import { getGame } from "@fungame/game-registry";
 import type { PlatformAdapter } from "@fungame/platform";
 import type {
   AdPlacement,
@@ -9,6 +9,7 @@ import type {
   InviteRecord,
   LeaderboardEntry,
   LeaderboardPeriod,
+  Locale,
   RecentPlay,
   RemoteConfig,
   SaveRecord,
@@ -18,8 +19,8 @@ import type {
   WalletAccount,
   WalletTransaction,
 } from "@fungame/shared-types";
-import { AD_PLACEMENT_LABEL } from "@fungame/shared-types";
 import { renderPoster } from "./poster";
+import { buildShareText } from "./share-text";
 import type {
   AdPresenter,
   AdProvider,
@@ -46,10 +47,11 @@ interface WalletDoc extends WalletAccount {
 export function createHttpServices(
   baseUrl: string,
   platform: PlatformAdapter,
-  options: { shareBaseUrl?: string } = {},
+  options: { shareBaseUrl?: string; getLocale?: () => Locale } = {},
 ): Services {
   const api = baseUrl.replace(/\/+$/, "");
   const shareBaseUrl = options.shareBaseUrl ?? "https://fungame.app/";
+  const getLocale = options.getLocale ?? (() => "zh" as Locale);
   let identityPromise: Promise<Identity> | null = null;
   let progressCache: ProgressDoc | null = null;
 
@@ -63,7 +65,11 @@ export function createHttpServices(
     const res = await fetch(`${api}/api/v1${path}`, { ...init, headers });
     if (!res.ok) {
       const text = await res.text().catch(() => "");
-      throw new Error(`API ${path} 失败 (${res.status}) ${text}`.trim());
+      throw new Error(
+        getLocale() === "en"
+          ? `API ${path} failed (${res.status}) ${text}`.trim()
+          : `API ${path} 失败 (${res.status}) ${text}`.trim(),
+      );
     }
     return (await res.json()) as T;
   }
@@ -228,7 +234,9 @@ export function createHttpServices(
         isAvailable: () => true,
         async showRewarded(placement: AdPlacement): Promise<AdResult> {
           const completed = await presenter(placement);
-          if (!completed) return { completed: false, error: "用户提前关闭了广告" };
+          if (!completed) {
+            return { completed: false, error: getLocale() === "en" ? "Ad closed early by the user" : "用户提前关闭了广告" };
+          }
           return { completed: true, rewardToken: `http-${placement}-${Date.now()}` };
         },
       };
@@ -248,22 +256,25 @@ export function createHttpServices(
       async getInviteCode() {
         return (await auth.getIdentity()).inviteCode;
       },
-      async createShare({ gameId, score, channel }): Promise<ShareResult> {
+      async createShare({ gameId, score, channel, locale }): Promise<ShareResult> {
         const identity = await auth.getIdentity();
-        const meta = getGame(gameId);
         const params = new URLSearchParams();
         params.set("invite", identity.inviteCode);
         if (gameId) params.set("game", gameId);
         if (score !== undefined) params.set("score", String(score));
         const route = gameId ? `#/games/${gameId}?${params.toString()}` : `#/?${params.toString()}`;
         const url = `${shareBaseUrl}${route}`;
-        const scoreText = meta && score !== undefined ? `，拿下 ${formatScoreValue(meta, score)}` : "";
-        const title = meta ? `我在趣游盒子玩了《${meta.title}》${scoreText}，快来挑战我！` : "一起来趣游盒子玩 3D 小游戏！";
+        const text = buildShareText({
+          gameId,
+          score,
+          inviteCode: identity.inviteCode,
+          locale: locale ?? getLocale(),
+        });
         void request("/share/event", {
           method: "POST",
           body: JSON.stringify({ gameId: gameId ?? "", channel: channel ?? "link", score: score ?? null }),
         }).catch(() => undefined);
-        return { url, code: identity.inviteCode, text: `${title} 邀请码：${identity.inviteCode}`, gameId: gameId ?? "" };
+        return { url, code: identity.inviteCode, text, gameId: gameId ?? "" };
       },
       claimInvite: (code: string) =>
         request<InviteClaimResult>("/invites/claim", { method: "POST", body: JSON.stringify({ code }) }),

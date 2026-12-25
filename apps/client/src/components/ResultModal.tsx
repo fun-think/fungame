@@ -14,6 +14,7 @@ import {
 } from "@tabler/icons-react";
 import type { GameMeta } from "@fungame/shared-types";
 import { formatScoreValue } from "@fungame/game-registry";
+import { useT } from "../i18n";
 import { GRADIENT_TEXT } from "../theme";
 
 export interface PlayResult {
@@ -52,34 +53,35 @@ export function ResultModal({
   onShare,
   onClaimDouble,
 }: ResultModalProps) {
+  const { t, locale } = useT();
   const [doubling, setDoubling] = useState(false);
   const hasScore = game.scoring.type !== "none";
-  const scoreText = result ? formatScoreValue(game, result.score) : "";
+  const scoreText = result ? formatScoreValue(game, result.score, locale) : "";
 
   const handleDouble = async () => {
     setDoubling(true);
     try {
       const gained = await onClaimDouble();
       if (gained === null) {
-        notifications.show({ message: "未完成观看，无法领取翻倍奖励", color: "orange" });
+        notifications.show({ message: t("result.doubleIncomplete"), color: "orange" });
       } else {
-        notifications.show({ message: `翻倍奖励 +${gained} 金币已到账`, color: "teal" });
+        notifications.show({ message: t("result.doubleSuccess", { coins: gained }), color: "teal" });
       }
     } catch (err) {
-      notifications.show({ message: `领取失败：${String(err)}`, color: "red" });
+      notifications.show({ message: t("result.claimFailed", { error: String(err) }), color: "red" });
     } finally {
       setDoubling(false);
     }
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title={`《${game.title}》成绩结算`} centered size="md">
+    <Modal opened={opened} onClose={onClose} title={t("result.title", { title: game.title })} centered size="md">
       {result && (
         <Stack gap="md" align="center" py="xs">
           {hasScore ? (
             <>
               <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: 2 }}>
-                {result.isNewRecord ? "NEW RECORD" : "本局成绩"}
+                {result.isNewRecord ? "NEW RECORD" : t("result.score")}
               </Text>
               <Text fz={52} fw={900} lh={1} style={GRADIENT_TEXT("#a78bfa", "#22d3ee")}>
                 {scoreText}
@@ -91,10 +93,10 @@ export function ResultModal({
                 <IconDeviceGamepad2 size={34} />
               </ThemeIcon>
               <Text fz="xl" fw={800}>
-                对局结束
+                {t("result.over")}
               </Text>
               <Text size="sm" c="dimmed" ta="center">
-                {game.title} 为对弈类游戏，不计入分数排行榜，感谢你的游玩！
+                {t("result.tableNote", { title: game.title })}
               </Text>
             </>
           )}
@@ -107,27 +109,27 @@ export function ResultModal({
                 gradient={{ from: "yellow", to: "orange", deg: 90 }}
                 leftSection={<IconSparkles size={14} />}
               >
-                新纪录！
+                {t("result.newRecord")}
               </Badge>
             )}
             {hasScore && !result.isNewRecord && (
               <Badge size="lg" variant="light" color="violet" leftSection={<IconTrophy size={14} />}>
-                历史最高 {formatScoreValue(game, result.best)}
+                {t("result.best", { score: formatScoreValue(game, result.best, locale) })}
               </Badge>
             )}
             {hasScore && result.rank !== null && (
               <Badge size="lg" variant="light" color="cyan" leftSection={<IconTrophy size={14} />}>
-                全服第 {result.rank} 名
+                {t("result.rank", { rank: result.rank })}
               </Badge>
             )}
             {result.baseCoins > 0 && (
               <Badge size="lg" variant="light" color="yellow" leftSection={<IconCoin size={14} />}>
-                +{result.baseCoins} 金币
+                {t("result.coins", { coins: result.baseCoins })}
               </Badge>
             )}
             {result.bonusCoins > 0 && (
               <Badge size="lg" variant="light" color="yellow" leftSection={<IconGift size={14} />}>
-                翻倍奖励 +{result.bonusCoins} 金币
+                {t("result.bonus", { coins: result.bonusCoins })}
               </Badge>
             )}
           </Group>
@@ -141,7 +143,7 @@ export function ResultModal({
               loading={doubling}
               onClick={handleDouble}
             >
-              看广告 · 金币翻倍
+              {t("result.doubleCta")}
             </Button>
           )}
 
@@ -149,18 +151,18 @@ export function ResultModal({
 
           <Group grow w="100%">
             <Button variant="light" leftSection={<IconPhoto size={18} />} onClick={onPoster}>
-              生成海报
+              {t("result.poster")}
             </Button>
             <Button variant="light" color="teal" leftSection={<IconShare3 size={18} />} onClick={onShare}>
-              分享有礼
+              {t("result.share")}
             </Button>
           </Group>
           <Group grow w="100%">
             <Button variant="subtle" color="gray" leftSection={<IconMoodSad size={18} />} onClick={onDetail}>
-              返回详情
+              {t("result.detail")}
             </Button>
             <Button leftSection={<IconRefresh size={18} />} onClick={onReplay}>
-              再来一局
+              {t("result.replay")}
             </Button>
           </Group>
         </Stack>

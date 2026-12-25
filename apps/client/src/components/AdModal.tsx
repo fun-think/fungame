@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Badge, Button, Group, Modal, Paper, RingProgress, Stack, Text, ThemeIcon } from "@mantine/core";
 import { IconGift, IconVideo } from "@tabler/icons-react";
-import { AD_PLACEMENT_LABEL } from "@fungame/shared-types";
+import { getAdPlacementLabel } from "@fungame/shared-types";
+import { useT } from "../i18n";
 import { useAdStore } from "../store/dialogStore";
 
 const AD_SECONDS = 3;
@@ -11,6 +12,7 @@ export function AdModal() {
   const opened = useAdStore((s) => s.opened);
   const placement = useAdStore((s) => s.placement);
   const finish = useAdStore((s) => s.finish);
+  const { t, locale } = useT();
   const [remaining, setRemaining] = useState(AD_SECONDS);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function AdModal() {
     <Modal
       opened={opened}
       onClose={() => finish(false)}
-      title="激励视频广告（模拟）"
+      title={t("ad.title")}
       centered
       closeOnClickOutside={false}
       size="md"
@@ -60,13 +62,13 @@ export function AdModal() {
             <ThemeIcon size={64} radius="xl" variant="light" color="violet">
               <IconVideo size={34} />
             </ThemeIcon>
-            <Text fw={700}>模拟激励视频广告位</Text>
+            <Text fw={700}>{t("ad.mock")}</Text>
             <Text size="sm" c="dimmed">
-              奖励目标：{AD_PLACEMENT_LABEL[placement]}
+              {t("ad.goal", { label: getAdPlacementLabel(placement, locale) })}
             </Text>
           </Stack>
           <Badge pos="absolute" top={12} right={12} variant="light" color="gray" size="sm">
-            接入真实广告 SDK 后替换
+            {t("ad.replace")}
           </Badge>
         </Paper>
 
@@ -79,12 +81,12 @@ export function AdModal() {
               sections={[{ value: 100, color: "teal" }]}
               label={
                 <Text ta="center" fw={800} fz="sm">
-                  完成
+                  {t("ad.done")}
                 </Text>
               }
             />
             <Badge color="teal" variant="light">
-              奖励已就绪，点击下方按钮领取
+              {t("ad.ready")}
             </Badge>
           </Stack>
         ) : (
@@ -101,7 +103,7 @@ export function AdModal() {
               }
             />
             <Text size="sm" c="dimmed">
-              广告播放中，请稍候…
+              {t("ad.playing")}
             </Text>
           </Stack>
         )}
@@ -112,14 +114,14 @@ export function AdModal() {
             color="gray"
             onClick={() => finish(false)}
           >
-            放弃奖励
+            {t("ad.giveUp")}
           </Button>
           <Button
             leftSection={<IconGift size={18} />}
             disabled={!done}
             onClick={() => finish(true)}
           >
-            领取奖励
+            {t("ad.claim")}
           </Button>
         </Group>
       </Stack>

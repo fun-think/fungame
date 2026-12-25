@@ -1,12 +1,15 @@
+import { getLocale, translate } from "../i18n/core";
+
 export function timeAgo(ts: number): string {
   const diff = Math.max(0, Date.now() - ts);
   const minute = 60000;
   const hour = 3600000;
   const day = 86400000;
-  if (diff < minute) return "刚刚";
-  if (diff < hour) return `${Math.floor(diff / minute)} 分钟前`;
-  if (diff < day) return `${Math.floor(diff / hour)} 小时前`;
-  if (diff < day * 30) return `${Math.floor(diff / day)} 天前`;
+  const locale = getLocale();
+  if (diff < minute) return translate(locale, "time.justNow");
+  if (diff < hour) return translate(locale, "time.minutesAgo", { n: Math.floor(diff / minute) });
+  if (diff < day) return translate(locale, "time.hoursAgo", { n: Math.floor(diff / hour) });
+  if (diff < day * 30) return translate(locale, "time.daysAgo", { n: Math.floor(diff / day) });
   const d = new Date(ts);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }

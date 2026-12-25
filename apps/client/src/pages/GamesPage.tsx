@@ -15,27 +15,30 @@ import {
 } from "@mantine/core";
 import { IconSearch, IconSearchOff } from "@tabler/icons-react";
 import { useSearchParams } from "react-router-dom";
-import { GAMES, getCategoryName } from "@fungame/game-registry";
+import { getCategoryName } from "@fungame/game-registry";
 import { GAME_CATEGORIES } from "@fungame/shared-types";
 import type { GameCategoryId, GameInput } from "@fungame/shared-types";
 import { GameCard } from "../components/GameCard";
+import { useGames, useT } from "../i18n";
 import { GRADIENT_TEXT, SURFACE, SURFACE_BORDER } from "../theme";
 
-const INPUT_FILTERS: { value: "all" | GameInput; label: string }[] = [
-  { value: "all", label: "全部操作" },
-  { value: "keyboard", label: "键盘" },
-  { value: "mouse", label: "鼠标" },
-  { value: "touch", label: "触屏" },
+const INPUT_FILTERS: { value: "all" | GameInput; labelKey: "input.all" | "input.keyboard" | "input.mouse" | "input.touch" }[] = [
+  { value: "all", labelKey: "input.all" },
+  { value: "keyboard", labelKey: "input.keyboard" },
+  { value: "mouse", labelKey: "input.mouse" },
+  { value: "touch", labelKey: "input.touch" },
 ];
 
-const SORT_OPTIONS = [
-  { value: "default", label: "默认排序" },
-  { value: "heat", label: "人气最高" },
-  { value: "rating", label: "评分最高" },
+const SORT_OPTIONS: { value: string; labelKey: "sort.default" | "sort.heat" | "sort.rating" }[] = [
+  { value: "default", labelKey: "sort.default" },
+  { value: "heat", labelKey: "sort.heat" },
+  { value: "rating", labelKey: "sort.rating" },
 ];
 
 export function GamesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { t, locale } = useT();
+  const games = useGames();
 
   const q = searchParams.get("q") ?? "";
   const rawCategory = searchParams.get("category") ?? "all";
@@ -43,6 +46,11 @@ export function GamesPage() {
   const rawInput = searchParams.get("input") ?? "all";
   const input = INPUT_FILTERS.some((f) => f.value === rawInput) ? (rawInput as "all" | GameInput) : "all";
   const sort = searchParams.get("sort") ?? "default";
+
+  const sortOptions = useMemo(
+    () => SORT_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) })),
+    [t],
+  );
 
   const update = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams(searchParams);
@@ -55,11 +63,17 @@ export function GamesPage() {
 
   const filtered = useMemo(() => {
     const keyword = q.trim().toLowerCase();
-    let list = GAMES.filter((game) => {
+    let list = games.filter((game) => {
       if (category !== "all" && !game.categories.includes(category as GameCategoryId)) return false;
       if (input !== "all" && !game.input.includes(input)) return false;
       if (!keyword) return true;
-      const haystack = [game.title, game.subtitle, game.id, ...game.tags, ...game.categories.map((c) => getCategoryName(c))]
+      const haystack = [
+        game.title,
+        game.subtitle,
+        game.id,
+        ...game.tags,
+        ...game.categories.flatMap((c) => [getCategoryName(c, locale), getCategoryName(c, "zh"), getCategoryName(c, "en")]),
+      ]
         .join(" ")
         .toLowerCase();
       return haystack.includes(keyword);
@@ -68,7 +82,7 @@ export function GamesPage() {
     else if (sort === "rating") list = [...list].sort((a, b) => b.rating - a.rating || b.heat - a.heat);
     else list = [...list].sort((a, b) => b.sortWeight - a.sortWeight);
     return list;
-  }, [q, category, input, sort]);
+  }, [games, q, category, input, sort, locale]);
 
   const hasFilter = Boolean(q) || category !== "all" || input !== "all" || sort !== "default";
   const clearAll = () => setSearchParams(new URLSearchParams(), { replace: true });
@@ -78,10 +92,10 @@ export function GamesPage() {
       <Stack gap="lg">
         <Box>
           <Text fz={{ base: 26, md: 34 }} fw={900} lh={1.15} style={GRADIENT_TEXT("#c4b5fd", "#67e8f9")}>
-            游戏库
+            {t("games.title")}
           </Text>
           <Text size="sm" c="dimmed" mt={6}>
-            共 {GAMES.length} 款 3D 游戏 · 找到 {filtered.length} 款
+            {t("games.subtitle", { total: games.length, found: filtered.length })}
           </Text>
         </Box>
 
@@ -91,13 +105,13 @@ export function GamesPage() {
               <TextInput
                 value={q}
                 onChange={(e) => update({ q: e.currentTarget.value })}
-                placeholder="搜索游戏名称、副标题或标签…"
+                placeholder={t("games.search")}
                 leftSection={<IconSearch size={16} />}
                 style={{ flex: 1, minWidth: 220 }}
                 rightSection={
                   q ? (
                     <Button size="compact-xs" variant="subtle" color="gray" onClick={() => update({ q: "" })}>
-                      清空
+                      {t("games.clear")}
                     </Button>
                   ) : null
                 }
@@ -106,16 +120,16 @@ export function GamesPage() {
                 <SegmentedControl
                   value={sort}
                   onChange={(value) => update({ sort: value })}
-                  data={SORT_OPTIONS}
+                  data={sortOptions}
                   style={{ background: "rgba(255,255,255,0.05)" }}
                 />
               </Box>
               <Box hiddenFrom="sm" style={{ width: "100%" }}>
                 <Select
-                  label="排序方式"
+                  label={t("games.sort")}
                   value={sort}
                   onChange={(value) => value && update({ sort: value })}
-                  data={SORT_OPTIONS}
+                  data={sortOptions}
                   allowDeselect={false}
                 />
               </Box>
@@ -123,16 +137,16 @@ export function GamesPage() {
 
             <Box>
               <Text size="xs" c="dimmed" mb={6}>
-                游戏分类
+                {t("games.category")}
               </Text>
               <Chip.Group value={category} onChange={(value) => update({ category: typeof value === "string" ? value : value[0] })}>
                 <Group gap="xs">
                   <Chip value="all" variant="light" color="violet" size="sm">
-                    全部 ({GAMES.length})
+                    {t("games.filter.all", { count: games.length })}
                   </Chip>
                   {GAME_CATEGORIES.map((c) => (
                     <Chip key={c.id} value={c.id} variant="light" color="violet" size="sm">
-                      {c.name}
+                      {getCategoryName(c.id, locale)}
                     </Chip>
                   ))}
                 </Group>
@@ -142,13 +156,13 @@ export function GamesPage() {
             <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
               <Box>
                 <Text size="xs" c="dimmed" mb={6}>
-                  操作方式
+                  {t("games.controls")}
                 </Text>
                 <Chip.Group value={input} onChange={(value) => update({ input: typeof value === "string" ? value : value[0] })}>
                   <Group gap="xs">
                     {INPUT_FILTERS.map((f) => (
                       <Chip key={f.value} value={f.value} variant="light" color="cyan" size="sm">
-                        {f.label}
+                        {t(f.labelKey)}
                       </Chip>
                     ))}
                   </Group>
@@ -156,7 +170,7 @@ export function GamesPage() {
               </Box>
               {hasFilter && (
                 <Button variant="subtle" color="gray" size="compact-sm" onClick={clearAll}>
-                  清除全部筛选
+                  {t("games.clearFilters")}
                 </Button>
               )}
             </Group>
@@ -174,13 +188,13 @@ export function GamesPage() {
             <Stack align="center" gap="sm">
               <IconSearchOff size={52} color="#6b7280" />
               <Text fw={800} fz="lg">
-                没有找到匹配的游戏
+                {t("games.empty")}
               </Text>
               <Text size="sm" c="dimmed" ta="center">
-                换个关键词，或清除筛选条件试试看
+                {t("games.emptyHint")}
               </Text>
               <Button variant="light" onClick={clearAll}>
-                清除筛选条件
+                {t("games.emptyClear")}
               </Button>
             </Stack>
           </Paper>

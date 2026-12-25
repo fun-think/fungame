@@ -16,26 +16,29 @@ import {
   IconDeviceDesktop,
   IconDeviceGamepad2,
   IconInfoCircle,
+  IconLanguage,
   IconPlayerPause,
   IconSettings,
   IconVolume,
 } from "@tabler/icons-react";
 import type { PlatformInfo } from "@fungame/platform";
-import type { GameQuality } from "@fungame/shared-types";
+import type { GameQuality, Locale } from "@fungame/shared-types";
 import { GAMES } from "@fungame/game-registry";
+import { useT } from "../i18n";
 import { platform, services } from "../lib/services";
 import { useAppStore } from "../store/appStore";
 import { GRADIENT_TEXT, PANEL_BG, SURFACE, SURFACE_BORDER } from "../theme";
 
-const QUALITY_OPTIONS: { value: GameQuality; label: string }[] = [
-  { value: "low", label: "省电 / 低" },
-  { value: "mid", label: "均衡 / 中" },
-  { value: "high", label: "高清 / 高" },
+const QUALITY_OPTIONS: { value: GameQuality; labelKey: "settings.quality.low" | "settings.quality.mid" | "settings.quality.high" }[] = [
+  { value: "low", labelKey: "settings.quality.low" },
+  { value: "mid", labelKey: "settings.quality.mid" },
+  { value: "high", labelKey: "settings.quality.high" },
 ];
 
 export function SettingsPage() {
   const settings = useAppStore((s) => s.settings);
   const updateSetting = useAppStore((s) => s.updateSetting);
+  const { t, locale } = useT();
   const [info, setInfo] = useState<PlatformInfo | null>(null);
 
   useEffect(() => {
@@ -53,23 +56,49 @@ export function SettingsPage() {
 
   const platformLabel = info
     ? info.name === "tauri"
-      ? "Windows 桌面端（Tauri）"
+      ? t("settings.platformTauri")
       : info.name === "web"
-        ? "Web 浏览器"
+        ? t("settings.platformWeb")
         : info.name
-    : "检测中…";
+    : t("settings.detecting");
 
   return (
     <Container size="md" px={{ base: "md", md: "xl" }} py={{ base: "md", md: "xl" }}>
       <Stack gap="lg">
         <Box>
           <Text fz={{ base: 26, md: 34 }} fw={900} lh={1.15} style={GRADIENT_TEXT("#c4b5fd", "#67e8f9")}>
-            设置
+            {t("settings.title")}
           </Text>
           <Text size="sm" c="dimmed" mt={6}>
-            音效、画质与平台信息
+            {t("settings.subtitle")}
           </Text>
         </Box>
+
+        <Paper radius="lg" p="lg" withBorder style={{ background: SURFACE, borderColor: SURFACE_BORDER }}>
+          <Group gap="xs" mb="md">
+            <ThemeIcon size={34} radius="md" variant="light" color="teal">
+              <IconLanguage size={18} />
+            </ThemeIcon>
+            <Text fw={800} fz="lg">
+              {t("settings.language")}
+            </Text>
+          </Group>
+          <Stack gap="sm">
+            <SegmentedControl
+              value={locale}
+              onChange={(value) => void updateSetting("locale", value as Locale)}
+              data={[
+                { label: t("settings.lang.zh"), value: "zh" },
+                { label: t("settings.lang.en"), value: "en" },
+              ]}
+              fullWidth
+              color="violet"
+            />
+            <Text size="xs" c="dimmed">
+              {t("settings.languageDesc")}
+            </Text>
+          </Stack>
+        </Paper>
 
         <Paper radius="lg" p="lg" withBorder style={{ background: SURFACE, borderColor: SURFACE_BORDER }}>
           <Group gap="xs" mb="md">
@@ -77,39 +106,39 @@ export function SettingsPage() {
               <IconVolume size={18} />
             </ThemeIcon>
             <Text fw={800} fz="lg">
-              声音与体验
+              {t("settings.sound")}
             </Text>
           </Group>
           <Stack gap="md">
             <Switch
               checked={settings.muted}
               onChange={(e) => void updateSetting("muted", e.currentTarget.checked)}
-              label="全局静音"
-              description="进入游戏时默认静音，可在游戏运行页顶部随时切换"
+              label={t("settings.muted")}
+              description={t("settings.mutedDesc")}
               size="md"
               color="violet"
             />
             <Switch
               checked={settings.sfx}
               onChange={(e) => void updateSetting("sfx", e.currentTarget.checked)}
-              label="游戏音效"
-              description="开启游戏内音效与界面提示音（由各游戏自行读取）"
+              label={t("settings.sfx")}
+              description={t("settings.sfxDesc")}
               size="md"
               color="violet"
             />
             <Switch
               checked={settings.vibrate}
               onChange={(e) => void updateSetting("vibrate", e.currentTarget.checked)}
-              label="震动反馈"
-              description="在支持的移动设备上，关键操作与结算时提供轻微震动"
+              label={t("settings.vibrate")}
+              description={t("settings.vibrateDesc")}
               size="md"
               color="violet"
             />
             <Switch
               checked={settings.showRotateHint}
               onChange={(e) => void updateSetting("showRotateHint", e.currentTarget.checked)}
-              label="横屏游玩提示"
-              description="在手机竖屏进入横屏游戏时，底部提示旋转设备"
+              label={t("settings.rotate")}
+              description={t("settings.rotateDesc")}
               size="md"
               color="violet"
             />
@@ -122,19 +151,19 @@ export function SettingsPage() {
               <IconAdjustments size={18} />
             </ThemeIcon>
             <Text fw={800} fz="lg">
-              画质档位
+              {t("settings.quality")}
             </Text>
           </Group>
           <Stack gap="sm">
             <SegmentedControl
               value={settings.quality}
               onChange={(value) => void updateSetting("quality", value as GameQuality)}
-              data={QUALITY_OPTIONS}
+              data={QUALITY_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))}
               fullWidth
               color="violet"
             />
             <Text size="xs" c="dimmed">
-              画质档位会通过 SDK 桥（init 命令）传递给游戏，作为渲染分辨率与特效的参考。重型 3D 游戏（FPS、恐怖洋馆、霓虹足球等）在低端设备上建议使用省电档。
+              {t("settings.qualityDesc")}
             </Text>
           </Stack>
         </Paper>
@@ -145,20 +174,23 @@ export function SettingsPage() {
               <IconDeviceDesktop size={18} />
             </ThemeIcon>
             <Text fw={800} fz="lg">
-              平台与运行信息
+              {t("settings.platform")}
             </Text>
           </Group>
           <Stack gap="sm">
             {[
-              { label: "运行平台", value: platformLabel },
-              { label: "应用版本", value: info?.appVersion ?? "0.1.0" },
-              { label: "操作系统", value: info ? `${info.os} · ${info.arch}` : "检测中…" },
+              { label: t("settings.platformLabel"), value: platformLabel },
+              { label: t("settings.version"), value: info?.appVersion ?? "0.1.0" },
+              { label: t("settings.os"), value: info ? `${info.os} · ${info.arch}` : t("settings.detecting") },
               {
-                label: "数据服务模式",
-                value: services.mode === "mock" ? "Mock 本地模式（离线可用）" : "HTTP 服务端模式",
+                label: t("settings.mode"),
+                value: services.mode === "mock" ? t("settings.modeMock") : t("settings.modeHttp"),
               },
-              { label: "数据存储位置", value: platform.isNative ? "本机应用数据（Tauri 桌面端）" : "浏览器本地存储（localStorage）" },
-              { label: "已接入游戏", value: `${GAMES.length} 款` },
+              {
+                label: t("settings.storage"),
+                value: platform.isNative ? t("settings.storageNative") : t("settings.storageWeb"),
+              },
+              { label: t("settings.games"), value: String(GAMES.length) },
             ].map((row) => (
               <Group key={row.label} justify="space-between" wrap="nowrap" p="sm" style={{ borderRadius: 10, background: PANEL_BG }}>
                 <Text size="sm" c="dimmed" style={{ flexShrink: 0 }}>
@@ -178,14 +210,14 @@ export function SettingsPage() {
               <IconInfoCircle size={18} />
             </ThemeIcon>
             <Text fw={800} fz="lg">
-              功能预留说明
+              {t("settings.notes")}
             </Text>
           </Group>
           <Stack gap="xs">
             {[
-              { icon: <IconDeviceGamepad2 size={15} />, text: "激励广告：当前为模拟广告位 + Provider 接口，接入广告 SDK 后即可替换" },
-              { icon: <IconPlayerPause size={15} />, text: "云端存档：支持存档的游戏自动上报，个人中心可手动同步" },
-              { icon: <IconSettings size={15} />, text: "后端：可切换为 apps/server（Rust axum + SQLite）HTTP 模式" },
+              { icon: <IconDeviceGamepad2 size={15} />, text: t("settings.note.ad") },
+              { icon: <IconPlayerPause size={15} />, text: t("settings.note.save") },
+              { icon: <IconSettings size={15} />, text: t("settings.note.backend") },
             ].map((item, idx) => (
               <Group key={idx} gap="xs" wrap="nowrap" align="flex-start">
                 <Box c="violet.3" mt={2}>

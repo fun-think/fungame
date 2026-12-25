@@ -7,6 +7,7 @@ import type {
   WalletAccount,
 } from "@fungame/shared-types";
 import { DEFAULT_SETTINGS } from "@fungame/shared-types";
+import { detectLocale, setCurrentLocale } from "../i18n/core";
 import { platform, services } from "../lib/services";
 import { useAdStore } from "./dialogStore";
 
@@ -48,20 +49,22 @@ export const useAppStore = create<AppState>((set, get) => ({
       bootPromise = (async () => {
         // 让激励广告服务通过全局 Modal 展示模拟广告
         services.ads.setPresenter((placement) => useAdStore.getState().request(placement));
-        const [storedSettings, identity, config, wallet, bests, recent, favorites, totalPlays] =
-          await Promise.all([
-            platform.storage.get<Partial<AppSettings>>("settings"),
-            services.auth.getIdentity(),
-            services.config.get().catch(() => null),
-            services.wallet.getAccount(),
-            services.progress.getAllBests(),
-            services.progress.getRecent(8),
-            services.progress.getFavorites(),
-            services.progress.getTotalPlays(),
-          ]);
+        const storedSettings = await platform.storage.get<Partial<AppSettings>>("settings");
+        // 未设置过语言时按浏览器语言推断，并同步给 services / format 等非 React 模块
+        const locale = storedSettings?.locale ?? detectLocale();
+        setCurrentLocale(locale);
+        const [identity, config, wallet, bests, recent, favorites, totalPlays] = await Promise.all([
+          services.auth.getIdentity(),
+          services.config.get().catch(() => null),
+          services.wallet.getAccount(),
+          services.progress.getAllBests(),
+          services.progress.getRecent(8),
+          services.progress.getFavorites(),
+          services.progress.getTotalPlays(),
+        ]);
         set({
           booted: true,
-          settings: { ...DEFAULT_SETTINGS, ...(storedSettings ?? {}) },
+          settings: { ...DEFAULT_SETTINGS, ...(storedSettings ?? {}), locale },
           identity,
           config,
           wallet,
@@ -85,6 +88,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   async updateSetting(key, value) {
     const next = { ...get().settings, [key]: value };
+    if (key === "locale") setCurrentLocale(value as AppSettings["locale"]);
     set({ settings: next });
     await platform.storage.set("settings", next);
   },

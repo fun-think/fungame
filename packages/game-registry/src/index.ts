@@ -1,5 +1,9 @@
-import type { GameCategoryId, GameMeta } from "@fungame/shared-types";
+import type { GameCategoryId, GameMeta, Locale } from "@fungame/shared-types";
 import { GAME_CATEGORIES } from "@fungame/shared-types";
+import { GAME_EN, localizeGameMeta } from "./locales";
+
+export { GAME_EN, localizeGameMeta } from "./locales";
+export type { GameTranslation } from "./locales";
 
 const screenshots = (id: string) => [`screenshots/${id}-1.jpg`, `screenshots/${id}-2.jpg`];
 
@@ -208,7 +212,7 @@ export const GAMES: GameMeta[] = [
     input: ["keyboard", "mouse"],
     orientation: "landscape",
     scoring: { type: "high", unit: "分", better: "higher" },
-    entry: "games/game3/index.html",
+    entry: "games/cube3d/index.html",
     adPlacements: ["extra", "coins"],
     supportsPause: false,
     rating: 4.5,
@@ -611,24 +615,40 @@ export function requireGame(id: string): GameMeta {
   return game;
 }
 
-export function getCategoryName(id: GameCategoryId): string {
-  return GAME_CATEGORIES.find((c) => c.id === id)?.name ?? id;
+export function getCategoryName(id: GameCategoryId, locale: Locale = "zh"): string {
+  const category = GAME_CATEGORIES.find((c) => c.id === id);
+  if (!category) return id;
+  return locale === "en" ? category.nameEn : category.name;
 }
 
-export function getGameCategories(meta: GameMeta): string[] {
-  return meta.categories.map(getCategoryName);
+export function getGameCategories(meta: GameMeta, locale: Locale = "zh"): string[] {
+  return meta.categories.map((c) => getCategoryName(c, locale));
+}
+
+/** 返回本地化后的游戏元数据副本；中文直接返回原对象 */
+export function localizeGame(meta: GameMeta, locale: Locale = "zh"): GameMeta {
+  return localizeGameMeta(meta, locale);
+}
+
+/** 返回本地化后的全部游戏列表 */
+export function localizeGames(locale: Locale = "zh"): GameMeta[] {
+  if (locale !== "en") return GAMES;
+  return GAMES.map((game) => localizeGameMeta(game, locale));
 }
 
 /** 所有出现过的标签（去重，保持出现顺序） */
 export const ALL_TAGS: string[] = Array.from(new Set(GAMES.flatMap((g) => g.tags)));
 
-export function formatScoreValue(meta: GameMeta, value: number): string {
+/** 按游戏元数据格式化分数；中文/英文使用各自的单位与「秒」写法 */
+export function formatScoreValue(meta: GameMeta, value: number, locale: Locale = "zh"): string {
   if (!Number.isFinite(value)) return "—";
   if (meta.scoring.type === "none") return "—";
-  const unit = meta.scoring.unit;
-  if (unit === "秒") {
+  const rawUnit = meta.scoring.unit;
+  const isSeconds = rawUnit === "秒" || rawUnit === "s";
+  const unit = locale === "en" ? (isSeconds ? "s" : (GAME_EN[meta.id]?.unit ?? rawUnit)) : rawUnit;
+  if (isSeconds) {
     const seconds = value >= 1000 ? value / 1000 : value;
-    return `${seconds.toFixed(2)} 秒`;
+    return locale === "en" ? `${seconds.toFixed(2)} s` : `${seconds.toFixed(2)} 秒`;
   }
   const rounded = Number.isInteger(value) ? String(value) : value.toFixed(1);
   return unit ? `${rounded} ${unit}` : rounded;

@@ -60,7 +60,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`封面加载失败: ${src}`));
+    img.onerror = () => reject(new Error(`封面加载失败 / Failed to load cover: ${src}`));
     img.src = src;
   });
 }
@@ -82,10 +82,11 @@ function fitFontSize(
   return size;
 }
 
-function formatScore(data: PosterData, value: number): string {
-  if (data.scoreUnit === "秒") {
+function formatScore(data: PosterData, value: number, locale: "zh" | "en"): string {
+  const isSeconds = data.scoreUnit === "秒" || data.scoreUnit === "s";
+  if (isSeconds) {
     const seconds = value >= 1000 ? value / 1000 : value;
-    return `${seconds.toFixed(2)} 秒`;
+    return locale === "en" ? `${seconds.toFixed(2)} s` : `${seconds.toFixed(2)} 秒`;
   }
   const rounded = Number.isInteger(value) ? String(value) : value.toFixed(1);
   return data.scoreUnit ? `${rounded} ${data.scoreUnit}` : rounded;
@@ -141,14 +142,17 @@ function drawPseudoQr(
 }
 
 export async function renderPoster(data: PosterData): Promise<Blob> {
+  const locale: "zh" | "en" = data.locale === "en" ? "en" : "zh";
+  const isEn = locale === "en";
+  const tr = (zh: string, en: string) => (isEn ? en : zh);
   if (typeof document === "undefined") {
-    throw new Error("海报渲染需要在浏览器环境中进行");
+    throw new Error(tr("海报渲染需要在浏览器环境中进行", "Poster rendering must run in a browser"));
   }
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("当前环境不支持 Canvas 2D");
+  if (!ctx) throw new Error(tr("当前环境不支持 Canvas 2D", "Canvas 2D is not supported in this environment"));
 
   const accent = data.accent || "#8b5cf6";
   const accent2 = data.accent2 || "#22d3ee";
@@ -212,7 +216,7 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   ctx.fillText("FUN GAME", PAD + 62, 78);
   ctx.fillStyle = "rgba(255,255,255,0.55)";
   ctx.font = `500 20px ${FONT}`;
-  ctx.fillText("趣游盒子 · 成绩海报", PAD + 62, 104);
+  ctx.fillText(tr("趣游盒子 · 成绩海报", "FunGame · Score Poster"), PAD + 62, 104);
 
   ctx.textAlign = "right";
   ctx.fillStyle = "rgba(255,255,255,0.6)";
@@ -270,7 +274,7 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   ctx.font = `600 22px ${FONT}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("趣游盒子 · 3D 游戏", coverX + 24 + 95, coverY + coverH - 44);
+  ctx.fillText(tr("趣游盒子 · 3D 游戏", "FunGame · 3D Games"), coverX + 24 + 95, coverY + coverH - 44);
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.restore();
@@ -281,19 +285,20 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   ctx.stroke();
 
   if (data.isRecord) {
-    const badgeX = coverX + coverW - 200;
+    const badgeW = isEn ? 200 : 176;
+    const badgeX = coverX + coverW - badgeW - 24;
     const badgeY = coverY + 26;
-    const badgeGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + 176, badgeY + 56);
+    const badgeGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + badgeW, badgeY + 56);
     badgeGrad.addColorStop(0, accent);
     badgeGrad.addColorStop(1, accent2);
-    roundRectPath(ctx, badgeX, badgeY, 176, 56, 28);
+    roundRectPath(ctx, badgeX, badgeY, badgeW, 56, 28);
     ctx.fillStyle = badgeGrad;
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = `800 26px ${FONT}`;
+    ctx.font = `800 ${isEn ? 22 : 26}px ${FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("新纪录", badgeX + 88, badgeY + 29);
+    ctx.fillText(tr("新纪录", "NEW RECORD"), badgeX + badgeW / 2, badgeY + 29);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
   }
@@ -313,9 +318,12 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   ctx.fill();
   ctx.fillStyle = "rgba(255,255,255,0.6)";
   ctx.font = `600 26px ${FONT}`;
-  ctx.fillText("本局得分", PAD + 22, 868);
+  ctx.fillText(tr("本局得分", "YOUR SCORE"), PAD + 22, 868);
 
-  const scoreText = data.scoreUnit === "秒" ? formatScore(data, data.score).replace(/\s*秒$/, "") : String(Math.round(data.score));
+  const scoreText =
+    data.scoreUnit === "秒" || data.scoreUnit === "s"
+      ? formatScore(data, data.score, locale).replace(/\s*(秒|s)$/, "")
+      : String(Math.round(data.score));
   const scoreSize = fitFontSize(ctx, scoreText, 900, 150, 720, 72);
   ctx.font = `900 ${scoreSize}px ${FONT}`;
   const scoreWidth = ctx.measureText(scoreText).width;
@@ -328,7 +336,7 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   if (data.scoreUnit) {
     ctx.fillStyle = "rgba(255,255,255,0.68)";
     ctx.font = `700 40px ${FONT}`;
-    const unitText = data.scoreUnit === "秒" ? "秒" : data.scoreUnit;
+    const unitText = data.scoreUnit === "秒" ? (isEn ? "s" : "秒") : data.scoreUnit;
     ctx.fillText(unitText, PAD + scoreWidth + 18, 1000);
   }
 
@@ -338,8 +346,11 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   const gap = 32;
   const pillW = (coverW - gap) / 2;
   const pills: { label: string; value: string }[] = [
-    { label: "历史最高", value: formatScore(data, data.best) },
-    { label: "全服排名", value: data.rank > 0 ? `#${data.rank}` : "未上榜" },
+    { label: tr("历史最高", "PERSONAL BEST"), value: formatScore(data, data.best, locale) },
+    {
+      label: tr("全服排名", "GLOBAL RANK"),
+      value: data.rank > 0 ? `#${data.rank}` : tr("未上榜", "UNRANKED"),
+    },
   ];
   pills.forEach((pill, idx) => {
     const px = PAD + idx * (pillW + gap);
@@ -372,26 +383,26 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
 
   ctx.fillStyle = "rgba(255,255,255,0.55)";
   ctx.font = `500 23px ${FONT}`;
-  ctx.fillText("扫码或输入邀请码 · 一起开黑", PAD + 34, inviteY + 52);
+  ctx.fillText(tr("扫码或输入邀请码 · 一起开黑", "Scan or enter invite code · Play together"), PAD + 34, inviteY + 52);
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 52px ${FONT}`;
   ctx.fillText(data.inviteCode, PAD + 34, inviteY + 118);
   ctx.fillStyle = "rgba(255,255,255,0.42)";
   ctx.font = `500 19px ${FONT}`;
-  ctx.fillText("分享有礼 · 好友填写邀请码双方得金币", PAD + 34, inviteY + 156);
+  ctx.fillText(tr("分享有礼 · 好友填写邀请码双方得金币", "Invite friends · you both earn coins"), PAD + 34, inviteY + 156);
 
   /* ---------------- 页脚 ---------------- */
   ctx.fillStyle = "rgba(255,255,255,0.32)";
   ctx.font = `500 20px ${FONT}`;
   ctx.textAlign = "center";
-  ctx.fillText("FUN GAME · 22 款 3D 游戏合集", W / 2, H - 24);
+  ctx.fillText(tr("FUN GAME · 22 款 3D 游戏合集", "FUN GAME · 22 3D GAMES COLLECTION"), W / 2, H - 24);
   ctx.textAlign = "left";
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
         if (blob) resolve(blob);
-        else reject(new Error("海报生成失败"));
+        else reject(new Error(tr("海报生成失败", "Failed to generate poster")));
       },
       "image/jpeg",
       0.92,

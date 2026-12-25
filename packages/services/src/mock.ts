@@ -1,4 +1,4 @@
-import { GAMES, formatScoreValue, getGame, isBetterScore } from "@fungame/game-registry";
+import { GAMES, getGame, isBetterScore } from "@fungame/game-registry";
 import type { PlatformAdapter } from "@fungame/platform";
 import type {
   AdPlacement,
@@ -9,6 +9,7 @@ import type {
   InviteRecord,
   LeaderboardEntry,
   LeaderboardPeriod,
+  Locale,
   RecentPlay,
   RemoteConfig,
   SaveRecord,
@@ -18,8 +19,9 @@ import type {
   WalletAccount,
   WalletTransaction,
 } from "@fungame/shared-types";
-import { AD_PLACEMENT_LABEL } from "@fungame/shared-types";
+import { getAdPlacementLabel } from "@fungame/shared-types";
 import { posterFileName, renderPoster } from "./poster";
+import { buildShareText } from "./share-text";
 import type {
   AdPresenter,
   AdProvider,
@@ -164,16 +166,30 @@ interface StoredInvite extends InviteRecord {
 export interface MockServicesOptions {
   /** 分享链接的站点根地址，如 https://fungame.example.com/ */
   shareBaseUrl?: string;
+  /** 读取当前界面语言（默认中文） */
+  getLocale?: () => Locale;
 }
+
+const DEFAULT_ANNOUNCEMENT_EN: RemoteConfig["announcements"] = [
+  {
+    id: "welcome",
+    title: "FunGame 0.1.0 is live",
+    body: "All 22 3D games are ready to play on Web, Windows desktop and Android. Pick one and jump in!",
+    tone: "info",
+  },
+];
 
 export function createMockServices(platform: PlatformAdapter, options: MockServicesOptions = {}): Services {
   const shareBaseUrl = options.shareBaseUrl ?? "https://fungame.app/";
+  const getLocale = options.getLocale ?? (() => "zh" as Locale);
 
   /* ---------------- 配置 ---------------- */
   const config: ConfigService = {
     async get(): Promise<RemoteConfig> {
       const override = await platform.storage.get<Partial<RemoteConfig>>("config");
-      return { ...DEFAULT_CONFIG, ...override, serverMode: "mock" };
+      const locale = getLocale();
+      const announcements = override?.announcements ?? (locale === "en" ? DEFAULT_ANNOUNCEMENT_EN : DEFAULT_CONFIG.announcements);
+      return { ...DEFAULT_CONFIG, ...override, announcements, serverMode: "mock" };
     },
   };
 
@@ -193,7 +209,7 @@ export function createMockServices(platform: PlatformAdapter, options: MockServi
       const rand = mulberry32(hashString(deviceId));
       const identity: Identity = {
         userId: `u-${suffix.toLowerCase() || "guest"}`,
-        nickname: `玩家${String(1000 + Math.floor(rand() * 9000))}`,
+        nickname: `${getLocale() === "en" ? "Player" : "玩家"}${String(1000 + Math.floor(rand() * 9000))}`,
         inviteCode: makeInviteCode(deviceId),
         createdAt: Date.now(),
         bound: false,
@@ -515,7 +531,9 @@ export function createMockServices(platform: PlatformAdapter, options: MockServi
       const amount = AD_COIN_REWARDS[placement] ?? base.adRewardCoins;
       const data = await readWallet();
       data.adsWatched += 1;
-      pushTransaction(data, amount, `观看激励广告 · ${AD_PLACEMENT_LABEL[placement]}`);
+      const locale = getLocale();
+      const label = getAdPlacementLabel(placement, locale);
+      pushTransaction(data, amount, locale === "en" ? `Rewarded ad · ${label}` : `观看激励广告 · ${label}`);
       await writeWallet(data);
       return { coins: data.coins, adsWatched: data.adsWatched, invites: data.invites };
     },
@@ -543,7 +561,9 @@ export function createMockServices(platform: PlatformAdapter, options: MockServi
 
     async showRewarded(placement: AdPlacement): Promise<AdResult> {
       const completed = await this.presenter(placement);
-      if (!completed) return { completed: false, error: "用户提前关闭了广告" };
+      if (!completed) {
+        return { completed: false, error: getLocale() === "en" ? "Ad closed early by the user" : "用户提前关闭了广告" };
+      }
       return { completed: true, rewardToken: `mock-${placement}-${Date.now()}` };
     }
   }
@@ -568,33 +588,42 @@ export function createMockServices(platform: PlatformAdapter, options: MockServi
     async getInviteCode() {
       return (await auth.getIdentity()).inviteCode;
     },
-    async createShare({ gameId, score, channel }): Promise<ShareResult> {
+    async createShare({ gameId, score, channel, locale }): Promise<ShareResult> {
       const identity = await auth.getIdentity();
-      const meta = getGame(gameId);
       const params = new URLSearchParams();
       params.set("invite", identity.inviteCode);
       if (gameId) params.set("game", gameId);
       if (score !== undefined) params.set("score", String(score));
       const route = gameId ? `#/games/${gameId}?${params.toString()}` : `#/?${params.toString()}`;
       const url = `${shareBaseUrl}${route}`;
-      const scoreText = meta && score !== undefined ? `，拿下 ${formatScoreValue(meta, score)}` : "";
-      const title = meta ? `我在趣游盒子玩了《${meta.title}》${scoreText}，快来挑战我！` : "一起来趣游盒子玩 3D 小游戏！";
-      const text = `${title} 邀请码：${identity.inviteCode}`;
+      const text = buildShareText({
+        gameId,
+        score,
+        inviteCode: identity.inviteCode,
+        locale: locale ?? getLocale(),
+      });
       void analytics.track("share_create", { gameId: gameId ?? "home", channel: channel ?? "link" });
       return { url, code: identity.inviteCode, text, gameId: gameId ?? "" };
     },
     async claimInvite(code: string): Promise<InviteClaimResult> {
+      const locale = getLocale();
       const clean = code.trim().toUpperCase();
       if (!/^[A-Z0-9]{6}$/.test(clean)) {
-        return { ok: false, message: "邀请码格式不正确（6 位字母数字）" };
+        return {
+          ok: false,
+          message: locale === "en" ? "Invalid invite code (6 letters or digits)" : "邀请码格式不正确（6 位字母数字）",
+        };
       }
       const identity = await auth.getIdentity();
       if (clean === identity.inviteCode) {
-        return { ok: false, message: "不能填写自己的邀请码" };
+        return { ok: false, message: locale === "en" ? "You can't use your own invite code" : "不能填写自己的邀请码" };
       }
       const stored = (await platform.storage.get<StoredInvite[]>("invites")) ?? [];
       if (stored.some((inv) => inv.invitedUserId === identity.userId && inv.claimed)) {
-        return { ok: false, message: "你已经绑定过邀请人了" };
+        return {
+          ok: false,
+          message: locale === "en" ? "You've already linked an inviter" : "你已经绑定过邀请人了",
+        };
       }
       const cfg = await config.get();
       const record: StoredInvite = {
@@ -608,9 +637,20 @@ export function createMockServices(platform: PlatformAdapter, options: MockServi
       await platform.storage.set("invites", [record, ...stored]);
       const data = await readWallet();
       data.invites += 1;
-      pushTransaction(data, cfg.shareRewardCoins, `填写邀请码 ${clean}`);
+      pushTransaction(
+        data,
+        cfg.shareRewardCoins,
+        locale === "en" ? `Redeemed invite code ${clean}` : `填写邀请码 ${clean}`,
+      );
       await writeWallet(data);
-      return { ok: true, message: `绑定成功，获得 ${cfg.shareRewardCoins} 金币`, reward: cfg.shareRewardCoins };
+      return {
+        ok: true,
+        message:
+          locale === "en"
+            ? `Linked! +${cfg.shareRewardCoins} coins added`
+            : `绑定成功，获得 ${cfg.shareRewardCoins} 金币`,
+        reward: cfg.shareRewardCoins,
+      };
     },
     async myInvites(): Promise<InviteRecord[]> {
       const stored = (await platform.storage.get<StoredInvite[]>("invites")) ?? [];

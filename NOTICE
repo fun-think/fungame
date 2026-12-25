@@ -1,0 +1,29 @@
+FunGame
+Copyright 2026 FunGame Contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party assets
+------------------
+Assets bundled with or downloaded by individual games remain under their own
+licenses. Sources and license details are documented alongside each game:
+
+  games/topdown
+    RPG Character / RPG Animations Pack (Explosive LLC) — MIT
+    LowPoly Animated Monsters (Quaternius) — CC0 1.0
+  games/platformer
+    Ultimate Platformer Pack (Quaternius) — CC0 1.0
+    (games/platformer/public/License.txt)
+  games/flappy
+    "Hills Scenery Background, seamless" by tigitalart (OpenGameArt) — CC0 1.0
+    (games/flappy/public/bg/LICENSE.txt)
+  games/slide, games/snooker
+    Poly Haven textures and HDRI — CC0 1.0
+  games/horror
+    Third-party textures, models and audio fetched by
+    games/horror/scripts/fetch-assets.mjs; see the script for upstream
+    providers and their respective licenses.
+
+Third-party dependencies
+------------------------
+Packages listed in pnpm-lock.yaml remain under their respective licenses.

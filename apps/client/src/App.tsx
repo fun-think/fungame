@@ -5,6 +5,7 @@ import { HashRouter, Route, Routes } from "react-router-dom";
 import { AdModal } from "./components/AdModal";
 import { AppLayout } from "./components/AppLayout";
 import { ShareModal } from "./components/ShareModal";
+import { setCurrentLocale, translate } from "./i18n/core";
 import { GameDetailPage } from "./pages/GameDetailPage";
 import { GamesPage } from "./pages/GamesPage";
 import { HomePage } from "./pages/HomePage";
@@ -18,10 +19,16 @@ import { theme } from "./theme";
 
 export default function App() {
   const boot = useAppStore((s) => s.boot);
+  const locale = useAppStore((s) => s.settings.locale);
 
   useEffect(() => {
     void boot();
   }, [boot]);
+
+  useEffect(() => {
+    setCurrentLocale(locale);
+    document.title = translate(locale, "app.title");
+  }, [locale]);
 
   return (
     <MantineProvider theme={theme} forceColorScheme="dark">
