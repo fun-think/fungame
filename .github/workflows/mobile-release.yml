@@ -44,6 +44,9 @@ jobs:
 
       - name: 安装 Android SDK 工具
         uses: android-actions/setup-android@v3
+        with:
+          # 新版 cmdline-tools 已移除旧的 "tools" 包，只装 platform-tools，其余组件由下一步显式安装
+          packages: platform-tools
 
       - name: 安装 Android 平台 / 构建工具 / NDK
         run: |
