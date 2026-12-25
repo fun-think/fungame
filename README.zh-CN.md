@@ -9,24 +9,17 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white" alt="React 19" />
-  <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
-  <img src="https://img.shields.io/badge/Three.js-WebGL-000000?logo=three.js&logoColor=white" alt="Three.js" />
-  <img src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white" alt="pnpm" />
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome" />
+  <a href="LICENSE"><img src="docs/images/badges/license-mit.svg" alt="License: MIT" /></a>
+  <img src="docs/images/badges/react-19.svg" alt="React 19" />
+  <img src="docs/images/badges/tauri-2.svg" alt="Tauri 2" />
+  <img src="docs/images/badges/threejs.svg" alt="Three.js" />
+  <img src="docs/images/badges/typescript-7.svg" alt="TypeScript 7" />
+  <img src="docs/images/badges/pnpm-10.svg" alt="pnpm 10" />
+  <img src="docs/images/badges/prs-welcome.svg" alt="PRs welcome" />
 </p>
 
 <p align="center">
-  <img src="apps/client/public/screenshots/topdown-1.jpg" alt="NEON HORDE 游戏画面" width="32%" />
-  <img src="apps/client/public/screenshots/fps-1.jpg" alt="LAST SHIFT 游戏画面" width="32%" />
-  <img src="apps/client/public/screenshots/slide-1.jpg" alt="SKYSLIDE 游戏画面" width="32%" />
-</p>
-<p align="center">
-  <img src="apps/client/public/screenshots/horror-1.jpg" alt="BLACKWOOD 游戏画面" width="32%" />
-  <img src="apps/client/public/screenshots/tps-1.jpg" alt="NEON BREACH 游戏画面" width="32%" />
-  <img src="apps/client/public/screenshots/racing-1.jpg" alt="Turbo Ring 游戏画面" width="32%" />
+  <img src="docs/images/lobby.jpg" alt="FunGame 游戏大厅" width="100%" />
 </p>
 
 ---
@@ -39,6 +32,18 @@
 - **开箱即用的中英双语。** 界面文案、游戏元数据、海报与分享文案全部支持简体中文 / English，可在顶部栏或设置页实时切换。
 - **默认零后端。** 内置完整的 Mock 服务层（localStorage / Tauri Store），`pnpm dev` 离线即可运行；改一个环境变量即可切换到自带的 Rust `axum + SQLite` 服务端。
 - **MIT 开源。** 可以随意 Fork：换掉游戏、保留大厅，或直接发布你自己的游戏盒子。
+
+## 游戏画面
+
+全部为实机截图 —— 22 款游戏中的 15 款，游戏大厅主图在最上方。
+
+| | | |
+| :---: | :---: | :---: |
+| <img src="docs/images/neon-horde.jpg" alt="NEON HORDE 游戏画面" width="260" /><br/><sub><b>NEON HORDE</b> · 霓虹割草</sub> | <img src="docs/images/last-shift.jpg" alt="LAST SHIFT 游戏画面" width="260" /><br/><sub><b>LAST SHIFT</b> · 最后一班</sub> | <img src="docs/images/neon-breach.jpg" alt="NEON BREACH 游戏画面" width="260" /><br/><sub><b>NEON BREACH</b> · 第三人称射击</sub> |
+| <img src="docs/images/skyslide.jpg" alt="SKYSLIDE 游戏画面" width="260" /><br/><sub><b>SKYSLIDE</b> · 云端滑梯</sub> | <img src="docs/images/turbo-ring.jpg" alt="极速环道游戏画面" width="260" /><br/><sub><b>极速环道</b> · 3D 赛车</sub> | <img src="docs/images/blackwood.jpg" alt="BLACKWOOD 游戏画面" width="260" /><br/><sub><b>BLACKWOOD</b> · B3 封锁区</sub> |
+| <img src="docs/images/plant-defense.jpg" alt="植物守卫战游戏画面" width="260" /><br/><sub><b>植物守卫战</b> · 草坪塔防</sub> | <img src="docs/images/cubefall-3d.jpg" alt="CUBEFALL 3D 三消游戏画面" width="260" /><br/><sub><b>CUBEFALL 3D 三消</b> · 立体宝石消除</sub> | <img src="docs/images/neon-league.jpg" alt="NEON LEAGUE 游戏画面" width="260" /><br/><sub><b>NEON LEAGUE</b> · 霓虹足球</sub> |
+| <img src="docs/images/cloud-ruins.jpg" alt="云端遗迹游戏画面" width="260" /><br/><sub><b>云端遗迹</b> · 3D 平台冒险</sub> | <img src="docs/images/angry-birds.jpg" alt="愤怒的小鸟 3D 游戏画面" width="260" /><br/><sub><b>愤怒的小鸟 3D</b> · 弹弓物理</sub> | <img src="docs/images/fruit-slice.jpg" alt="水果忍者 3D 游戏画面" width="260" /><br/><sub><b>水果忍者 3D</b> · 切水果连击</sub> |
+| <img src="docs/images/neon-runner.jpg" alt="霓虹跑酷游戏画面" width="260" /><br/><sub><b>霓虹跑酷</b> · 三车道无尽跑酷</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D 滚球闯关游戏画面" width="260" /><br/><sub><b>3D 滚球闯关</b> · 滚球平台跳跃</sub> | <img src="docs/images/flappy-3d.jpg" alt="Flappy 3D 游戏画面" width="260" /><br/><sub><b>Flappy 3D</b> · 低多边形飞跃</sub> |
 
 ## 游戏列表
 
@@ -175,6 +180,7 @@ fungame/
 │  ├─ platform/             # 平台适配层（Web / Tauri）
 │  ├─ services/             # 账号、钱包、排行榜、进度、存档、广告、分享、海报（Mock + HTTP）
 │  └─ shared-types/         # 跨包共享类型、默认值、分类与语言
+├─ docs/images/             # README 截图与徽章
 ├─ scripts/                 # 全量构建游戏、单游戏调试、封面与截图采集
 └─ package.json             # 工作区脚本
 ```
@@ -219,7 +225,7 @@ fungame/
 
 ## Star 趋势
 
-[![Star History Chart](https://api.star-history.com/svg?repos=fun-think/fungame&type=Date)](https://star-history.com/#fun-think/fungame&Date)
+实时图表：[star-history.com/#fun-think/fungame](https://star-history.com/#fun-think/fungame&Date)
 
 ## 开源协议
 

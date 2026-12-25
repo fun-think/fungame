@@ -10,24 +10,17 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white" alt="React 19" />
-  <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
-  <img src="https://img.shields.io/badge/Three.js-WebGL-000000?logo=three.js&logoColor=white" alt="Three.js" />
-  <img src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white" alt="pnpm" />
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome" />
+  <a href="LICENSE"><img src="docs/images/badges/license-mit.svg" alt="License: MIT" /></a>
+  <img src="docs/images/badges/react-19.svg" alt="React 19" />
+  <img src="docs/images/badges/tauri-2.svg" alt="Tauri 2" />
+  <img src="docs/images/badges/threejs.svg" alt="Three.js" />
+  <img src="docs/images/badges/typescript-7.svg" alt="TypeScript 7" />
+  <img src="docs/images/badges/pnpm-10.svg" alt="pnpm 10" />
+  <img src="docs/images/badges/prs-welcome.svg" alt="PRs welcome" />
 </p>
 
 <p align="center">
-  <img src="apps/client/public/screenshots/topdown-1.jpg" alt="NEON HORDE gameplay" width="32%" />
-  <img src="apps/client/public/screenshots/fps-1.jpg" alt="LAST SHIFT gameplay" width="32%" />
-  <img src="apps/client/public/screenshots/slide-1.jpg" alt="SKYSLIDE gameplay" width="32%" />
-</p>
-<p align="center">
-  <img src="apps/client/public/screenshots/horror-1.jpg" alt="BLACKWOOD gameplay" width="32%" />
-  <img src="apps/client/public/screenshots/tps-1.jpg" alt="NEON BREACH gameplay" width="32%" />
-  <img src="apps/client/public/screenshots/racing-1.jpg" alt="Turbo Ring gameplay" width="32%" />
+  <img src="docs/images/lobby.jpg" alt="FunGame lobby — 22 playable 3D games in one arcade shell" width="100%" />
 </p>
 
 ---
@@ -40,6 +33,18 @@
 - **Bilingual out of the box.** Full Simplified Chinese / English UI, localized game metadata, posters and share texts — switch languages live in the header or Settings.
 - **Zero-backend by default.** Ships with a complete Mock service layer (localStorage / Tauri Store) so `pnpm dev` works offline; flip one env var to use the included Rust `axum + SQLite` server.
 - **Open and MIT licensed.** Fork it, swap the games, keep the shell, or ship your own arcade.
+
+## Screenshots
+
+Real in-game captures — 15 of the 22 games. The lobby is up top.
+
+| | | |
+| :---: | :---: | :---: |
+| <img src="docs/images/neon-horde.jpg" alt="NEON HORDE gameplay" width="260" /><br/><sub><b>NEON HORDE</b> · Bullet-heaven roguelike</sub> | <img src="docs/images/last-shift.jpg" alt="LAST SHIFT gameplay" width="260" /><br/><sub><b>LAST SHIFT</b> · Wave-based FPS</sub> | <img src="docs/images/neon-breach.jpg" alt="NEON BREACH gameplay" width="260" /><br/><sub><b>NEON BREACH</b> · Third-person shooter</sub> |
+| <img src="docs/images/skyslide.jpg" alt="SKYSLIDE gameplay" width="260" /><br/><sub><b>SKYSLIDE</b> · Sky chute racing</sub> | <img src="docs/images/turbo-ring.jpg" alt="Turbo Ring gameplay" width="260" /><br/><sub><b>Turbo Ring</b> · 3D circuit racing</sub> | <img src="docs/images/blackwood.jpg" alt="BLACKWOOD gameplay" width="260" /><br/><sub><b>BLACKWOOD</b> · First-person horror escape</sub> |
+| <img src="docs/images/plant-defense.jpg" alt="Plant Defense gameplay" width="260" /><br/><sub><b>Plant Defense</b> · Lawn tower defense</sub> | <img src="docs/images/cubefall-3d.jpg" alt="CUBEFALL 3D Match-3 gameplay" width="260" /><br/><sub><b>CUBEFALL 3D Match-3</b> · Gem matching</sub> | <img src="docs/images/neon-league.jpg" alt="NEON LEAGUE gameplay" width="260" /><br/><sub><b>NEON LEAGUE</b> · 5-a-side football</sub> |
+| <img src="docs/images/cloud-ruins.jpg" alt="Cloud Ruins gameplay" width="260" /><br/><sub><b>Cloud Ruins</b> · 3D platform adventure</sub> | <img src="docs/images/angry-birds.jpg" alt="Angry Birds 3D gameplay" width="260" /><br/><sub><b>Angry Birds 3D</b> · Slingshot physics</sub> | <img src="docs/images/fruit-slice.jpg" alt="Fruit Slice 3D gameplay" width="260" /><br/><sub><b>Fruit Slice 3D</b> · 3D fruit ninja</sub> |
+| <img src="docs/images/neon-runner.jpg" alt="Neon Runner gameplay" width="260" /><br/><sub><b>Neon Runner</b> · Endless parkour</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D Roll &amp; Roll gameplay" width="260" /><br/><sub><b>3D Roll &amp; Roll</b> · Marble platformer</sub> | <img src="docs/images/flappy-3d.jpg" alt="Flappy 3D gameplay" width="260" /><br/><sub><b>Flappy 3D</b> · Low-poly flyer</sub> |
 
 ## Games
 
@@ -176,6 +181,7 @@ fungame/
 │  ├─ platform/             # Platform adapter (Web / Tauri)
 │  ├─ services/             # Auth, wallet, leaderboard, progress, saves, ads, share, poster (Mock + HTTP)
 │  └─ shared-types/         # Shared types, defaults, categories, locale
+├─ docs/images/             # README screenshots & badges
 ├─ scripts/                 # Build-all-games, single-game dev, capture covers/screenshots
 └─ package.json             # Workspace scripts
 ```
@@ -220,7 +226,7 @@ If you find a bug or have an idea, open an [issue](https://github.com/fun-think/
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=fun-think/fungame&type=Date)](https://star-history.com/#fun-think/fungame&Date)
+Live chart: [star-history.com/#fun-think/fungame](https://star-history.com/#fun-think/fungame&Date)
 
 ## License
 
