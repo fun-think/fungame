@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License: Apache 2.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
   <img src="https://img.shields.io/badge/Three.js-WebGL-000000?logo=three.js&logoColor=white" alt="Three.js" />
@@ -38,7 +38,7 @@
 - **真正的游戏平台能力。** 账号身份、金币钱包、日/周/总排行榜、云存档、激励广告（可插拔 Provider）、邀请分享奖励、成绩海报、收藏与单游戏最高分，全部已经实现。
 - **开箱即用的中英双语。** 界面文案、游戏元数据、海报与分享文案全部支持简体中文 / English，可在顶部栏或设置页实时切换。
 - **默认零后端。** 内置完整的 Mock 服务层（localStorage / Tauri Store），`pnpm dev` 离线即可运行；改一个环境变量即可切换到自带的 Rust `axum + SQLite` 服务端。
-- **Apache-2.0 开源。** 附明确的专利授权，可以随意 Fork：换掉游戏、保留大厅，或直接发布你自己的游戏盒子。
+- **MIT 开源。** 可以随意 Fork：换掉游戏、保留大厅，或直接发布你自己的游戏盒子。
 
 ## 游戏列表
 
@@ -223,8 +223,6 @@ fungame/
 
 ## 开源协议
 
-[Apache License 2.0](LICENSE) © 2026 FunGame Contributors
-
-项目自有源代码与原创素材采用 Apache-2.0 协议；各游戏内置或下载的第三方素材仍遵循其各自许可（详见 [NOTICE](NOTICE) 与各游戏目录下的说明）。
+[MIT](LICENSE) © 2026 FunGame Contributors
 
 如果 FunGame 让你玩得开心，欢迎点个 Star，让更多的玩家发现这个游戏盒子。

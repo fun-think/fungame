@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License: Apache 2.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2" />
   <img src="https://img.shields.io/badge/Three.js-WebGL-000000?logo=three.js&logoColor=white" alt="Three.js" />
@@ -39,7 +39,7 @@
 - **Real game platform features.** Accounts, coins wallet, daily leaderboards, cloud saves, rewarded ads (pluggable provider), invite/share rewards, score posters, favorites and per-game best scores are all implemented.
 - **Bilingual out of the box.** Full Simplified Chinese / English UI, localized game metadata, posters and share texts — switch languages live in the header or Settings.
 - **Zero-backend by default.** Ships with a complete Mock service layer (localStorage / Tauri Store) so `pnpm dev` works offline; flip one env var to use the included Rust `axum + SQLite` server.
-- **Open and Apache-2.0 licensed.** Fork it, swap the games, keep the shell, or ship your own arcade — with an explicit patent grant.
+- **Open and MIT licensed.** Fork it, swap the games, keep the shell, or ship your own arcade.
 
 ## Games
 
@@ -224,8 +224,6 @@ If you find a bug or have an idea, open an [issue](https://github.com/fun-think/
 
 ## License
 
-[Apache License 2.0](LICENSE) © 2026 FunGame Contributors
-
-FunGame's own source code and original assets are licensed under Apache-2.0. Third-party assets bundled with or downloaded by individual games remain under their own licenses (see [NOTICE](NOTICE) and each game's documentation).
+[MIT](LICENSE) © 2026 FunGame Contributors
 
 If FunGame made you smile, consider giving it a star — it helps more players find the arcade.
