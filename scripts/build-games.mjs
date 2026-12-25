@@ -45,7 +45,8 @@ function runBuild(id) {
     const startedAt = Date.now();
     const gameDir = path.join(gamesRoot, id);
     // 跳过 tsc，仅执行 vite build；类型检查由各包 typecheck 单独保证
-    const child = spawn(`pnpm --dir "${gameDir}" exec vite build`, [], {
+    // 注意：参数必须分开传入，Linux/macOS 上 spawn 不经过 shell，拼成一整条命令会 ENOENT
+    const child = spawn("pnpm", ["--dir", gameDir, "exec", "vite", "build"], {
       cwd: repoRoot,
       shell: process.platform === "win32",
       stdio: ["ignore", "pipe", "pipe"],
