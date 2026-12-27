@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { setExternalStick } from "../game/input";
+import { queueDash, setExternalStick } from "../game/input";
 import { initAudio } from "../game/audio";
 import { useGame } from "../game/store";
 
 /**
- * Minimal on-screen joystick for touch devices. Pointer position inside the pad
- * maps to a normalised move vector; releasing recentres.
+ * 触屏虚拟摇杆：在左侧圆盘内按下拖动映射为方向向量，松手回中；
+ * 右侧按钮触发冲刺并显示冷却进度。
  */
 export function TouchControls() {
   const [touch, setTouch] = useState(false);
@@ -13,9 +13,21 @@ export function TouchControls() {
   const pad = useRef<HTMLDivElement>(null);
   const pointerId = useRef<number | null>(null);
   const phase = useGame((s) => s.phase);
+  const dash = useGame((s) => s.dash);
 
   useEffect(() => {
-    setTouch(window.matchMedia("(pointer: coarse)").matches);
+    const params = new URLSearchParams(window.location.search);
+    const forced = params.get("touch");
+    if (forced === "1") {
+      setTouch(true);
+    } else if (forced === "0") {
+      setTouch(false);
+    } else {
+      // 触屏判定：主指针为粗指针（手机/平板）；带触摸屏的桌面（鼠标为主）不显示
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      const noHover = window.matchMedia("(hover: none)").matches;
+      setTouch(coarse && (navigator.maxTouchPoints > 0 || noHover));
+    }
   }, []);
 
   if (!touch) return null;
@@ -46,6 +58,8 @@ export function TouchControls() {
 
   if (phase === "title") return null;
 
+  const dashReady = dash >= 0.999;
+
   return (
     <div className="touch-ui">
       <div
@@ -62,15 +76,22 @@ export function TouchControls() {
         }}
         onPointerUp={end}
         onPointerCancel={end}
+        onContextMenu={(e) => e.preventDefault()}
       >
         <span className="touch-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
       </div>
       <button
-        className="touch-dash"
-        onPointerDown={() => setExternalStick(0, 0, true)}
+        className={`touch-dash ${dashReady ? "ready" : ""}`}
+        style={{ ["--dash" as string]: `${Math.min(1, dash) * 360}deg` }}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          initAudio();
+          queueDash();
+        }}
+        onContextMenu={(e) => e.preventDefault()}
         aria-label="dash"
       >
-        冲刺
+        <span>冲刺</span>
       </button>
     </div>
   );

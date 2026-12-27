@@ -1,5 +1,26 @@
 import { asset } from "../asset";
-import type { LevelDef, PlantDef, WaveDef, ZombieDef } from "./types";
+import type { BulletKind, LevelDef, PlantDef, WaveDef, ZombieDef } from "./types";
+
+/** 子弹模型（沿 +X 建模，最长边为 1） */
+export const BULLET_MODELS: Record<BulletKind, string> = {
+  bolt: asset("/models/bullets/bolt.glb"),
+  laser: asset("/models/bullets/laser.glb"),
+  shell: asset("/models/bullets/shell.glb"),
+  rocket: asset("/models/bullets/rocket.glb"),
+};
+
+/** 场景道具模型（底边落在地面 y=0） */
+export const PROP_MODELS = {
+  mower: asset("/models/props/mower.glb"),
+  cone: asset("/models/props/cone.glb"),
+  bucket: asset("/models/props/bucket.glb"),
+} as const;
+
+/**
+ * 割草机与炮塔的 GLB 导出时正面朝向本地 +X/+Z 斜向（约 50°），
+ * 绕 Y 轴转这个角度后正对世界 +X，也就是僵尸来的方向。
+ */
+export const MODEL_FRONT_YAW = 0.88;
 
 export const COLS = 9;
 export const ROWS = 5;
@@ -12,6 +33,11 @@ export const START_SUN = 175;
 
 export const laneX = (col: number) => (col - (COLS - 1) / 2) * CELL;
 export const laneZ = (row: number) => (row - (ROWS - 1) / 2) * CELL;
+
+/** 植物/炮塔的碰撞半径：炮塔带炮管占一格大半，盆栽较小 */
+export const plantRadius = (def?: PlantDef) => (def?.role === "turret" ? 1.3 : 0.55);
+/** 僵尸的碰撞半径：随体型变大（用于僵尸之间、僵尸与植物的水平碰撞） */
+export const zombieRadius = (height: number) => 0.32 + Math.min(height, 3.2) * 0.11;
 
 export const PLANTS: Record<string, PlantDef> = {
   sunbloom: {
@@ -132,6 +158,7 @@ export const TURRETS: Record<string, PlantDef> = {
     cost: 125,
     cooldown: 8,
     hp: 700,
+    model: asset("/models/turrets/gatling.glb"),
     height: 1.6,
     color: "#7fd0ff",
     damage: 18,
@@ -147,7 +174,8 @@ export const TURRETS: Record<string, PlantDef> = {
     cost: 225,
     cooldown: 16,
     hp: 1500,
-    height: 1.5,
+    model: asset("/models/turrets/tank.glb"),
+    height: 1.2,
     color: "#ffc46b",
     damage: 110,
     fireRate: 2.6,
@@ -163,6 +191,7 @@ export const TURRETS: Record<string, PlantDef> = {
     cost: 150,
     cooldown: 10,
     hp: 620,
+    model: asset("/models/turrets/cannon.glb"),
     height: 1.45,
     color: "#ffb066",
     damage: 55,
@@ -179,6 +208,7 @@ export const TURRETS: Record<string, PlantDef> = {
     cost: 175,
     cooldown: 12,
     hp: 520,
+    model: asset("/models/turrets/laser.glb"),
     height: 1.75,
     color: "#9ae7ff",
     damage: 6,
@@ -194,6 +224,7 @@ export const TURRETS: Record<string, PlantDef> = {
     cost: 250,
     cooldown: 18,
     hp: 780,
+    model: asset("/models/turrets/rocket.glb"),
     height: 1.6,
     color: "#ff8a6b",
     damage: 85,
@@ -210,6 +241,7 @@ export const TURRETS: Record<string, PlantDef> = {
     cost: 300,
     cooldown: 22,
     hp: 950,
+    model: asset("/models/turrets/omni.glb"),
     height: 1.7,
     color: "#c9a6ff",
     damage: 30,
@@ -237,6 +269,7 @@ export const ZOMBIES: Record<string, ZombieDef> = {
   crawler: {
     id: "crawler",
     name: "爬行怪",
+    model: asset("/models/zombies/crawler.glb"),
     height: 0.75,
     hp: 90,
     speed: 1.05,
@@ -246,6 +279,7 @@ export const ZOMBIES: Record<string, ZombieDef> = {
   walker: {
     id: "walker",
     name: "游荡僵尸",
+    model: asset("/models/zombies/walker.glb"),
     height: 1.85,
     hp: 220,
     speed: 0.46,
@@ -255,6 +289,7 @@ export const ZOMBIES: Record<string, ZombieDef> = {
   bruiser: {
     id: "bruiser",
     name: "蛮斗僵尸",
+    model: asset("/models/zombies/bruiser.glb"),
     height: 1.9,
     hp: 300,
     speed: 0.42,
@@ -264,6 +299,7 @@ export const ZOMBIES: Record<string, ZombieDef> = {
   warlock: {
     id: "warlock",
     name: "巫师僵尸",
+    model: asset("/models/zombies/warlock.glb"),
     height: 1.9,
     hp: 420,
     speed: 0.38,
@@ -273,6 +309,7 @@ export const ZOMBIES: Record<string, ZombieDef> = {
   runner: {
     id: "runner",
     name: "疾行僵尸",
+    model: asset("/models/zombies/runner.glb"),
     height: 1.85,
     hp: 340,
     speed: 0.44,
@@ -282,6 +319,7 @@ export const ZOMBIES: Record<string, ZombieDef> = {
   engineer: {
     id: "engineer",
     name: "工兵僵尸",
+    model: asset("/models/zombies/engineer.glb"),
     height: 1.85,
     hp: 380,
     speed: 0.4,
@@ -291,6 +329,7 @@ export const ZOMBIES: Record<string, ZombieDef> = {
   brute: {
     id: "brute",
     name: "巨力僵尸",
+    model: asset("/models/zombies/brute.glb"),
     height: 2.35,
     hp: 1000,
     speed: 0.28,
@@ -300,6 +339,7 @@ export const ZOMBIES: Record<string, ZombieDef> = {
   armored: {
     id: "armored",
     name: "铁甲僵尸",
+    model: asset("/models/zombies/armored.glb"),
     height: 2.5,
     hp: 1800,
     speed: 0.24,
@@ -309,6 +349,7 @@ export const ZOMBIES: Record<string, ZombieDef> = {
   titan: {
     id: "titan",
     name: "巨兽僵尸",
+    model: asset("/models/zombies/titan.glb"),
     height: 3.1,
     hp: 2800,
     speed: 0.2,

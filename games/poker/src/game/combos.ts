@@ -57,8 +57,9 @@ function isConsecutive(ranks: number[]): boolean {
   return true;
 }
 
-/** 找出长度为 k、每个点数至少 minCount 张的连续链，返回链尾点数（找不到返回 null）。 */
-function findChain(counts: Map<number, number>, k: number, minCount: number): number | null {
+/** 找出长度为 k、每个点数至少 minCount 张的所有连续链，返回每条链的链尾点数。 */
+function findChains(counts: Map<number, number>, k: number, minCount: number): number[] {
+  const ends: number[] = [];
   for (let start = 3; start + k - 1 <= MAX_CHAIN_RANK; start += 1) {
     let ok = true;
     for (let r = start; r < start + k; r += 1) {
@@ -67,9 +68,16 @@ function findChain(counts: Map<number, number>, k: number, minCount: number): nu
         break;
       }
     }
-    if (ok) return start + k - 1;
+    if (ok) ends.push(start + k - 1);
   }
-  return null;
+  return ends;
+}
+
+/** 从手牌计数里扣掉一条三张链后剩下的牌。 */
+function remainderAfterChain(counts: Map<number, number>, end: number, k: number): Map<number, number> {
+  const rest = new Map(counts);
+  for (let r = end - k + 1; r <= end; r += 1) rest.set(r, rest.get(r)! - 3);
+  return rest;
 }
 
 /** 识别一手牌；不是合法牌型返回 null。 */
@@ -134,32 +142,33 @@ export function parseCombo(cards: Card[]): Combo | null {
     }
   }
 
-  // 飞机带翅膀
+  // 飞机带翅膀：逐个尝试可能的连续三张链，不只看最低的那条
   if (n % 4 === 0 && n >= 8) {
     const k = n / 4;
-    const end = findChain(counts, k, 3);
-    if (end !== null) {
-      const rest = new Map(counts);
-      for (let r = end - k + 1; r <= end; r += 1) rest.set(r, rest.get(r)! - 3);
+    for (const end of findChains(counts, k, 3)) {
+      const rest = remainderAfterChain(counts, end, k);
       let total = 0;
       let ok = true;
       for (const [, c] of rest) {
-        if (c < 0) ok = false;
+        if (c < 0 || c > 2) {
+          ok = false; // 翅膀不能是三张或炸弹
+          break;
+        }
         total += c;
-        if (c > 2) ok = false; // 翅膀不能是炸弹
       }
       if (ok && total === k) return { type: "plane1", rank: end, length: n, cards };
     }
   }
   if (n % 5 === 0 && n >= 10) {
     const k = n / 5;
-    const end = findChain(counts, k, 3);
-    if (end !== null) {
-      const rest = new Map(counts);
-      for (let r = end - k + 1; r <= end; r += 1) rest.set(r, rest.get(r)! - 3);
+    for (const end of findChains(counts, k, 3)) {
+      const rest = remainderAfterChain(counts, end, k);
       let ok = true;
       for (const [, c] of rest) {
-        if (c !== 0 && c !== 2) ok = false;
+        if (c !== 0 && c !== 2) {
+          ok = false;
+          break;
+        }
       }
       if (ok) return { type: "plane2", rank: end, length: n, cards };
     }
@@ -179,8 +188,69 @@ export function beats(a: Combo, b: Combo | null): boolean {
   return a.type === b.type && a.length === b.length && a.rank > b.rank;
 }
 
+export interface PlayCheck {
+  combo: Combo | null;
+  error: string | null;
+}
+
+/** 校验一手牌能不能出：牌型是否合法、能不能压过上一手。出牌前预览与引擎共用。 */
+export function checkPlay(cards: Card[], lastCombo: Combo | null): PlayCheck {
+  if (cards.length === 0) return { combo: null, error: "请选择要出的牌" };
+  const combo = parseCombo(cards);
+  if (!combo) return { combo: null, error: "牌型不合法" };
+  if (!beats(combo, lastCombo)) {
+    return { combo, error: lastCombo ? `压不过上家的${COMBO_NAMES[lastCombo.type]}` : "压不过上家" };
+  }
+  return { combo, error: null };
+}
+
 function toRanks(cards: Card[]): number[] {
   return cards.map((c) => c.rank);
+}
+
+/** 按“拿来当带牌对原有牌型的破坏程度”排序候选点数：刚好够用 > 拆三张 > 拆炸弹。 */
+function sortedWingRanks(counts: Map<number, number>, exclude: Set<number>, size: number): number[] {
+  const order = (c: number): number => (c === size ? 0 : c === size + 1 ? 1 : c === size + 2 ? 2 : 3);
+  return [...counts.keys()]
+    .filter((r) => !exclude.has(r) && (counts.get(r) ?? 0) >= size)
+    .sort((a, b) => order(counts.get(a)!) - order(counts.get(b)!) || a - b);
+}
+
+/** 给飞机挑 k 张单牌翅膀：先用零散单张，再整对带走，最后才拆三张/炸弹。 */
+function pickSingleWings(
+  byRank: Map<number, Card[]>,
+  counts: Map<number, number>,
+  exclude: Set<number>,
+  need: number,
+): Card[] | null {
+  const picked: Card[] = [];
+  const takeFrom = (rank: number, n: number): void => {
+    picked.push(...byRank.get(rank)!.slice(0, n));
+  };
+  const ascending = [...counts.keys()].sort((a, b) => a - b);
+
+  // 1) 零散单张
+  for (const r of ascending) {
+    if (picked.length >= need) break;
+    if (!exclude.has(r) && counts.get(r) === 1) takeFrom(r, 1);
+  }
+  // 2) 整对当作两张单牌，不留下单张
+  if (picked.length < need) {
+    for (const r of ascending) {
+      if (picked.length >= need) break;
+      if (!exclude.has(r) && counts.get(r) === 2) takeFrom(r, Math.min(2, need - picked.length));
+    }
+  }
+  // 3) 拆三张 / 炸弹
+  if (picked.length < need) {
+    for (const r of sortedWingRanks(counts, exclude, 1)) {
+      if (picked.length >= need) break;
+      const c = counts.get(r) ?? 0;
+      if (c < 3) continue;
+      takeFrom(r, Math.min(c, need - picked.length));
+    }
+  }
+  return picked.length === need ? picked : null;
 }
 
 /**
@@ -218,9 +288,10 @@ export function enumerateCombos(hand: Card[]): Combo[] {
   for (const rank of ranks) {
     if ((counts.get(rank) ?? 0) < 3) continue;
     const triple = byRank.get(rank)!.slice(0, 3);
-    const kickerRank = ranks.find((r) => r !== rank && (counts.get(r) ?? 0) >= 1);
-    if (kickerRank !== undefined) push("triple1", rank, [...triple, ...byRank.get(kickerRank)!.slice(0, 1)]);
-    const pairRank = ranks.find((r) => r !== rank && (counts.get(r) ?? 0) >= 2);
+    const exclude = new Set([rank]);
+    const kickerRank = sortedWingRanks(counts, exclude, 1)[0];
+    if (kickerRank !== undefined) push("triple1", rank, [...triple, byRank.get(kickerRank)![0]]);
+    const pairRank = sortedWingRanks(counts, exclude, 2)[0];
     if (pairRank !== undefined) push("triple2", rank, [...triple, ...byRank.get(pairRank)!.slice(0, 2)]);
   }
 
@@ -277,14 +348,12 @@ export function enumerateCombos(hand: Card[]): Combo[] {
 
       const chainRanks = new Set<number>();
       for (let r = start; r <= end; r += 1) chainRanks.add(r);
-      const wingSingles = ranks
-        .filter((r) => !chainRanks.has(r) && (counts.get(r) ?? 0) >= 1)
-        .flatMap((r) => byRank.get(r)!.slice(0, 1));
-      if (wingSingles.length >= len) push("plane1", end, [...body, ...wingSingles.slice(0, len)]);
-      const wingPairs = ranks
-        .filter((r) => !chainRanks.has(r) && (counts.get(r) ?? 0) >= 2)
-        .flatMap((r) => byRank.get(r)!.slice(0, 2));
-      if (wingPairs.length >= len * 2) push("plane2", end, [...body, ...wingPairs.slice(0, len * 2)]);
+      const wingSingles = pickSingleWings(byRank, counts, chainRanks, len);
+      if (wingSingles) push("plane1", end, [...body, ...wingSingles]);
+      const wingPairRanks = sortedWingRanks(counts, chainRanks, 2).slice(0, len);
+      if (wingPairRanks.length === len) {
+        push("plane2", end, [...body, ...wingPairRanks.flatMap((r) => byRank.get(r)!.slice(0, 2))]);
+      }
     }
   }
 
@@ -292,14 +361,15 @@ export function enumerateCombos(hand: Card[]): Combo[] {
   for (const rank of ranks) {
     if ((counts.get(rank) ?? 0) < 4) continue;
     const four = byRank.get(rank)!.slice(0, 4);
-    const singles = ranks
-      .filter((r) => r !== rank)
-      .flatMap((r) => byRank.get(r)!.slice(0, 1));
-    if (singles.length >= 2) push("four2", rank, [...four, ...singles.slice(0, 2)]);
-    const pairs = ranks
-      .filter((r) => r !== rank && (counts.get(r) ?? 0) >= 2)
-      .flatMap((r) => byRank.get(r)!.slice(0, 2));
-    if (pairs.length >= 4) push("four2pair", rank, [...four, ...pairs.slice(0, 4)]);
+    const exclude = new Set([rank]);
+    const singleRanks = sortedWingRanks(counts, exclude, 1).slice(0, 2);
+    if (singleRanks.length === 2) {
+      push("four2", rank, [...four, ...singleRanks.map((r) => byRank.get(r)![0])]);
+    }
+    const pairRanks = sortedWingRanks(counts, exclude, 2).slice(0, 2);
+    if (pairRanks.length === 2) {
+      push("four2pair", rank, [...four, ...pairRanks.flatMap((r) => byRank.get(r)!.slice(0, 2))]);
+    }
   }
 
   // 去重（同一组牌只保留一个解读）
@@ -319,4 +389,23 @@ export function enumerateCombos(hand: Card[]): Combo[] {
 /** 按点数分组计数，供 AI 复用。 */
 export function rankCounts(cards: Card[]): Map<number, number> {
   return countRanks(cards);
+}
+
+/**
+ * 拆牌代价：出这手牌会不会把原有对子/三张/炸弹打散。
+ * 用于 AI 决策与提示排序，避免一上来就拆好牌。
+ */
+export function splitPenalty(combo: Combo, counts: Map<number, number>): number {
+  if (combo.type === "bomb" || combo.type === "rocket") return 0;
+  const used = new Map<number, number>();
+  for (const card of combo.cards) used.set(card.rank, (used.get(card.rank) ?? 0) + 1);
+  let penalty = 0;
+  for (const [rank, n] of used) {
+    const total = counts.get(rank) ?? 0;
+    if (n >= total) continue;
+    if (total === 4) penalty += 260; // 拆炸弹
+    else if (total === 3) penalty += n === 2 ? 26 : 34; // 拆三张
+    else if (total === 2) penalty += 14; // 拆对子
+  }
+  return penalty;
 }

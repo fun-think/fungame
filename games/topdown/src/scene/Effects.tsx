@@ -161,7 +161,7 @@ export function Effects() {
     if (boss && boss.telegraph > 0) {
       telegraph.visible = true;
       telegraph.position.set(boss.x, 0.08, boss.z);
-      const k = 1 - boss.telegraph / 1.05;
+      const k = 1 - boss.telegraph / (boss.enraged ? 0.9 : 1.05);
       telegraph.scale.setScalar(0.4 + k * 4.9);
       (telegraph.material as THREE.MeshBasicMaterial).opacity = 0.25 + Math.abs(Math.sin(t * 18)) * 0.55;
     } else {

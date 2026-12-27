@@ -1,5 +1,12 @@
 import { useGame } from "../game/store";
-import { PASSIVES, WEAPONS, type PassiveKind, type WeaponKind } from "../game/config";
+import {
+  PASSIVES,
+  WEAPONS,
+  weaponColor,
+  weaponName,
+  type PassiveKind,
+  type WeaponKind,
+} from "../game/config";
 import { useShallow } from "zustand/react/shallow";
 
 export function formatTime(t: number): string {
@@ -33,8 +40,12 @@ export function Hud() {
       bossHp: s.bossHp,
       weapons: s.weapons,
       passives: s.passives,
+      combo: s.combo,
+      comboTime: s.comboTime,
+      frenzy: s.frenzy,
       muted: s.muted,
       bossAlert: s.bossAlert,
+      offersOpen: s.offers.length > 0,
       toggleMute: s.toggleMute,
     })),
   );
@@ -44,6 +55,7 @@ export function Hud() {
   const hpPct = Math.max(0, Math.min(1, hud.hp / hud.maxHp)) * 100;
   const xpPct = Math.max(0, Math.min(1, hud.xp / hud.xpNext)) * 100;
   const remaining = Math.max(0, 300 - hud.time);
+  const comboBonus = Math.min(40, hud.combo);
 
   return (
     <>
@@ -85,14 +97,37 @@ export function Hud() {
         </div>
       </div>
 
-      <div className="loadout">
+      {hud.combo >= 2 && (
+        <div
+          key={hud.frenzy ? "frenzy" : Math.floor(hud.combo / 10)}
+          className={`combo ${hud.frenzy ? "frenzy" : ""}`}
+        >
+          <div className="combo-main">
+            <span className="combo-x">×</span>
+            <span className="combo-num">{hud.combo}</span>
+          </div>
+          <div className="combo-label">
+            {hud.frenzy ? `狂暴 · 攻速移速提升` : `连杀 · 经验 +${comboBonus}%`}
+          </div>
+          <div className="combo-bar">
+            <div className="combo-fill" style={{ width: `${hud.comboTime * 100}%` }} />
+          </div>
+        </div>
+      )}
+
+      <div className={`loadout${hud.offersOpen ? " tucked" : ""}`}>
         {hud.weapons.map((w) => {
           const def = WEAPONS[w.kind as WeaponKind];
           if (!def) return null;
+          const evolved = w.level >= def.maxLevel;
           return (
-            <div key={w.kind} className="chip" style={{ ["--accent" as string]: def.color }}>
+            <div
+              key={w.kind}
+              className={`chip ${evolved ? "evolved" : ""}`}
+              style={{ ["--accent" as string]: weaponColor(w.kind as WeaponKind, w.level) }}
+            >
               <span className="chip-icon">{def.icon}</span>
-              <span className="chip-name">{def.name}</span>
+              <span className="chip-name">{weaponName(w.kind as WeaponKind, w.level)}</span>
               <Pips level={w.level} max={def.maxLevel} />
             </div>
           );

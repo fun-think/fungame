@@ -1,8 +1,11 @@
 import { useEffect } from "react";
+import { isTouchDevice } from "@fungame/game-sdk";
 import { FUSE_TOTAL } from "../game/level";
 import { useGameStore } from "../game/store";
 
 function lockPointer() {
+  // 触屏设备不支持 Pointer Lock，由 Player 里的虚拟摇杆 / 拖动视角接管
+  if (isTouchDevice()) return;
   const canvas = document.querySelector("canvas");
   const result = canvas?.requestPointerLock() as unknown as Promise<void> | undefined;
   if (result && typeof result.catch === "function") result.catch(() => undefined);

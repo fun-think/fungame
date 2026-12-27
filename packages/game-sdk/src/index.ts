@@ -1,5 +1,6 @@
 export * from "./game";
 export * from "./host";
+export * from "./touch";
 export type {
   AdPlacement,
   AdResult,

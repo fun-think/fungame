@@ -3,7 +3,7 @@ export interface ArenaBox {
   position: [number, number, number];
   size: [number, number, number];
   color: string;
-  kind: "container" | "pillar" | "cover";
+  kind: "container" | "pillar" | "cover" | "barrier";
 }
 
 export interface ArenaSpawn {
@@ -36,8 +36,9 @@ export const STATIC_BOXES: ArenaBox[] = [
   { id: "pillar-b", position: [13.5, 2.5, -8.5], size: [1, 5, 1], color: "#3c4248", kind: "pillar" },
   { id: "pillar-c", position: [-13.5, 2.5, 8.5], size: [1, 5, 1], color: "#3c4248", kind: "pillar" },
   { id: "pillar-d", position: [13.5, 2.5, 8.5], size: [1, 5, 1], color: "#3c4248", kind: "pillar" },
-  { id: "side-cover-a", position: [-1.8, 0.75, 8.5], size: [3.2, 1.5, 1.2], color: "#555b60", kind: "cover" },
-  { id: "side-cover-b", position: [2.8, 0.75, -9], size: [3.2, 1.5, 1.2], color: "#555b60", kind: "cover" },
+  // 水泥路障：尺寸与 public/models/barrier.glb（2.4 × 1.63 × 1.22 m，原点在底面中心）一致
+  { id: "side-cover-a", position: [-1.8, 0.815, 8.5], size: [2.4, 1.63, 1.22], color: "#8a8d8e", kind: "barrier" },
+  { id: "side-cover-b", position: [2.8, 0.815, -9], size: [2.4, 1.63, 1.22], color: "#8a8d8e", kind: "barrier" },
 ];
 
 export const ENEMY_SPAWNS: ArenaSpawn[] = [
@@ -55,6 +56,14 @@ export const FORKLIFT_BLOCKER: NavRect = {
   minZ: 6.1,
   maxZ: 7.5,
 };
+
+/** 叉车模型（public/models/forklift.glb，归一化后 1.25 × 2.1 × 2.78 m，叉齿朝 glTF +Z）。
+ *  绕 Y 轴旋转 90° 后车身沿 X 轴摆放（叉齿指向场地中央），刚好落在 FORKLIFT_BLOCKER 内。 */
+export const FORKLIFT_MODEL = {
+  position: [-3.3, 0, 6.8] as [number, number, number],
+  rotationY: Math.PI / 2,
+  height: 2.1,
+} as const;
 
 export const DYNAMIC_CRATES: Array<{
   id: string;

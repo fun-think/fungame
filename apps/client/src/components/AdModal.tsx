@@ -42,6 +42,7 @@ export function AdModal() {
       closeOnClickOutside={false}
       size="md"
       zIndex={1000}
+      styles={{ content: { maxHeight: "92dvh", overflowY: "auto" } }}
     >
       <Stack align="center" gap="md" py="sm">
         <Paper

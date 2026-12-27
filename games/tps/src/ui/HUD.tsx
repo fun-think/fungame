@@ -1,7 +1,10 @@
+import { isTouchDevice } from "@fungame/game-sdk";
 import { MAG_SIZE, MAX_HP, useGameStore } from "../store/gameStore";
 import { initAudio } from "../game/audio";
 
 function lockPointer() {
+  // 触屏设备不支持 Pointer Lock，由 Player 里的虚拟摇杆 / 拖动视角接管
+  if (isTouchDevice()) return;
   const canvas = document.querySelector("canvas");
   if (!canvas) return;
   Promise.resolve(canvas.requestPointerLock()).catch(() => {});
@@ -48,9 +51,9 @@ export function HUD() {
         <div className="top-left">
           <div className="brand">
             <span className="brand-mark" />
-            NEON BREACH
+            DEAD ESTATE
           </div>
-          <div className="brand-sub">SECTOR 07 · 清剿行动</div>
+          <div className="brand-sub">废弃别墅 · 清剿行动</div>
         </div>
 
         <div className="top-center">
@@ -73,10 +76,10 @@ export function HUD() {
         </div>
 
         {hitMarkerId > 0 && (
-          <div key={hitMarkerId} className={`hitmarker ${headshotMarkerId === hitMarkerId ? "head" : ""}`} />
+          <div key={`hit-${hitMarkerId}`} className={`hitmarker ${headshotMarkerId === hitMarkerId ? "head" : ""}`} />
         )}
 
-        {banner && <div key={bannerId} className="banner">{banner}</div>}
+        {banner && <div key={`banner-${bannerId}`} className="banner">{banner}</div>}
 
         <div className="panel health-panel">
           <div className="panel-label">VITALS</div>
@@ -108,7 +111,7 @@ export function HUD() {
         </div>
       </div>
 
-      {damageId > 0 && <div key={damageId} className="damage-flash" />}
+      {damageId > 0 && <div key={`damage-${damageId}`} className="damage-flash" />}
 
       <button className="mute-button" onClick={toggleMuted}>
         {muted ? "音效 OFF" : "音效 ON"}
@@ -117,9 +120,9 @@ export function HUD() {
       {phase === "menu" && (
         <div className="screen">
           <div className="screen-card">
-            <div className="eyebrow">SECTOR 07 · NEON DISTRICT</div>
-            <h1>NEON BREACH</h1>
-            <p className="tagline">3D 第三人称射击 · 击退闯入霓虹区的机械军团</p>
+            <div className="eyebrow">ABANDONED VILLA · NIGHT RAID</div>
+            <h1>DEAD ESTATE</h1>
+            <p className="tagline">3D 第三人称射击 · 从门廊闯入废弃独立别墅，清剿盘踞其中的敌人</p>
 
             <div className="controls">
               <div><kbd>W A S D</kbd><span>移动</span></div>
@@ -169,7 +172,7 @@ export function HUD() {
           <div className="screen-card compact danger">
             <div className="eyebrow danger">SIGNAL LOST</div>
             <h2>行动失败</h2>
-            <p className="tagline">生命体征归零，机械军团仍在推进。</p>
+            <p className="tagline">生命体征归零，废弃别墅的夜色将你吞没。</p>
             <div className="stats-row">
               <div><span>最终波次</span><strong>{wave}</strong></div>
               <div><span>总得分</span><strong>{score.toLocaleString("en-US")}</strong></div>

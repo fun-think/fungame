@@ -12,6 +12,7 @@ import { BoltField } from "./BoltField";
 import { CameraRig } from "./CameraRig";
 import { Effects } from "./Effects";
 import { EnemyField } from "./EnemyField";
+import { Floaters } from "./Floaters";
 import { GameLoop } from "./GameLoop";
 import { GemField } from "./GemField";
 import { PlayerView } from "./PlayerView";
@@ -21,13 +22,13 @@ export interface GameAssets {
   actors: Record<ActorKey, ActorAsset>;
 }
 
-/** Which animated actor backs each enemy archetype. */
-export const ENEMY_ACTOR: Record<EnemyKind, { key: ActorKey; height: number; tint?: string }> = {
-  crawler: { key: "skeleton", height: 1.35 },
-  swarmer: { key: "bat", height: 0.95 },
-  brute: { key: "slime", height: 1.25 },
-  warden: { key: "skeleton", height: 1.95, tint: "#b45cff" },
-  boss: { key: "dragon", height: 3.3 },
+/** 每种敌人对应的 ComfyUI 模型 */
+export const ENEMY_ACTOR: Record<EnemyKind, ActorKey> = {
+  crawler: "crawler",
+  swarmer: "swarmer",
+  brute: "brute",
+  warden: "warden",
+  boss: "boss",
 };
 
 /** Cheap procedural IBL so the metallic pieces of the models read properly. */
@@ -56,36 +57,28 @@ export function GameCanvas({ assets }: { assets: GameAssets }) {
       camera={{ fov: 40, near: 0.4, far: 180, position: [0, 24, 18] }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.06;
+        gl.toneMappingExposure = 1.08;
       }}
     >
       <color attach="background" args={["#04050c"]} />
       <fogExp2 attach="fog" args={["#04050c", 0.011]} />
 
       <Environment />
-      <ambientLight intensity={0.3} color="#4a66c8" />
-      <hemisphereLight args={["#3560b8", "#080a14", 0.45]} />
-      <directionalLight position={[16, 26, 12]} intensity={1.55} color="#d8ebff" />
-      <directionalLight position={[-18, 14, -16]} intensity={0.8} color="#8a5bff" />
+      <ambientLight intensity={0.42} color="#6a82e0" />
+      <hemisphereLight args={["#4a6fe0", "#0a0c18", 0.6]} />
+      <directionalLight position={[16, 26, 12]} intensity={1.65} color="#e4f0ff" />
+      <directionalLight position={[-18, 14, -16]} intensity={0.85} color="#8a5bff" />
 
       <Arena shard={assets.statics.shard} />
       <PlayerView actor={assets.actors.hero} />
       <BladeField />
       <BoltField />
-      {(Object.keys(ENEMY_ACTOR) as EnemyKind[]).map((kind) => {
-        const spec = ENEMY_ACTOR[kind];
-        return (
-          <EnemyField
-            key={kind}
-            kind={kind}
-            actor={assets.actors[spec.key]}
-            height={spec.height}
-            tint={spec.tint}
-          />
-        );
-      })}
+      {(Object.keys(ENEMY_ACTOR) as EnemyKind[]).map((kind) => (
+        <EnemyField key={kind} kind={kind} actor={assets.actors[ENEMY_ACTOR[kind]]} />
+      ))}
       <GemField asset={assets.statics.gem} />
       <Effects />
+      <Floaters />
 
       <CameraRig />
       <GameLoop />

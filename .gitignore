@@ -22,3 +22,10 @@ apps/client/src-tauri/target/
 # 本地临时文件
 .cleanup-list.json
 .game-ids.json
+.comfy-work
+.comfy-tmp
+.screenshots
+.agents
+.claude
+.mcp.json
+skills-lock.json

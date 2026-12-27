@@ -19,6 +19,10 @@ export interface PlayerRuntime {
   weaponId: WeaponId;
   recoilPitch: number;
   recoilYaw: number;
+  /** 开火时的镜头横滚（度），与俯仰 / 偏航后坐一起指数回正 */
+  recoilRoll: number;
+  /** 开火瞬间的 FOV 冲击（度），快速回落到 0 */
+  fovKick: number;
   shake: number;
   colliderHandle: number;
   bobPhase: number;
@@ -37,6 +41,8 @@ export const playerRuntime: PlayerRuntime = {
   weaponId: DEFAULT_WEAPON,
   recoilPitch: 0,
   recoilYaw: 0,
+  recoilRoll: 0,
+  fovKick: 0,
   shake: 0,
   colliderHandle: -1,
   bobPhase: 0,
@@ -55,6 +61,8 @@ export function resetPlayerRuntime(): void {
   playerRuntime.weaponId = DEFAULT_WEAPON;
   playerRuntime.recoilPitch = 0;
   playerRuntime.recoilYaw = 0;
+  playerRuntime.recoilRoll = 0;
+  playerRuntime.fovKick = 0;
   playerRuntime.shake = 0;
   playerRuntime.colliderHandle = -1;
   playerRuntime.bobPhase = 0;

@@ -42,17 +42,20 @@ function weaponOffer(kind: WeaponKind, next: number): UpgradeOffer {
   const def = WEAPONS[kind];
   const stats = def.levels[next - 1];
   const isNew = next === 1;
+  const evolved = next >= def.maxLevel && !!def.evolve;
+  const name = evolved && def.evolve ? def.evolve.name : def.name;
+  const color = evolved ? def.colors.evolved : def.color;
   return {
     id: `weapon:${kind}`,
     kind: "weapon",
-    name: def.name,
+    name,
     icon: def.icon,
-    color: def.color,
-    desc: isNew ? def.blurb : weaponSummary(stats, kind),
+    color,
+    desc: evolved && def.evolve ? def.evolve.blurb : isNew ? def.blurb : weaponSummary(stats, kind),
     level: next,
     maxLevel: def.maxLevel,
-    tag: isNew ? "新武器" : `升级 · Lv.${next}`,
-    rarity: isNew ? 3 : next >= 4 ? 3 : 2,
+    tag: evolved ? "超载进化" : isNew ? "新武器" : `升级 · Lv.${next}`,
+    rarity: evolved || isNew || next >= 4 ? 3 : 2,
   };
 }
 
@@ -103,10 +106,31 @@ export function rollOffers(
     if (level >= def.maxLevel) continue;
     const isNew = level === 0;
     if (isNew && ownedWeapons >= MAX_WEAPON_SLOTS) continue;
+    // 超载进化：满级（还差一级到进化级）且对应被动达标才会出现
+    const isEvolveStep = level + 1 >= def.maxLevel;
+    if (isEvolveStep) {
+      const evo = def.evolve;
+      if (!evo) continue;
+      const passiveLevel = passives[evo.passive] ?? 0;
+      if (passiveLevel < evo.need) continue;
+      pool.push({ offer: weaponOffer(kind, level + 1), weight: 30 });
+      continue;
+    }
     pool.push({
       offer: weaponOffer(kind, level + 1),
       weight: isNew ? 11 : 15,
     });
+  }
+
+  // 哪件满级武器在等的进化被动，给它们略微加权，帮助玩家凑成组合
+  const wantedPassives = new Set<PassiveKind>();
+  for (const kind of Object.keys(WEAPONS) as WeaponKind[]) {
+    const def = WEAPONS[kind];
+    if (!def.evolve) continue;
+    const level = weapons[kind] ?? 0;
+    if (level === def.maxLevel - 1 && (passives[def.evolve.passive] ?? 0) < def.evolve.need) {
+      wantedPassives.add(def.evolve.passive);
+    }
   }
 
   for (const kind of Object.keys(PASSIVES) as PassiveKind[]) {
@@ -115,7 +139,7 @@ export function rollOffers(
     if (level >= def.maxLevel) continue;
     pool.push({
       offer: passiveOffer(kind, level + 1),
-      weight: level === 0 ? 10 : 13,
+      weight: (level === 0 ? 10 : 13) + (wantedPassives.has(kind) ? 7 : 0),
     });
   }
 

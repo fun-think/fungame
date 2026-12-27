@@ -15,13 +15,13 @@ export function HUD() {
   const enemiesRemaining = useGameStore((state) => state.enemiesRemaining);
   const score = useGameStore((state) => state.score);
   const boss = useGameStore((state) => state.boss);
-  const countdownValue = useGameStore((state) => state.countdownValue);
   const intermission = useGameStore((state) => state.intermissionSecondsLeft);
   const lastDamage = useGameStore((state) => state.lastDamage);
   const lastHit = useGameStore((state) => state.lastHit);
   const announcement = useGameStore((state) => state.announcement);
 
-  if (phase === "title" || phase === "results") return null;
+  // 标题与倒计时合并为同一个入口页（见 Screens），倒计时阶段不叠加常驻 HUD
+  if (phase === "title" || phase === "countdown" || phase === "results") return null;
 
   const weapon = WEAPONS[weaponId];
   const healthRatio = Math.max(0, Math.min(1, health / 100));
@@ -73,9 +73,11 @@ export function HUD() {
       {lastHit && phase === "playing" && (
         <div
           key={`hitmarker-${lastHit.id}`}
-          className={`hitmarker ${lastHit.headshot ? "headshot" : ""}`}
+          className={`hitmarker ${lastHit.headshot ? "headshot" : ""} ${lastHit.kill ? "kill" : ""}`}
           aria-hidden
         >
+          <i />
+          <i />
           <i />
           <i />
         </div>
@@ -127,13 +129,6 @@ export function HUD() {
           </div>
         </div>
       </div>
-
-      {phase === "countdown" && (
-        <div className="countdown-overlay">
-          <div className="countdown-label">进入仓库</div>
-          <div className="countdown-value">{countdownValue > 0 ? countdownValue : "GO"}</div>
-        </div>
-      )}
 
       {phase === "playing" && intermission > 0 && (
         <div className="intermission-overlay">

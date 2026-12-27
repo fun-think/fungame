@@ -45,6 +45,8 @@ export interface DamageFlash {
 export interface HitFlash {
   id: number;
   headshot: boolean;
+  /** 本次命中直接击杀目标（HUD 显示击杀命中标记） */
+  kill: boolean;
 }
 
 export interface SaveData {

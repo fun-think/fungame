@@ -1,5 +1,5 @@
 import { bindGameBridge } from "@fungame/game-sdk";
-import type { PlayState } from "@fungame/shared-types";
+import type { PlayState } from "@fungame/game-sdk";
 import { useGameStore } from "./store/gameStore";
 
 function mapState(phase: string): PlayState {
@@ -15,7 +15,7 @@ function mapState(phase: string): PlayState {
   }
 }
 
-/** 接入趣游盒子宿主：NEON BREACH · 第三人称射击 */
+/** 接入趣游盒子宿主：DEAD ESTATE · 废弃别墅第三人称射击 */
 export const bridge = bindGameBridge("tps", useGameStore, {
   mapping: {
     state: (s) => mapState(s.phase),

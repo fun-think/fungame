@@ -1,9 +1,9 @@
 /** 斗地主对局状态机：发牌 → 叫分 → 出牌 → 结算。 */
-import { chooseMove } from "./ai";
 import type { Card } from "./cards";
 import { createDeck, shuffle, sortHand } from "./cards";
 import type { Combo } from "./combos";
-import { beats, parseCombo } from "./combos";
+import { checkPlay } from "./combos";
+import { hintsFor } from "./hints";
 
 export type Phase = "idle" | "bidding" | "playing" | "over";
 
@@ -187,10 +187,8 @@ export class DdzGame {
     for (const card of cards) {
       if (!handIds.has(card.id)) return "这手牌里有不在手上的牌";
     }
-    const combo = parseCombo(cards);
-    if (!combo) return "牌型不合法";
-    const against = this.lastCombo;
-    if (!beats(combo, against)) return "压不过上家";
+    const { combo, error } = checkPlay(cards, this.lastCombo);
+    if (!combo || error) return error ?? "牌型不合法";
 
     const removeIds = new Set(cards.map((c) => c.id));
     this.players[seat].hand = hand.filter((c) => !removeIds.has(c.id));
@@ -239,18 +237,10 @@ export class DdzGame {
     return null;
   }
 
-  /** 提示：给当前玩家一手能出的牌。 */
-  hint(seat: number): Combo | null {
-    if (this.phase !== "playing" || seat !== this.turn) return null;
-    const others = this.players.filter((p) => p.seat !== seat).map((p) => p.hand.length);
-    return chooseMove({
-      seat,
-      hand: this.players[seat].hand,
-      landlordSeat: this.landlord ?? seat,
-      opponentSizes: others,
-      lastPlayer: this.lastPlayer,
-      lastCombo: this.lastCombo,
-    });
+  /** 提示：当前玩家所有能出的牌（按推荐顺序），没得压时返回空数组。 */
+  hints(seat: number): Combo[] {
+    if (this.phase !== "playing" || seat !== this.turn) return [];
+    return hintsFor(this.players[seat].hand, this.lastCombo);
   }
 
   private finish(winner: number): void {

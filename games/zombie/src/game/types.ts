@@ -2,9 +2,9 @@ export type GameStatus = "menu" | "playing" | "paused" | "won" | "lost";
 
 export type PlantRole = "producer" | "turret";
 
-export type ZombieState = "walk" | "attack" | "dead";
+export type ZombieState = "fall" | "walk" | "attack" | "dead";
 
-/** 程序化子弹造型 */
+/** 子弹造型（对应 public/models/bullets/<kind>.glb） */
 export type BulletKind = "bolt" | "laser" | "shell" | "rocket";
 
 export interface Cell {
@@ -19,7 +19,7 @@ export interface PlantDef {
   cost: number;
   cooldown: number;
   hp: number;
-  /** 生产类植物使用外部 CC0 盆栽模型；炮塔为程序化模型，不需要 model */
+  /** 生产类植物为盆栽模型，炮塔为带炮管的炮塔 GLB（炮口朝 +X，归一化到 height） */
   model?: string;
   height: number;
   color: string;
@@ -37,6 +37,8 @@ export interface PlantDef {
 export interface ZombieDef {
   id: string;
   name: string;
+  /** 带骨骼动画（walk / attack / death）的僵尸 GLB，导出时统一归一化为身高 1 */
+  model: string;
   height: number;
   hp: number;
   speed: number;
@@ -86,6 +88,22 @@ export interface ZombieEntity {
   attackTimer: number;
   deadTimer: number;
   flash: number;
+  /** 从天而降时离地面的高度，落地后归零 */
+  fallY: number;
+  /** 下落速度 */
+  fallSpeed: number;
+}
+
+/** 僵尸消失时的爆炸特效（由 Effects 渲染） */
+export interface ExplosionEntity {
+  id: number;
+  x: number;
+  y: number;
+  z: number;
+  /** 爆炸规模，随僵尸体型变化 */
+  size: number;
+  /** 已经播放的时长（秒） */
+  age: number;
 }
 
 export interface ProjectileEntity {

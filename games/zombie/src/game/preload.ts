@@ -1,10 +1,13 @@
 import { useGLTF } from "@react-three/drei";
-import { PLANTS, SCENERY } from "./config";
+import { BULLET_MODELS, CARDS, PROP_MODELS, SCENERY, ZOMBIES } from "./config";
 
-// 只有生产类植物用的是外部盆栽模型；炮塔、僵尸、子弹、太阳与割草机都是程序化模型
-for (const def of Object.values(PLANTS)) {
+// 卡牌（盆栽植物 + 炮塔）、僵尸、子弹与道具都用 glTF 模型，开局前统一预加载
+for (const def of Object.values(CARDS)) {
   if (def.model) useGLTF.preload(def.model);
 }
+for (const def of Object.values(ZOMBIES)) useGLTF.preload(def.model);
+for (const url of Object.values(PROP_MODELS)) useGLTF.preload(url);
+for (const url of Object.values(BULLET_MODELS)) useGLTF.preload(url);
 
 const scenery = [
   SCENERY.house,

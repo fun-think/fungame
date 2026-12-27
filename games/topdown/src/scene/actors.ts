@@ -1,223 +1,255 @@
 import { asset } from "../asset";
 /**
- * Animated cast: which downloaded model backs which game role, plus the pool
- * that keeps skinned clones alive per enemy type.
+ * 角色模型：由本地 ComfyUI（Pixal3D）生成静态网格，再用 Blender 绑定骨骼并烘焙关键帧动画。
+ * 每个 GLB 已离线归一化：脚底 y=0、水平居中、身高 1、正面朝 +Z；
+ * 场景层用 SkeletonUtils.clone 克隆 SkinnedMesh，再用 AnimationMixer 播放片段
+ * （idle / run / walk / fly / attack / cast / roar / dash / hurt 等）。
  */
 import * as THREE from "three";
-import { Unit, loadAnimAsset, type AnimAsset } from "./animated";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
 
-export type ActorKey = "hero" | "skeleton" | "slime" | "bat" | "dragon";
+export type ActorKey = "hero" | "crawler" | "swarmer" | "brute" | "warden" | "boss";
 
 export interface ActorDef {
   key: ActorKey;
   url: string;
-  texture?: string;
   targetHeight: number;
-  /** yaw the model faces with no rotation (0 = +Z, Math.PI = -Z) */
+  /** 模型正面朝向的 yaw 修正（0 表示模型正面为 +Z） */
   forward: number;
-  idle: string;
-  run: string;
-  /** genuine 8-way gait clips, indexed by movement direction relative to facing */
-  run8?: string[];
-  tint?: string;
-  /** hover height above the floor */
+  /** 悬浮高度（飞行单位） */
   hover?: number;
-  /** multiply base colors so dark creatures read against the arena */
-  boost?: number;
+  /** 自发光强度：让霓虹亮色在 Bloom 下发光 */
+  glow?: number;
 }
 
 export const ACTORS: Record<ActorKey, ActorDef> = {
-  hero: {
-    key: "hero",
-    url: asset("/models/anim/hero.glb"),
-    texture: asset("/models/anim/hero.png"),
-    targetHeight: 2.05,
-    forward: Math.PI,
-    idle: "UnarmedIdle",
-    run: "UnarmedRunForward",
-    // relative direction: 0 forward, 1 forward-right, 2 right … 7 forward-left
-    run8: [
-      "UnarmedRunForward",
-      "UnarmedRunForwardRight",
-      "UnarmedRunRight",
-      "UnarmedRunBackwardRight",
-      "UnarmedRunBackward",
-      "UnarmedRunBackwardLeft",
-      "UnarmedRunLeft",
-      "UnarmedRunForwardLeft",
-    ],
-  },
-  skeleton: {
-    key: "skeleton",
-    url: asset("/models/anim/skeleton.glb"),
-    targetHeight: 1.5,
+  hero: { key: "hero", url: asset("/models/hero.glb"), targetHeight: 2.1, forward: 0, glow: 0.24 },
+  crawler: { key: "crawler", url: asset("/models/crawler.glb"), targetHeight: 1.25, forward: 0, glow: 0.24 },
+  swarmer: {
+    key: "swarmer",
+    url: asset("/models/swarmer.glb"),
+    targetHeight: 0.85,
     forward: 0,
-    idle: "Skeleton_Idle",
-    run: "Skeleton_Running",
+    hover: 1.05,
+    glow: 0.38,
   },
-  slime: {
-    key: "slime",
-    url: asset("/models/anim/slime.glb"),
-    targetHeight: 1.75,
+  brute: { key: "brute", url: asset("/models/brute.glb"), targetHeight: 1.7, forward: 0, glow: 0.26 },
+  warden: { key: "warden", url: asset("/models/warden.glb"), targetHeight: 2.0, forward: 0, glow: 0.4 },
+  boss: {
+    key: "boss",
+    url: asset("/models/boss.glb"),
+    targetHeight: 3.1,
     forward: 0,
-    idle: "Slime_Idle",
-    run: "Slime_Walk",
-  },
-  bat: {
-    key: "bat",
-    url: asset("/models/anim/bat.glb"),
-    targetHeight: 1.05,
-    forward: 0,
-    idle: "Bat_Flying",
-    run: "Bat_Flying",
-    hover: 1.25,
-    boost: 2.4,
-  },
-  dragon: {
-    key: "dragon",
-    url: asset("/models/anim/dragon.glb"),
-    targetHeight: 3.6,
-    forward: 0,
-    idle: "Dragon_Flying",
-    run: "Dragon_Flying",
-    hover: 0.55,
-    boost: 1.8,
+    hover: 0.15,
+    glow: 0.42,
   },
 };
 
 export interface ActorAsset {
   def: ActorDef;
-  asset: AnimAsset;
-  scale: number;
-  idle: string;
-  run: string;
-  run8: string[];
-  clips: THREE.AnimationClip[];
+  /** 归一化模板场景（带骨骼的 SkinnedMesh，身高 1、脚底 y=0、正面 +Z） */
+  template: THREE.Object3D;
+  /** 骨骼动画片段（按 clip 名索引） */
+  clips: Map<string, THREE.AnimationClip>;
+  /** 调好的基础材质模板 */
+  material: THREE.MeshStandardMaterial;
+  /** 归一化水平半径（相对身高） */
+  radius: number;
   hover: number;
 }
 
-async function texture(url: string): Promise<THREE.Texture> {
-  const tex = await new THREE.TextureLoader().loadAsync(url);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.flipY = false;
-  return tex;
+/** 配置烘焙贴图材质：压低金属度、加一点自发光让霓虹色在 Bloom 下更醒目 */
+export function tuneMaterial(
+  material: THREE.MeshStandardMaterial,
+  glow = 0.22,
+): THREE.MeshStandardMaterial {
+  const mat = material.clone();
+  mat.side = THREE.FrontSide;
+  mat.metalness = Math.min(mat.metalness ?? 0, 0.18);
+  mat.roughness = Math.max(mat.roughness ?? 0.7, 0.58);
+  mat.envMapIntensity = 0.7;
+  mat.dithering = true;
+  if (mat.map) {
+    mat.emissiveMap = mat.map;
+    mat.emissive = new THREE.Color("#ffffff");
+    mat.emissiveIntensity = glow;
+  }
+  mat.needsUpdate = true;
+  return mat;
 }
 
-export async function loadActor(def: ActorDef): Promise<ActorAsset> {
-  const asset = await loadAnimAsset(def.url, def.key);
-  if (def.texture) {
-    const map = await texture(def.texture);
-    asset.scene.traverse((obj) => {
-      const mesh = obj as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
-      mat.map = map;
-      mat.needsUpdate = true;
-      mesh.material = mat;
-    });
+const loader = new GLTFLoader();
+
+async function loadOne(def: ActorDef): Promise<ActorAsset> {
+  const gltf = await loader.loadAsync(def.url);
+  const template = gltf.scene as THREE.Group;
+  template.updateMatrixWorld(true);
+  const meshes: THREE.Mesh[] = [];
+  template.traverse((obj) => {
+    const m = obj as THREE.Mesh;
+    if (m.isMesh && m.geometry) meshes.push(m);
+  });
+  const m = meshes.find((x) => (x as THREE.SkinnedMesh).isSkinnedMesh) ?? meshes[0];
+  if (!m) throw new Error(`模型 ${def.key} 中没有网格`);
+  const srcMat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial;
+  const glow = def.glow ?? 0.22;
+  const material = tuneMaterial(srcMat, glow);
+  const clips = new Map<string, THREE.AnimationClip>();
+  for (const clip of gltf.animations) {
+    clips.set(clip.name.toLowerCase(), clip);
   }
-  if (def.boost) {
-    asset.scene.traverse((obj) => {
-      const mesh = obj as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const m of mats) {
-        const mat = m as THREE.MeshStandardMaterial;
-        mat.color.multiplyScalar(def.boost!);
-        mat.emissive.copy(mat.color).multiplyScalar(0.16);
-        mat.needsUpdate = true;
-      }
-    });
+  for (const mesh of meshes) {
+    mesh.material = material;
+    mesh.frustumCulled = false;
   }
-  const scale = def.targetHeight / Math.max(0.001, asset.height);
+  // 归一化尺寸从骨骼网格的绑定姿态包围盒读取（导出时已按身高 1 对齐）
+  const box = new THREE.Box3().setFromObject(template);
+  const size = new THREE.Vector3();
+  box.getSize(size);
   return {
     def,
-    asset,
-    scale,
-    idle: def.idle,
-    run: def.run,
-    run8: def.run8 ?? [def.run, def.run, def.run, def.run, def.run, def.run, def.run, def.run],
-    clips: asset.clips,
+    template,
+    clips,
+    material,
+    radius: Math.max(size.x, size.z) * 0.5,
     hover: def.hover ?? 0,
   };
 }
 
-export async function loadActors(): Promise<Record<ActorKey, ActorAsset>> {
+export async function loadActors(
+  onProgress?: (done: number, total: number, key: string) => void,
+): Promise<Record<ActorKey, ActorAsset>> {
   const keys = Object.keys(ACTORS) as ActorKey[];
-  const entries = await Promise.all(keys.map(async (k) => [k, await loadActor(ACTORS[k])] as const));
+  let done = 0;
+  const entries = await Promise.all(
+    keys.map(async (k) => {
+      const a = await loadOne(ACTORS[k]);
+      done++;
+      onProgress?.(done, keys.length, k);
+      return [k, a] as const;
+    }),
+  );
   return Object.fromEntries(entries) as Record<ActorKey, ActorAsset>;
 }
 
-export function createUnit(actor: ActorAsset, tint?: string): Unit {
-  return new Unit(actor.asset, actor.clips, {
-    scale: actor.scale,
-    forward: actor.def.forward,
-    tint,
-  });
+export interface ActorInstance {
+  /** 克隆出来的场景根（自带独立骨架与材质） */
+  root: THREE.Object3D;
+  animator: ActorAnimator;
+  material: THREE.MeshStandardMaterial;
 }
 
 /**
- * Per-enemy skinned instances. Clones are pooled per type; enemies are matched
- * by id so a unit keeps its animation phase while it lives.
+ * 克隆一个可独立播放骨骼动画的角色实例。
+ * SkeletonUtils.clone 会重建蒙皮骨架；材质单独克隆以便逐实例做受击闪白 / 精英 / 狂暴着色。
  */
-export class ActorPool {
-  readonly container = new THREE.Group();
-  private free: Unit[] = [];
-  private active = new Map<number, Unit>();
-  private seen = new Set<number>();
+export function createActorInstance(asset: ActorAsset, height = 1): ActorInstance {
+  const root = cloneSkeleton(asset.template);
+  const material = asset.material.clone();
+  root.traverse((obj) => {
+    const m = obj as THREE.SkinnedMesh;
+    if (!m.isMesh) return;
+    m.material = material;
+    m.frustumCulled = false;
+  });
+  root.scale.setScalar(height);
+  return { root, animator: new ActorAnimator(root, asset.clips), material };
+}
 
-  constructor(
-    private actor: ActorAsset,
-    private tint?: string,
-  ) {
-    this.container.name = `pool:${actor.def.key}`;
-  }
+/** 片段播放器：维护一个循环底片段 + 可叠加的一次性片段（攻击 / 冲刺 / 受击 / Boss 怒吼） */
+export class ActorAnimator {
+  readonly mixer: THREE.AnimationMixer;
+  private actions = new Map<string, THREE.AnimationAction>();
+  private loop: THREE.AnimationAction | null = null;
+  private loopName = "";
+  private oneShot: THREE.AnimationAction | null = null;
+  private oneShotLeft = 0;
+  private lastFade = 0.14;
 
-  private create(): Unit {
-    const unit = createUnit(this.actor, this.tint);
-    unit.root.visible = false;
-    this.container.add(unit.root);
-    return unit;
-  }
-
-  acquire(id: number): Unit {
-    const unit = this.free.pop() ?? this.create();
-    unit.root.visible = true;
-    this.active.set(id, unit);
-    return unit;
-  }
-
-  release(id: number): void {
-    const unit = this.active.get(id);
-    if (!unit) return;
-    unit.root.visible = false;
-    this.active.delete(id);
-    this.free.push(unit);
-  }
-
-  get(id: number): Unit | undefined {
-    return this.active.get(id);
-  }
-
-  /** Drop units whose enemy disappeared. */
-  prune(): void {
-    for (const id of this.active.keys()) {
-      if (!this.seen.has(id)) this.release(id);
+  constructor(root: THREE.Object3D, clips: Map<string, THREE.AnimationClip>) {
+    this.mixer = new THREE.AnimationMixer(root);
+    for (const [name, clip] of clips) {
+      this.actions.set(name, this.mixer.clipAction(clip));
     }
-    this.seen.clear();
   }
 
-  beginFrame(): void {
-    this.seen.clear();
+  has(name: string): boolean {
+    return this.actions.has(name);
   }
 
-  markSeen(id: number): void {
-    this.seen.add(id);
+  /** 当前是否正在播放一次性片段 */
+  get busy(): boolean {
+    return this.oneShot !== null;
+  }
+
+  get currentLoop(): string {
+    return this.loopName;
+  }
+
+  /** 切换循环底片段（相同片段只更新时间倍率） */
+  setLoop(name: string, timeScale = 1, fade = 0.14): void {
+    const a = this.actions.get(name);
+    if (!a) return;
+    if (this.loop === a) {
+      a.timeScale = timeScale;
+      return;
+    }
+    const prev = this.loop;
+    this.loop = a;
+    this.loopName = name;
+    this.lastFade = fade;
+    a.reset();
+    a.setLoop(THREE.LoopRepeat, Infinity);
+    a.clampWhenFinished = false;
+    a.timeScale = timeScale;
+    a.play();
+    if (this.oneShot) {
+      // 一次性片段还在播：底片段先静音待命，等一次性结束后再淡入
+      a.setEffectiveWeight(0);
+    } else {
+      a.fadeIn(fade);
+      if (prev) prev.fadeOut(fade);
+    }
+  }
+
+  /** 播放一次性片段，返回该片段（按 timeScale 缩放后）的时长秒数 */
+  playOnce(name: string, timeScale = 1, fade = 0.06): number {
+    const a = this.actions.get(name);
+    if (!a) return 0;
+    if (this.oneShot && this.oneShot !== a) this.oneShot.fadeOut(fade);
+    a.reset();
+    a.setLoop(THREE.LoopOnce, 1);
+    a.clampWhenFinished = true;
+    a.timeScale = timeScale;
+    a.play();
+    a.fadeIn(fade);
+    if (this.loop) this.loop.fadeOut(fade);
+    this.oneShot = a;
+    const dur = a.getClip().duration / Math.max(0.05, timeScale);
+    this.oneShotLeft = dur;
+    return dur;
+  }
+
+  /** 清空播放状态（单位回池复用时调用） */
+  reset(): void {
+    this.mixer.stopAllAction();
+    this.loop = null;
+    this.loopName = "";
+    this.oneShot = null;
+    this.oneShotLeft = 0;
   }
 
   update(dt: number): void {
-    for (const unit of this.active.values()) unit.update(dt);
+    this.mixer.update(dt);
+    if (this.oneShot) {
+      this.oneShotLeft -= dt;
+      if (this.oneShotLeft <= 0) {
+        const fade = Math.max(0.08, this.lastFade);
+        this.oneShot.fadeOut(fade);
+        this.oneShot = null;
+        if (this.loop) this.loop.fadeIn(fade);
+      }
+    }
   }
 }

@@ -211,11 +211,11 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   tps: {
-    title: "NEON BREACH",
+    title: "DEAD ESTATE",
     subtitle: "3D third-person shooter",
     tags: ["3D", "TPS", "Shooter", "Waves"],
     description:
-      "Third-person shooter in a neon city: fight wave after wave with gun and melee, dodge, block, crouch and swap weapons until every wave is cleared.",
+      "Third-person shooter in an abandoned detached villa at night: push in from the front porch, fight through the living room, kitchen, study and overgrown backyard against wave after wave of enemies with gun and melee, dodge, block, crouch and swap weapons.",
     howToPlay:
       "WASD to move, mouse to aim, left-click to fire, right-click to block, F for melee, V to dodge, C to crouch, 1 / 2 to swap weapons, Shift to sprint, Space to jump, R to reload, Esc to pause.",
     unit: "pts",

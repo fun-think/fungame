@@ -55,6 +55,8 @@ export function Player() {
   const wasGrounded = useRef(true);
   const fovRef = useRef<number>(PLAYER.baseFov);
   const lastCollisionShake = useRef(0);
+  const landDip = useRef(0);
+  const strafeRoll = useRef(0);
 
   const spawn = useMemo<[number, number, number]>(() => [...ARENA.playerSpawn], []);
   const lookCamera = useMemo(() => {
@@ -234,8 +236,10 @@ export function Player() {
     const playing = phase === "playing";
     const axes = playing ? inputState.getMoveAxes() : ZERO_AXES;
     const moving = Math.abs(axes.forward) + Math.abs(axes.right) > 0.01;
+    // 按住开火会自动收枪（中断冲刺），让「冲刺中遇到敌人直接开火」不需要先松 Shift
+    const triggerHeld = playing && inputState.isMouseDown(0);
     const sprinting =
-      playing && moving && inputState.isSprinting() && !playerRuntime.adsHeld;
+      playing && moving && inputState.isSprinting() && !playerRuntime.adsHeld && !triggerHeld;
     playerRuntime.moving = moving;
     playerRuntime.sprinting = sprinting;
     const jump = playing ? inputState.consumeKeyPress("Space") : false;
@@ -247,7 +251,7 @@ export function Player() {
       });
       // ecctrl applies impulses toward maxWalk/maxRun speed. Clamp the result
       // to the currently held gun's ADS speed without React state updates.
-      if (playing && moving) {
+      if (playing && moving && handle.body) {
         const speedLimit = playerRuntime.adsHeld
           ? WEAPONS[playerRuntime.weaponId].adsMoveSpeed
           : sprinting
@@ -272,16 +276,22 @@ export function Player() {
     const weapon = WEAPONS[playerRuntime.weaponId];
     const targetFov = playerRuntime.adsHeld ? weapon.adsFov : settings.fov;
     fovRef.current = MathUtils.damp(fovRef.current, targetFov, 12, dt);
-    if (Math.abs(camera.fov - fovRef.current) > 0.01) {
-      camera.fov = fovRef.current;
+    // 开火 FOV 冲击：短暂外扩（镜头被后坐推开）后快速回落
+    playerRuntime.fovKick = MathUtils.damp(playerRuntime.fovKick, 0, PLAYER.fovKickRecovery, dt);
+    if (Math.abs(playerRuntime.fovKick) < 0.002) playerRuntime.fovKick = 0;
+    const appliedFov = fovRef.current + playerRuntime.fovKick;
+    if (Math.abs(camera.fov - appliedFov) > 0.004) {
+      camera.fov = appliedFov;
       camera.updateProjectionMatrix();
     }
 
     const recovery = Math.exp(-PLAYER.cameraRecoilRecovery * dt);
     playerRuntime.recoilPitch *= recovery;
     playerRuntime.recoilYaw *= recovery;
+    playerRuntime.recoilRoll *= recovery;
     if (Math.abs(playerRuntime.recoilPitch) < 0.001) playerRuntime.recoilPitch = 0;
     if (Math.abs(playerRuntime.recoilYaw) < 0.001) playerRuntime.recoilYaw = 0;
+    if (Math.abs(playerRuntime.recoilRoll) < 0.001) playerRuntime.recoilRoll = 0;
 
     const shakeEnabled = settings.cameraShake;
     const shake = shakeEnabled ? playerRuntime.shake : 0;
@@ -291,6 +301,9 @@ export function Player() {
     if (playing) {
       if (playerRuntime.grounded && !wasGrounded.current) {
         audio.playFootstep(true);
+        // 落地瞬间镜头轻微下沉，再快速回弹
+        landDip.current = Math.max(landDip.current, 0.035);
+        fx.screenShake(0.008);
       }
       wasGrounded.current = playerRuntime.grounded;
       if (playerRuntime.moving && playerRuntime.grounded) {
@@ -320,9 +333,17 @@ export function Player() {
       0,
     );
     rightVector.set(Math.cos(yaw), 0, -Math.sin(yaw));
+    landDip.current = MathUtils.damp(landDip.current, 0, 11, dt);
+    let lateralSpeed = 0;
+    if (handle?.body) {
+      const velocity = handle.body.linvel();
+      lateralSpeed = velocity.x * rightVector.x + velocity.z * rightVector.z;
+    }
+    const rollTarget = playerRuntime.grounded ? -lateralSpeed * 0.002 : 0;
+    strafeRoll.current = MathUtils.damp(strafeRoll.current, rollTarget, 9, dt);
     camera.position.copy(playerRuntime.eyePosition);
     camera.position.addScaledVector(rightVector, bobOffset.x);
-    camera.position.y += bobOffset.y;
+    camera.position.y += bobOffset.y - landDip.current;
     if (shake > 0.0001) {
       camera.position.x += Math.sin(shakePhase.current * 1.7) * shake * 0.35;
       camera.position.y += Math.cos(shakePhase.current * 2.1) * shake * 0.3;
@@ -330,6 +351,7 @@ export function Player() {
 
     const recoilPitchRad = MathUtils.degToRad(playerRuntime.recoilPitch);
     const recoilYawRad = MathUtils.degToRad(playerRuntime.recoilYaw);
+    const recoilRollRad = MathUtils.degToRad(playerRuntime.recoilRoll);
     const shakePitch =
       shake > 0.0001 ? Math.sin(shakePhase.current * 1.9) * shake * 0.25 : 0;
     const shakeYaw =
@@ -337,7 +359,7 @@ export function Player() {
     camera.rotation.set(
       pitch + recoilPitchRad + shakePitch,
       yaw + recoilYawRad + shakeYaw,
-      Math.sin(playerRuntime.bobPhase) * 0.0015 * bobStrength,
+      Math.sin(playerRuntime.bobPhase) * 0.0015 * bobStrength + recoilRollRad + strafeRoll.current,
       "YXZ",
     );
 

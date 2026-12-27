@@ -3,11 +3,10 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { CARD_ORDER, CARDS } from "./config";
 import { normalizeModel } from "./Model";
-import { buildTurret } from "./procedural";
 import { useCardArt } from "./cardArt";
 
 const THUMB_SIZE = 224;
-const PLANT_IDS = CARD_ORDER.filter((id) => CARDS[id].role === "producer");
+const CARD_MODELS = CARD_ORDER.map((id) => CARDS[id].model ?? "");
 
 /**
  * 把一个模型渲成透明底缩略图。
@@ -51,8 +50,8 @@ function renderThumb(source: THREE.Object3D, renderer: THREE.WebGLRenderer, rota
 }
 
 export function CardThumbnails() {
-  // 只有生产类植物需要加载 glTF；炮塔直接用程序化模型渲染缩略图
-  const gltfs = useGLTF(PLANT_IDS.map((id) => CARDS[id].model ?? ""));
+  // 所有卡牌模型（盆栽 + 炮塔）都从 glTF 渲染缩略图
+  const gltfs = useGLTF(CARD_MODELS);
   const setArt = useCardArt((state) => state.setArt);
 
   useEffect(() => {
@@ -71,22 +70,17 @@ export function CardThumbnails() {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
       try {
-        let plantIndex = 0;
-        for (const id of CARD_ORDER) {
+        CARD_ORDER.forEach((id, index) => {
           try {
+            const gltf = gltfs[index];
+            if (!gltf) return;
             const def = CARDS[id];
-            if (def.role === "turret") {
-              // 炮塔朝 +X 建模，稍微转向镜头呈 3/4 侧面，能看清炮管
-              setArt(id, renderThumb(buildTurret(id), renderer, -0.5));
-            } else {
-              const gltf = gltfs[plantIndex];
-              plantIndex += 1;
-              if (gltf) setArt(id, renderThumb(gltf.scene, renderer, 0));
-            }
+            // 炮塔朝 +X 建模，稍微转向镜头呈 3/4 侧面，能看清炮管
+            setArt(id, renderThumb(gltf.scene, renderer, def.role === "turret" ? -0.5 : 0));
           } catch {
             // 缩略图只是装饰，单个失败就让它退回纯文字卡片
           }
-        }
+        });
       } finally {
         renderer.dispose();
         renderer.forceContextLoss();

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
+import { installTouchControls } from "@fungame/game-sdk";
 import { audio } from "../game/audio";
 import { bus } from "../game/bus";
 import {
@@ -55,6 +56,8 @@ export default function Player() {
   const statsTimer = useRef(0);
   const prompt = useRef("");
   const target = useRef<InteractableDef | null>(null);
+  /** 触屏输入：虚拟摇杆轴（forward 前为正，strafe 右为正）与是否启用触控模式 */
+  const touch = useRef({ active: false, forward: 0, strafe: 0 });
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -81,6 +84,7 @@ export default function Player() {
       pitch.current = THREE.MathUtils.clamp(pitch.current - event.movementY * 0.0022, -1.35, 1.35);
     };
     const onClick = () => {
+      if (touch.current.active) return;
       if (useGameStore.getState().phase === "playing" && document.pointerLockElement !== canvas) {
         requestLock();
       }
@@ -96,7 +100,33 @@ export default function Player() {
     window.addEventListener("mousemove", onMouseMove);
     canvas.addEventListener("click", onClick);
     document.addEventListener("pointerlockchange", onLockChange);
+
+    // 触屏设备：左侧摇杆移动 + 拖动屏幕转视角 + 右下角动作键
+    const touchHandle = installTouchControls({
+      joystick: {
+        onAxis: (x, y) => {
+          touch.current.forward = -y;
+          touch.current.strafe = x;
+        },
+      },
+      onLook: (dx, dy) => {
+        yaw.current -= dx * 0.0032;
+        pitch.current = THREE.MathUtils.clamp(pitch.current - dy * 0.0032, -1.35, 1.35);
+      },
+      buttons: [
+        { label: "冲刺", key: "ShiftLeft", size: "sm" },
+        { label: "蹲", key: "KeyC", size: "sm" },
+        { label: "手电", key: "KeyF" },
+        { label: "交互", key: "KeyE", size: "lg", primary: true },
+      ],
+      hint: "左侧移动 · 右侧滑动视角 · 交互 / 手电",
+    });
+    touch.current.active = Boolean(touchHandle);
+    if (touchHandle) useGameStore.getState().setLocked(true);
+
     return () => {
+      touchHandle?.destroy();
+      touch.current.active = false;
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("mousemove", onMouseMove);
@@ -109,7 +139,8 @@ export default function Player() {
     const delta = Math.min(rawDelta, 0.05);
     const store = useGameStore.getState();
     const pos = position.current;
-    const locked = document.pointerLockElement === gl.domElement;
+    // 触控模式下没有 Pointer Lock，以触控控件是否挂载作为「可操作」判定
+    const locked = document.pointerLockElement === gl.domElement || touch.current.active;
 
     if (store.phase !== "playing") {
       camera.position.set(pos.x, eye.current, pos.z);
@@ -132,8 +163,10 @@ export default function Player() {
       });
     }
 
-    const forwardInput = (keys.current.has("KeyW") ? 1 : 0) - (keys.current.has("KeyS") ? 1 : 0);
-    const strafeInput = (keys.current.has("KeyD") ? 1 : 0) - (keys.current.has("KeyA") ? 1 : 0);
+    const forwardInput =
+      (keys.current.has("KeyW") ? 1 : 0) - (keys.current.has("KeyS") ? 1 : 0) + touch.current.forward;
+    const strafeInput =
+      (keys.current.has("KeyD") ? 1 : 0) - (keys.current.has("KeyA") ? 1 : 0) + touch.current.strafe;
     const crouching = keys.current.has("KeyC") || keys.current.has("ControlLeft");
     const hasInput = locked && (forwardInput !== 0 || strafeInput !== 0);
     const sprinting =

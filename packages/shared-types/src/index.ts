@@ -108,6 +108,7 @@ export type HostCommand =
   | { type: "pause" }
   | { type: "resume" }
   | { type: "restart" }
+  | { type: "nextLevel" }
   | { type: "setMute"; muted: boolean }
   | { type: "restore"; data: unknown }
   | {

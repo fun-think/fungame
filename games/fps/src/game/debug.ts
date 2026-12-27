@@ -1,3 +1,4 @@
+import { getModelLibrary } from "./assets/library";
 import { gameClock } from "./clock";
 import { playerRuntime } from "./playerRuntime";
 import { useGameStore } from "./store";
@@ -12,6 +13,8 @@ export interface EnemyDebugInfo {
   distance: number;
   hasLOS: boolean;
   moveSpeed: number;
+  /** 当前循环骨骼动画片段（idle / walk / run ...） */
+  clip?: string;
 }
 
 export const enemyDebug = new Map<number, EnemyDebugInfo>();
@@ -22,6 +25,8 @@ export const bossDebug = {
   mode: "",
   health: 0,
   attack: "",
+  /** 当前循环骨骼动画片段（idle / walk / charge / laser ...） */
+  anim: "",
 };
 
 export const debugFlags = {
@@ -86,6 +91,16 @@ export function installDebugApi(): void {
     },
     clearWave: () => {
       debugHooks.clearWave?.();
+    },
+    getModels: () => {
+      const library = getModelLibrary();
+      return {
+        ready: library.ready,
+        actors: Object.keys(library.actors),
+        props: Object.keys(library.props),
+        world: Object.keys(library.world),
+        failed: library.failed,
+      };
     },
     clock: () => gameClock.elapsed,
   };

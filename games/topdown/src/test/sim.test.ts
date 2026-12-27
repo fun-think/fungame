@@ -144,7 +144,7 @@ describe("world simulation", () => {
   it("never rolls an offer for a maxed item", () => {
     const rng = new Rng(11);
     const offers = rollOffers(
-      { blades: 5, bolts: 5, nova: 5, chain: 5 },
+      { blades: 6, bolts: 6, nova: 6, chain: 6 },
       {
         might: 5,
         haste: 5,
@@ -161,6 +161,18 @@ describe("world simulation", () => {
     );
     expect(offers).toHaveLength(3);
     for (const offer of offers) expect(offer.kind).toBe("bonus");
+  });
+
+  it("offers overload evolution only when the linked passive is high enough", () => {
+    const ready = rollOffers({ blades: 5 }, { boots: 3 }, 1, new Rng(5));
+    const evo = ready.find((o) => o.id === "weapon:blades");
+    expect(evo).toBeDefined();
+    expect(evo?.level).toBe(6);
+    expect(evo?.name).toBe("千刃风暴");
+    expect(evo?.tag).toBe("超载进化");
+
+    const notReady = rollOffers({ blades: 5 }, { boots: 2 }, 1, new Rng(5));
+    expect(notReady.some((o) => o.id === "weapon:blades")).toBe(false);
   });
 
   it("a weapon-priority build survives longer than a random one", () => {

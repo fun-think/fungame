@@ -8,6 +8,20 @@ export const RUN_DURATION = 300;
 export const PLAYER_RADIUS = 0.55;
 export const PLAYER_BASE_SPEED = 6.4;
 export const MAX_WEAPON_SLOTS = 4;
+/** 闪避冷却与持续时间（秒） */
+export const DASH_CD = 1.5;
+export const DASH_TIME = 0.18;
+export const DASH_SPEED_MUL = 4.2;
+/** 连杀窗口：每次击杀刷新，超时断连 */
+export const COMBO_WINDOW = 2.6;
+/** 进入「狂暴」所需连杀数：攻速与移速加成、额外得分 */
+export const FRENZY_COMBO = 30;
+export const FRENZY_FIRE_RATE = 1.28;
+export const FRENZY_SPEED_MUL = 1.08;
+/** 连杀带来的经验加成上限 */
+export const COMBO_XP_CAP = 0.4;
+/** 升级装配倒计时（秒）：卡片挂到底部坞，超时自动装配第 1 项 */
+export const OFFER_TIME = 8;
 
 export type EnemyKind = "crawler" | "swarmer" | "brute" | "warden" | "boss";
 
@@ -105,6 +119,14 @@ export interface WeaponStats {
   knock: number;
 }
 
+export interface WeaponEvolution {
+  /** 需要搭配的被动及其等级 */
+  passive: PassiveKind;
+  need: number;
+  name: string;
+  blurb: string;
+}
+
 export interface WeaponDef {
   kind: WeaponKind;
   name: string;
@@ -113,6 +135,22 @@ export interface WeaponDef {
   blurb: string;
   maxLevel: number;
   levels: WeaponStats[];
+  /** 超载进化（第 6 级）：满级武器 + 对应被动达标时才会出现在选项里 */
+  evolve?: WeaponEvolution;
+  /** 普通 / 超载 两套配色 */
+  colors: { base: string; evolved: string };
+}
+
+/** 武器显示名：超载后使用进化名 */
+export function weaponName(kind: WeaponKind, level: number): string {
+  const def = WEAPONS[kind];
+  return level >= 6 && def.evolve ? def.evolve.name : def.name;
+}
+
+/** 武器颜色：超载后使用更亮的进化配色 */
+export function weaponColor(kind: WeaponKind, level: number): string {
+  const def = WEAPONS[kind];
+  return level >= 6 && def.evolve ? def.colors.evolved : def.color;
 }
 
 const w = (o: Partial<WeaponStats>): WeaponStats => ({
@@ -137,14 +175,22 @@ export const WEAPONS: Record<WeaponKind, WeaponDef> = {
     name: "轨道刃",
     icon: "◈",
     color: "#4ff8ff",
+    colors: { base: "#4ff8ff", evolved: "#a8fbff" },
     blurb: "环绕身体的能量刃，持续切割接触的敌人。",
-    maxLevel: 5,
+    maxLevel: 6,
+    evolve: {
+      passive: "boots",
+      need: 3,
+      name: "千刃风暴",
+      blurb: "超载：8 把高速能量刃环绕，切割半径与伤害大幅提升。",
+    },
     levels: [
       w({ count: 2, radius: 2.1, dmg: 15, spin: 3.0, hitCd: 0.45 }),
       w({ count: 2, radius: 2.3, dmg: 20, spin: 3.3, hitCd: 0.42 }),
       w({ count: 3, radius: 2.5, dmg: 27, spin: 3.6, hitCd: 0.4 }),
       w({ count: 4, radius: 2.8, dmg: 36, spin: 4.0, hitCd: 0.36 }),
       w({ count: 5, radius: 3.1, dmg: 50, spin: 4.5, hitCd: 0.32 }),
+      w({ count: 8, radius: 3.6, dmg: 78, spin: 5.8, hitCd: 0.24 }),
     ],
   },
   bolts: {
@@ -152,14 +198,22 @@ export const WEAPONS: Record<WeaponKind, WeaponDef> = {
     name: "脉冲弩",
     icon: "➤",
     color: "#7df9a0",
+    colors: { base: "#7df9a0", evolved: "#d8ffb0" },
     blurb: "自动锁定最近的敌人，射出穿透能量弹。",
-    maxLevel: 5,
+    maxLevel: 6,
+    evolve: {
+      passive: "crit",
+      need: 3,
+      name: "磁轨风暴",
+      blurb: "超载：7 连齐射 + 5 层穿透，化作倾泻而出的弹幕风暴。",
+    },
     levels: [
       w({ cd: 1.0, count: 1, dmg: 20, speed: 30, pierce: 1, spread: 0 }),
       w({ cd: 0.86, count: 2, dmg: 24, speed: 32, pierce: 1, spread: 0.16 }),
       w({ cd: 0.7, count: 3, dmg: 32, speed: 34, pierce: 2, spread: 0.26 }),
       w({ cd: 0.56, count: 4, dmg: 42, speed: 37, pierce: 2, spread: 0.34 }),
       w({ cd: 0.42, count: 5, dmg: 55, speed: 41, pierce: 3, spread: 0.42 }),
+      w({ cd: 0.28, count: 7, dmg: 74, speed: 48, pierce: 5, spread: 0.5 }),
     ],
   },
   nova: {
@@ -167,14 +221,22 @@ export const WEAPONS: Record<WeaponKind, WeaponDef> = {
     name: "冲击新星",
     icon: "◎",
     color: "#ffd257",
+    colors: { base: "#ffd257", evolved: "#fff3a8" },
     blurb: "周期性向四周释放冲击波，击退并重创近身敌人。",
-    maxLevel: 5,
+    maxLevel: 6,
+    evolve: {
+      passive: "armor",
+      need: 3,
+      name: "奇点爆裂",
+      blurb: "超载：超大范围奇点冲击，瞬间清空近身敌群。",
+    },
     levels: [
       w({ cd: 2.6, dmg: 24, radius: 4.6, knock: 4 }),
       w({ cd: 2.3, dmg: 33, radius: 5.4, knock: 5 }),
       w({ cd: 2.0, dmg: 46, radius: 6.2, knock: 6 }),
       w({ cd: 1.8, dmg: 62, radius: 7.2, knock: 7 }),
       w({ cd: 1.5, dmg: 86, radius: 8.6, knock: 9 }),
+      w({ cd: 1.05, dmg: 130, radius: 10.5, knock: 13 }),
     ],
   },
   chain: {
@@ -182,14 +244,22 @@ export const WEAPONS: Record<WeaponKind, WeaponDef> = {
     name: "电弧链",
     icon: "⌁",
     color: "#b48cff",
+    colors: { base: "#b48cff", evolved: "#e2d2ff" },
     blurb: "闪电在敌人之间跳跃，一次电击多个目标。",
-    maxLevel: 5,
+    maxLevel: 6,
+    evolve: {
+      passive: "magnet",
+      need: 3,
+      name: "雷神之链",
+      blurb: "超载：闪电最多连锁 12 个目标，跨越整个战场。",
+    },
     levels: [
       w({ cd: 2.2, dmg: 22, jumps: 3, range: 6.5 }),
       w({ cd: 2.0, dmg: 30, jumps: 4, range: 7 }),
       w({ cd: 1.8, dmg: 41, jumps: 5, range: 7.5 }),
       w({ cd: 1.6, dmg: 56, jumps: 6, range: 8 }),
       w({ cd: 1.3, dmg: 76, jumps: 8, range: 9 }),
+      w({ cd: 0.9, dmg: 105, jumps: 12, range: 10.5 }),
     ],
   },
 };
@@ -298,7 +368,7 @@ export function timeScale(t: number): number {
 }
 
 export function xpForLevel(level: number): number {
-  return Math.round(4 + level * 3 + Math.pow(level, 1.15));
+  return Math.round(3 + level * 2.6 + Math.pow(level, 1.12));
 }
 
 export interface DerivedStats {

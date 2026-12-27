@@ -75,7 +75,7 @@ export interface GameStore {
   syncAmmo: (weaponId: WeaponId, magazine: number, reserve: number | null) => void;
   registerShotFired: () => void;
   registerShotHit: () => void;
-  flashHit: (headshot: boolean) => void;
+  flashHit: (headshot: boolean, kill?: boolean) => void;
   registerKill: (target: KillTarget, headshot: boolean) => void;
   addWaveClearBonus: (wave: number) => void;
   applyWaveSupply: () => void;
@@ -177,15 +177,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   returnToTitle: () => {
     gameClock.setPaused(true);
-    set({
+    set((state) => ({
       phase: "title",
       phaseBeforePause: null,
       result: null,
       boss: null,
+      // 递增 runId 让常驻的 3D 场景重置为干净的入口画面
+      runId: state.runId + 1,
       countdownValue: 0,
       intermissionSecondsLeft: 0,
       announcement: null,
-    });
+    }));
   },
 
   damagePlayer: (amount, angleDeg) => {
@@ -219,8 +221,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   registerShotHit: () =>
     set((state) => ({ stats: { ...state.stats, shotsHit: state.stats.shotsHit + 1 } })),
 
-  flashHit: (headshot) =>
-    set((state) => ({ lastHit: { id: (state.lastHit?.id ?? 0) + 1, headshot } })),
+  flashHit: (headshot, kill = false) =>
+    set((state) => ({ lastHit: { id: (state.lastHit?.id ?? 0) + 1, headshot, kill } })),
 
   registerKill: (target, headshot) => {
     const base = scoreFor(target);

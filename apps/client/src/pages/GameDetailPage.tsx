@@ -210,10 +210,13 @@ export function GameDetailPage() {
             </Text>
             <Group gap="sm" mt="sm" wrap="wrap">
               <Button
+                component="a"
+                href={`#/play/${game.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 size="lg"
                 radius="xl"
                 leftSection={<IconPlayerPlay size={20} />}
-                onClick={() => navigate(`/play/${game.id}`)}
               >
                 {t("detail.play")}
               </Button>

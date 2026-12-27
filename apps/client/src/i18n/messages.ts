@@ -121,6 +121,8 @@ export const zh = {
   "detail.noRelated": "暂无同类游戏",
 
   "play.back": "返回详情",
+  "play.expandMenu": "展开控制栏",
+  "play.collapseMenu": "收起控制栏",
   "play.state.menu": "准备中",
   "play.state.playing": "游玩中",
   "play.state.paused": "已暂停",
@@ -160,6 +162,7 @@ export const zh = {
   "result.share": "分享有礼",
   "result.detail": "返回详情",
   "result.replay": "再来一局",
+  "result.nextLevel": "进入下一关",
 
   "ad.title": "激励视频广告（模拟）",
   "ad.mock": "模拟激励视频广告位",
@@ -461,6 +464,8 @@ export const en: Record<MessageKey, string> = {
   "detail.noRelated": "No similar games yet",
 
   "play.back": "Back to details",
+  "play.expandMenu": "Open controls",
+  "play.collapseMenu": "Close controls",
   "play.state.menu": "Getting ready",
   "play.state.playing": "Playing",
   "play.state.paused": "Paused",
@@ -501,6 +506,7 @@ export const en: Record<MessageKey, string> = {
   "result.share": "Share & earn",
   "result.detail": "Back to details",
   "result.replay": "Play again",
+  "result.nextLevel": "Next level",
 
   "ad.title": "Rewarded video ad (simulated)",
   "ad.mock": "Simulated rewarded ad slot",

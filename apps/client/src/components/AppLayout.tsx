@@ -68,9 +68,18 @@ export function AppLayout() {
           background: "rgba(7,11,20,0.88)",
           backdropFilter: "blur(16px)",
           borderBottom: `1px solid ${SURFACE_BORDER}`,
+          paddingTop: "env(safe-area-inset-top, 0px)",
         }}
       >
-        <Container size="xl" h="100%" px={{ base: "md", md: "xl" }}>
+        <Container
+          size="xl"
+          h="100%"
+          px={{ base: "md", md: "xl" }}
+          style={{
+            paddingLeft: "max(var(--mantine-spacing-md), env(safe-area-inset-left, 0px))",
+            paddingRight: "max(var(--mantine-spacing-md), env(safe-area-inset-right, 0px))",
+          }}
+        >
           <Group h="100%" justify="space-between" wrap="nowrap">
             <Group
               gap="xs"
@@ -158,6 +167,9 @@ export function AppLayout() {
           background: "rgba(9,13,24,0.95)",
           backdropFilter: "blur(16px)",
           borderTop: `1px solid ${SURFACE_BORDER}`,
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          paddingLeft: "env(safe-area-inset-left, 0px)",
+          paddingRight: "env(safe-area-inset-right, 0px)",
         }}
       >
         <Group h={62} justify="space-around" gap={0} px="xs">

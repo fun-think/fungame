@@ -16,6 +16,8 @@ import { notifications } from "@mantine/notifications";
 import {
   IconAlertTriangle,
   IconArrowLeft,
+  IconChevronLeft,
+  IconChevronRight,
   IconFlag,
   IconMaximize,
   IconPlayerPause,
@@ -79,6 +81,7 @@ function PlaySession({ game }: { game: GameMeta }) {
   const [posterOpen, setPosterOpen] = useState(false);
   const [posterData, setPosterData] = useState<PosterData | null>(null);
   const [landscapeHintOpen, setLandscapeHintOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
 
   const hasScore = game.scoring.type !== "none";
 
@@ -99,6 +102,13 @@ function PlaySession({ game }: { game: GameMeta }) {
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, [game.orientation]);
+
+  /* 横屏提示：只显示几秒后自动收起，避免长期遮挡游戏画面 */
+  useEffect(() => {
+    if (!landscapeHintOpen) return;
+    const timer = window.setTimeout(() => setLandscapeHintOpen(false), 7000);
+    return () => window.clearTimeout(timer);
+  }, [landscapeHintOpen]);
 
   /* 结算：最高分、排行榜、金币奖励、海报数据 */
   const settle = useCallback(
@@ -153,6 +163,8 @@ function PlaySession({ game }: { game: GameMeta }) {
       }
 
       const finalBest = best ?? res.score;
+      const won = res.extra?.won === 1;
+      const hasNext = won && res.extra?.hasNext === 1;
       setLiveScore(res.score);
       setPlayState("over");
       setResult({
@@ -165,6 +177,8 @@ function PlaySession({ game }: { game: GameMeta }) {
         rank,
         baseCoins,
         bonusCoins: 0,
+        won,
+        hasNext,
       });
       setResultOpen(true);
       services.analytics.track("game_over", { gameId: meta.id, score: res.score, record: isNewRecord });
@@ -183,7 +197,8 @@ function PlaySession({ game }: { game: GameMeta }) {
     setPlayState("menu");
     liveScoreRef.current = 0;
 
-    const timeout = window.setTimeout(() => setLoadTimedOut(true), 15000);
+    // 开发模式首次加载要等游戏 dev server 冷启动 + 即时编译，放宽超时避免误报
+    const timeout = window.setTimeout(() => setLoadTimedOut(true), import.meta.env.DEV ? 60000 : 15000);
     const host = createGameHost(iframe, game.id, {
       onReady: () => {
         window.clearTimeout(timeout);
@@ -206,7 +221,10 @@ function PlaySession({ game }: { game: GameMeta }) {
       },
       onState: (state) => {
         setPlayState(state);
-        if (state === "over") {
+        if (state === "playing") {
+          // 重新开局（含游戏内「进入下一关」）后允许再次结算
+          settledRef.current = false;
+        } else if (state === "over") {
           // 兜底：部分游戏只上报状态未带结果时，使用最近一次上报分数结算
           window.setTimeout(() => {
             if (!destroyedRef.current && !settledRef.current) {
@@ -270,6 +288,19 @@ function PlaySession({ game }: { game: GameMeta }) {
     setRunKey((k) => k + 1);
   }, []);
 
+  /** 进入下一关：不重载 iframe，直接通知游戏切到下一关开打，保留通关进度 */
+  const goNextLevel = useCallback(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    settledRef.current = false;
+    liveScoreRef.current = 0;
+    setResultOpen(false);
+    setResult(null);
+    setLiveScore(0);
+    setPlayState("playing");
+    host.nextLevel();
+  }, []);
+
   const togglePause = () => {
     const host = hostRef.current;
     if (!host) return;
@@ -328,7 +359,10 @@ function PlaySession({ game }: { game: GameMeta }) {
     setPosterOpen(true);
   };
 
-  const iframeSrc = `${assetUrl(game.entry)}?run=${runKey}`;
+  /* 开发模式直接走大厅 dev server 的游戏代理（各游戏独立 Vite dev server，热更新，无需 build:games） */
+  const iframeSrc = import.meta.env.DEV
+    ? `/__dev/${game.id}/?run=${runKey}`
+    : `${assetUrl(game.entry)}?run=${runKey}`;
   const paused = playState === "paused";
 
   return (
@@ -356,119 +390,153 @@ function PlaySession({ game }: { game: GameMeta }) {
         }}
       />
 
-      {/* 顶部悬浮控制栏 */}
-      <Paper
+      {/* 侧边控制栏：默认折叠，展开按钮固定在屏幕左侧垂直居中 */}
+      <Box
         pos="absolute"
-        top={12}
-        left={12}
-        right={12}
-        px="sm"
-        py={8}
-        radius="lg"
-        style={{
-          background: "rgba(8,12,24,0.66)",
-          backdropFilter: "blur(14px)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          zIndex: 20,
-        }}
+        left={0}
+        top="50%"
+        style={{ transform: "translateY(-50%)", zIndex: 25 }}
       >
-        <Group justify="space-between" wrap="nowrap" gap="xs">
-          <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              size="lg"
-              radius="md"
-              aria-label={t("play.back")}
-              onClick={() => navigate(`/games/${game.id}`)}
-            >
-              <IconArrowLeft size={20} />
-            </ActionIcon>
-            <Box visibleFrom="xs" style={{ minWidth: 0 }}>
-              <Text fw={800} fz="sm" lh={1.15} truncate>
-                {game.title}
-              </Text>
-              <Text fz={10} c="dimmed" lh={1.2}>
-                {t(STATE_LABEL_KEY[playState])}
-              </Text>
-            </Box>
-          </Group>
+        <Tooltip label={navOpen ? t("play.collapseMenu") : t("play.expandMenu")} position="right">
+          <ActionIcon
+            variant="filled"
+            color="dark"
+            size={40}
+            aria-label={navOpen ? t("play.collapseMenu") : t("play.expandMenu")}
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen((open) => !open)}
+            style={{
+              background: "rgba(8,12,24,0.78)",
+              backdropFilter: "blur(14px)",
+              border: "1px solid rgba(255,255,255,0.12)",
+              borderLeft: "none",
+              borderRadius: "0 12px 12px 0",
+            }}
+          >
+            {navOpen ? <IconChevronLeft size={20} /> : <IconChevronRight size={20} />}
+          </ActionIcon>
+        </Tooltip>
+      </Box>
 
-          <Group gap={6} wrap="nowrap">
+      {navOpen && (
+        <Paper
+          pos="absolute"
+          left={52}
+          top="50%"
+          w={216}
+          maw="calc(100vw - 64px)"
+          mah="calc(100dvh - 24px)"
+          p="sm"
+          radius="lg"
+          style={{
+            transform: "translateY(-50%)",
+            overflowY: "auto",
+            background: "rgba(8,12,24,0.72)",
+            backdropFilter: "blur(14px)",
+            border: "1px solid rgba(255,255,255,0.08)",
+            zIndex: 20,
+          }}
+        >
+          <Stack gap={6}>
+            <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="lg"
+                radius="md"
+                aria-label={t("play.back")}
+                onClick={() => navigate(`/games/${game.id}`)}
+              >
+                <IconArrowLeft size={20} />
+              </ActionIcon>
+              <Box style={{ minWidth: 0, flex: 1 }}>
+                <Text fw={800} fz="sm" lh={1.15} truncate>
+                  {game.title}
+                </Text>
+                <Text fz={10} c="dimmed" lh={1.2}>
+                  {t(STATE_LABEL_KEY[playState])}
+                </Text>
+              </Box>
+            </Group>
+
             {hasScore && (
-              <Badge variant="light" color="violet" size="md" radius="md" ff="monospace">
+              <Badge
+                variant="light"
+                color="violet"
+                size="md"
+                radius="md"
+                ff="monospace"
+                w="100%"
+                style={{ justifyContent: "center" }}
+              >
                 {formatScoreValue(game, liveScore, locale)}
               </Badge>
             )}
+
             {game.supportsPause && (
-              <Tooltip label={paused ? t("play.resume") : t("play.pause")}>
-                <ActionIcon
-                  variant="light"
-                  color="violet"
-                  size="lg"
-                  radius="md"
-                  aria-label={paused ? t("play.resume") : t("play.pause")}
-                  disabled={playState !== "playing" && playState !== "paused"}
-                  onClick={togglePause}
-                >
-                  {paused ? <IconPlayerPlay size={18} /> : <IconPlayerPause size={18} />}
-                </ActionIcon>
-              </Tooltip>
+              <Button
+                variant="subtle"
+                color="violet"
+                size="sm"
+                radius="md"
+                justify="flex-start"
+                leftSection={paused ? <IconPlayerPlay size={18} /> : <IconPlayerPause size={18} />}
+                disabled={playState !== "playing" && playState !== "paused"}
+                onClick={togglePause}
+              >
+                {paused ? t("play.resume") : t("play.pause")}
+              </Button>
             )}
-            <Tooltip label={t("play.restart")}>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="lg"
-                radius="md"
-                aria-label={t("play.restart")}
-                onClick={restart}
-              >
-                <IconRefresh size={18} />
-              </ActionIcon>
-            </Tooltip>
-            <Tooltip label={settings.muted ? t("play.unmute") : t("play.mute")}>
-              <ActionIcon
-                variant="subtle"
-                color={settings.muted ? "orange" : "gray"}
-                size="lg"
-                radius="md"
-                aria-label={settings.muted ? t("play.unmute") : t("play.mute")}
-                onClick={toggleMute}
-              >
-                {settings.muted ? <IconVolumeOff size={18} /> : <IconVolume size={18} />}
-              </ActionIcon>
-            </Tooltip>
-            <Tooltip label={t("play.fullscreen")}>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="lg"
-                radius="md"
-                aria-label={t("play.fullscreen")}
-                onClick={() => void platform.toggleFullscreen(containerRef.current)}
-              >
-                <IconMaximize size={18} />
-              </ActionIcon>
-            </Tooltip>
+            <Button
+              variant="subtle"
+              color="gray"
+              size="sm"
+              radius="md"
+              justify="flex-start"
+              leftSection={<IconRefresh size={18} />}
+              onClick={restart}
+            >
+              {t("play.restart")}
+            </Button>
+            <Button
+              variant="subtle"
+              color={settings.muted ? "orange" : "gray"}
+              size="sm"
+              radius="md"
+              justify="flex-start"
+              leftSection={settings.muted ? <IconVolumeOff size={18} /> : <IconVolume size={18} />}
+              onClick={toggleMute}
+            >
+              {settings.muted ? t("play.unmute") : t("play.mute")}
+            </Button>
+            <Button
+              variant="subtle"
+              color="gray"
+              size="sm"
+              radius="md"
+              justify="flex-start"
+              leftSection={<IconMaximize size={18} />}
+              onClick={() => void platform.toggleFullscreen(containerRef.current)}
+            >
+              {t("play.fullscreen")}
+            </Button>
             {hasScore && (
-              <Tooltip label={t("play.settle")}>
-                <ActionIcon
-                  variant="subtle"
-                  color="orange"
-                  size="lg"
-                  radius="md"
-                  aria-label={t("play.settle")}
-                  disabled={playState === "menu" || playState === "over" || resultOpen}
-                  onClick={manualSettle}
-                >
-                  <IconFlag size={18} />
-                </ActionIcon>
-              </Tooltip>
+              <Button
+                variant="subtle"
+                color="orange"
+                size="sm"
+                radius="md"
+                justify="flex-start"
+                leftSection={<IconFlag size={18} />}
+                disabled={playState === "menu" || playState === "over" || resultOpen}
+                onClick={manualSettle}
+              >
+                {t("play.settle")}
+              </Button>
             )}
-          </Group>
-        </Group>
-      </Paper>
+          </Stack>
+        </Paper>
+      )}
 
       {/* 加载遮罩 */}
       {status === "loading" && (
@@ -517,20 +585,23 @@ function PlaySession({ game }: { game: GameMeta }) {
         </Box>
       )}
 
-      {/* 横屏提示 */}
+      {/* 横屏提示：放在顶部，避免遮挡移动端底部的触控摇杆 / 按键 */}
       {landscapeHintOpen && status === "ready" && (
         <Paper
           pos="absolute"
-          bottom={16}
-          left={16}
-          right={16}
-          p="sm"
+          top={12}
+          left={12}
+          right={12}
+          mx="auto"
+          maw={520}
+          p="xs"
           radius="lg"
           style={{
             background: "rgba(8,12,24,0.86)",
             backdropFilter: "blur(12px)",
             border: "1px solid rgba(255,255,255,0.1)",
             zIndex: 18,
+            marginTop: "env(safe-area-inset-top, 0px)",
           }}
         >
           <Group justify="space-between" gap="xs" wrap="nowrap">
@@ -551,6 +622,7 @@ function PlaySession({ game }: { game: GameMeta }) {
         result={result}
         onClose={() => setResultOpen(false)}
         onReplay={restart}
+        onNextLevel={goNextLevel}
         onDetail={() => navigate(`/games/${game.id}`)}
         onPoster={() => void openPoster()}
         onShare={() => useShareStore.getState().open({ gameId: game.id, score: result?.score })}

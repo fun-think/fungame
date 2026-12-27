@@ -125,10 +125,10 @@ export default function HUD() {
             <p className="message">{aiThinking ? "AI 思考中…" : message}</p>
             <p className="hint">
               {phase === "ballInHand"
-                ? "移动鼠标选择母球位置，左键点击确认；开球只能在头线左侧放球"
+                ? "移动鼠标 / 手指选择母球位置并点击确认；开球只能在头线左侧放球"
                 : phase === "over"
                   ? `${winner !== null ? playerName(winner) : ""} 获胜，点击「重新开局」再来一局`
-                  : "移动鼠标瞄准 · 按住左键向后拖拽蓄力 · 松开出杆 · Esc 取消蓄力"}
+                  : "移动鼠标 / 手指瞄准 · 按住并向后拖拽蓄力 · 松开出杆 · Esc 取消蓄力"}
             </p>
           </div>
         </div>

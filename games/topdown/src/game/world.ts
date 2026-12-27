@@ -7,7 +7,16 @@
  */
 import {
   ARENA_RADIUS,
+  COMBO_WINDOW,
+  COMBO_XP_CAP,
+  DASH_CD,
+  DASH_SPEED_MUL,
+  DASH_TIME,
   ENEMIES,
+  FRENZY_COMBO,
+  FRENZY_FIRE_RATE,
+  FRENZY_SPEED_MUL,
+  OFFER_TIME,
   PLAYER_RADIUS,
   RUN_DURATION,
   WEAPONS,
@@ -64,6 +73,8 @@ export interface Enemy {
   wobble: number;
   elite: boolean;
   boss: boolean;
+  /** Boss 血量低于阈值后进入狂暴 */
+  enraged: boolean;
   abilityCd: number;
   telegraph: number;
   flash: number;
@@ -123,6 +134,20 @@ export interface Particle {
   b: number;
 }
 
+/** 飘字（伤害数字），由场景层转成 Sprite 渲染 */
+export interface Floater {
+  x: number;
+  y: number;
+  z: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  text: string;
+  color: string;
+  size: number;
+  crit: boolean;
+}
+
 export type WorldEventType =
   | "shoot"
   | "hit"
@@ -136,12 +161,20 @@ export type WorldEventType =
   | "dash"
   | "boss"
   | "death"
-  | "victory";
+  | "victory"
+  | "combo"
+  | "frenzy"
+  | "chest"
+  | "enrage"
+  | "evolve"
+  | "vacuum";
 
 export interface WorldEvent {
   type: WorldEventType;
   x?: number;
   z?: number;
+  /** 部分事件携带的数值（如连杀数） */
+  value?: number;
 }
 
 export interface LoadoutEntry {
@@ -160,8 +193,21 @@ export interface HudSnapshot {
   dash: number;
   bossHp: number | null;
   enemies: number;
+  /** 当前连杀数 / 本局最高连杀 / 连杀窗口剩余比例 / 是否处于狂暴 */
+  combo: number;
+  maxCombo: number;
+  comboTime: number;
+  frenzy: boolean;
   weapons: LoadoutEntry[];
   passives: LoadoutEntry[];
+  /** 当前升级装配的剩余倒计时（秒）与轮次（每轮卡片刷新时递增，用于重启进度动画） */
+  offerLeft: number;
+  offerRound: number;
+}
+
+/** 单局得分：击杀 + 等级 + 最高连杀 */
+export function scoreOf(hud: { kills: number; level: number; maxCombo: number }): number {
+  return Math.round(hud.kills * 2 + hud.level * 15 + hud.maxCombo * 4);
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -227,11 +273,23 @@ export class World {
   kills = 0;
   totalDamage = 0;
   shake = 0;
+  /** 连杀与狂暴状态 */
+  combo = 0;
+  comboTimer = 0;
+  maxCombo = 0;
+  frenzy = false;
+  /** 顿帧：大于 0 时暂停世界推进（打击感） */
+  freeze = 0;
+  floaters: Floater[] = [];
   bossRatio: number | null = null;
   boss: Enemy | null = null;
   events: WorldEvent[] = [];
   offers: UpgradeOffer[] = [];
   pendingLevels = 0;
+  /** 当前装配倒计时剩余秒数；归零时自动选择默认项 */
+  offerTimer = 0;
+  /** 装配轮次：每次重掷 offers 递增 */
+  offerRound = 0;
   over = false;
   victory = false;
   input = { x: 0, z: 0, dash: false };
@@ -242,6 +300,8 @@ export class World {
   private spawnAcc = 0;
   private bossWaves = 0;
   private openingDone = false;
+  private nextEliteAt = 20;
+  private nextRingAt = 15;
   private grid = new SpatialGrid();
 
   constructor(seed?: number) {
@@ -274,9 +334,13 @@ export class World {
       xpNext: this.player.xpNext,
       time: this.time,
       kills: this.kills,
-      dash: 1 - this.player.dashCd / 2.2,
+      dash: Math.max(0, Math.min(1, 1 - this.player.dashCd / DASH_CD)),
       bossHp: this.bossRatio,
       enemies: this.enemies.length,
+      combo: this.combo,
+      maxCombo: this.maxCombo,
+      comboTime: this.combo > 0 ? Math.max(0, this.comboTimer / COMBO_WINDOW) : 0,
+      frenzy: this.frenzy,
       weapons: (Object.keys(this.weapons) as WeaponKind[]).map((kind) => ({
         kind,
         level: this.weapons[kind] ?? 0,
@@ -285,6 +349,8 @@ export class World {
         kind,
         level: this.passives[kind] ?? 0,
       })),
+      offerLeft: this.offers.length > 0 ? this.offerTimer : 0,
+      offerRound: this.offerRound,
     };
   }
 
@@ -295,9 +361,17 @@ export class World {
   chooseUpgrade(index: number): void {
     const offer = this.offers[index];
     if (!offer) return;
+    const p = this.player;
     if (offer.kind === "weapon") {
       const kind = offer.id.split(":")[1] as WeaponKind;
       this.weapons[kind] = offer.level;
+      // 超载进化：全屏冲击反馈
+      if (offer.level >= 6) {
+        this.events.push({ type: "evolve", x: p.x, z: p.z });
+        this.emitBurst(p.x, p.z, 46, offer.color, 12, 0.22);
+        this.shake = Math.max(this.shake, 0.5);
+        this.freeze = Math.max(this.freeze, 0.07);
+      }
     } else if (offer.kind === "passive") {
       const kind = offer.id.split(":")[1] as PassiveKind;
       this.passives[kind] = offer.level;
@@ -308,9 +382,29 @@ export class World {
       );
     }
     this.offers = [];
+    this.offerTimer = 0;
     this.recompute();
+    // 升级时吸附全场经验结晶（升级脉冲），手感更爽快
+    this.vacuumGems();
+    this.events.push({ type: "vacuum" });
     this.pendingLevels = Math.max(0, this.pendingLevels - 1);
     if (this.pendingLevels > 0 && !this.over) this.openOffers();
+  }
+
+  /** 让场上所有经验/修复结晶飞向玩家 */
+  vacuumGems(): void {
+    const p = this.player;
+    for (let i = 0; i < this.gems.length; i++) {
+      const g = this.gems[i];
+      if (!g.alive) continue;
+      const dx = p.x - g.x;
+      const dz = p.z - g.z;
+      const d = Math.hypot(dx, dz) || 1;
+      const sp = 16 + Math.min(14, d * 0.8);
+      g.vx = (dx / d) * sp;
+      g.vz = (dz / d) * sp;
+      g.life = Math.max(g.life, 6);
+    }
   }
 
   private recompute(): void {
@@ -327,6 +421,8 @@ export class World {
       this.ownedWeaponCount(),
       this.rng,
     );
+    this.offerTimer = OFFER_TIME;
+    this.offerRound += 1;
     this.events.push({ type: "level" });
   }
 
@@ -334,14 +430,41 @@ export class World {
   step(dtRaw: number): void {
     if (this.over) return;
     const dt = Math.min(0.05, Math.max(0.0001, dtRaw));
+    // 顿帧：命中/击杀时的短暂世界冻结，只倒数计时
+    if (this.freeze > 0) {
+      this.freeze = Math.max(0, this.freeze - dt);
+      return;
+    }
     this.time += dt;
     const p = this.player;
+
+    // 装配升级不打断战斗：卡片挂在底部坞里倒计时，时间到自动装配第 1 项
+    if (this.offers.length > 0) {
+      this.offerTimer = Math.max(0, this.offerTimer - dt);
+      if (this.offerTimer <= 0) {
+        this.chooseUpgrade(0);
+        if (this.offers.length > 0) this.offerTimer = Math.min(this.offerTimer, OFFER_TIME);
+      }
+    }
 
     p.invuln = Math.max(0, p.invuln - dt);
     p.hurt = Math.max(0, p.hurt - dt);
     p.dashCd = Math.max(0, p.dashCd - dt);
     p.dashTime = Math.max(0, p.dashTime - dt);
     this.shake = Math.max(0, this.shake - dt * 2.4);
+
+    // 连杀断连
+    if (this.combo > 0) {
+      this.comboTimer -= dt;
+      if (this.comboTimer <= 0) {
+        this.combo = 0;
+        this.comboTimer = 0;
+        if (this.frenzy) {
+          this.frenzy = false;
+          this.events.push({ type: "combo", value: 0, x: p.x, z: p.z });
+        }
+      }
+    }
 
     if (this.stats.regen > 0) {
       p.hp = Math.min(p.maxHp, p.hp + this.stats.regen * dt);
@@ -375,22 +498,28 @@ export class World {
     }
 
     if (this.input.dash && p.dashCd <= 0 && (dx !== 0 || dz !== 0)) {
-      p.dashCd = 2.2;
-      p.dashTime = 0.2;
-      p.invuln = Math.max(p.invuln, 0.3);
+      p.dashCd = DASH_CD;
+      p.dashTime = DASH_TIME;
+      p.invuln = Math.max(p.invuln, 0.38);
       this.events.push({ type: "dash", x: p.x, z: p.z });
     }
 
-    const speed = this.stats.speed * (p.dashTime > 0 ? 3.6 : 1);
-    const accel = p.dashTime > 0 ? 30 : 16;
+    const dashing = p.dashTime > 0;
+    const speed =
+      this.stats.speed * (dashing ? DASH_SPEED_MUL : 1) * (this.frenzy ? FRENZY_SPEED_MUL : 1);
+    const accel = dashing ? 34 : 20;
     const tvx = dx * speed;
     const tvz = dz * speed;
     const k = Math.min(1, accel * dt);
     p.vx += (tvx - p.vx) * k;
     p.vz += (tvz - p.vz) * k;
-    if (p.dashTime > 0 && len < 0.01) {
+    if (dashing && len < 0.01) {
       p.vx = Math.cos(p.aim) * speed;
       p.vz = Math.sin(p.aim) * speed;
+    }
+    // 冲刺拖尾
+    if (dashing) {
+      this.emitTrail(p.x, p.z, "#6ff3ff", 2);
     }
 
     p.x += p.vx * dt;
@@ -418,6 +547,8 @@ export class World {
   private updateWeapons(dt: number): void {
     const p = this.player;
     const levels = this.weapons;
+    // 狂暴状态攻速加成
+    const rate = this.stats.fireRate * (this.frenzy ? FRENZY_FIRE_RATE : 1);
 
     // 1. orbiting blades — continuous contact damage
     if (levels.blades) {
@@ -445,7 +576,7 @@ export class World {
       }
     }
 
-    this.timers.bolts -= dt * this.stats.fireRate;
+    this.timers.bolts -= dt * rate;
     if (levels.bolts && this.timers.bolts <= 0) {
       const s = WEAPONS.bolts.levels[levels.bolts - 1];
       this.timers.bolts = s.cd;
@@ -471,14 +602,16 @@ export class World {
       }
     }
 
-    this.timers.nova -= dt * this.stats.fireRate;
+    this.timers.nova -= dt * rate;
     if (levels.nova && this.timers.nova <= 0) {
       const s = WEAPONS.nova.levels[levels.nova - 1];
       this.timers.nova = s.cd;
+      const evolved = levels.nova >= 6;
       this.novas.push({ x: p.x, z: p.z, radius: 0, life: 0.45, maxLife: 0.45, hurt: false });
-      this.emitBurst(p.x, p.z, 18, "#ffd257", 7, 0.16);
-      this.shake = Math.max(this.shake, 0.25);
+      this.emitBurst(p.x, p.z, evolved ? 30 : 18, evolved ? "#fff3a8" : "#ffd257", 7, 0.16);
+      this.shake = Math.max(this.shake, evolved ? 0.44 : 0.25);
       this.events.push({ type: "nova", x: p.x, z: p.z });
+      let hits = 0;
       for (let i = 0; i < this.enemies.length; i++) {
         const e = this.enemies[i];
         if (!e.alive) continue;
@@ -486,11 +619,14 @@ export class World {
         const dz = e.z - p.z;
         if (dx * dx + dz * dz < (s.radius + e.radius) ** 2) {
           this.hitEnemy(e, s.dmg * this.stats.damageMul, s.knock);
+          hits++;
         }
       }
+      // 只有进化后的奇点爆裂在命中时才顿帧，避免普通新星每几秒卡一下
+      if (evolved && hits > 0) this.freeze = Math.max(this.freeze, 0.04);
     }
 
-    this.timers.chain -= dt * this.stats.fireRate;
+    this.timers.chain -= dt * rate;
     if (levels.chain && this.timers.chain <= 0) {
       const s = WEAPONS.chain.levels[levels.chain - 1];
       const first = this.nearestEnemy(p.x, p.z, 18);
@@ -534,17 +670,17 @@ export class World {
     const t = this.time;
     if (!this.openingDone) {
       this.openingDone = true;
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 12; i++) {
         const e = this.spawnEnemy("crawler", 0);
-        const a = (i / 10) * Math.PI * 2 + this.rng.range(-0.2, 0.2);
+        const a = (i / 12) * Math.PI * 2 + this.rng.range(-0.2, 0.2);
         const r = this.rng.range(10, 14);
         e.x = Math.cos(a) * r;
         e.z = Math.sin(a) * r;
         e.spawnT = 0;
       }
     }
-    const rate = Math.min(15, 2.0 + t * 0.045);
-    const cap = Math.min(250, 40 + t * 0.66);
+    const rate = Math.min(16, 2.4 + t * 0.05);
+    const cap = Math.min(250, 42 + t * 0.66);
     this.spawnAcc += rate * dt;
     while (this.spawnAcc >= 1) {
       this.spawnAcc -= 1;
@@ -560,6 +696,28 @@ export class World {
           packed.z = first.z + this.rng.range(-3.5, 3.5);
         }
       }
+    }
+
+    // 环形包围：每 24 秒一圈敌人同时从四周收拢，制造「被围剿」的紧张感
+    if (t >= this.nextRingAt && t < RUN_DURATION - 4) {
+      this.nextRingAt = t + 24;
+      const ringKind: EnemyKind = t > 45 && this.rng.next() < 0.5 ? "swarmer" : "crawler";
+      const a0 = this.rng.range(0, Math.PI * 2);
+      const count = t > 60 ? 10 : 8;
+      for (let i = 0; i < count && this.enemies.length < cap; i++) {
+        const a = a0 + (i / count) * Math.PI * 2;
+        const r = this.rng.range(14, 17);
+        const e = this.spawnEnemy(ringKind, t);
+        e.x = Math.cos(a) * r;
+        e.z = Math.sin(a) * r;
+        e.spawnT = 0.25;
+      }
+    }
+
+    // 定时精英：必掉一个升级宝箱（待处理等级 +1）
+    if (t >= this.nextEliteAt && t < RUN_DURATION - 12) {
+      this.nextEliteAt = t + 22;
+      this.spawnEnemy(this.pickKind(t), t, true);
     }
 
     const wave = Math.floor(t / 100);
@@ -588,10 +746,10 @@ export class World {
     return "crawler";
   }
 
-  private spawnEnemy(kind: EnemyKind, t: number): Enemy {
+  private spawnEnemy(kind: EnemyKind, t: number, forceElite = false): Enemy {
     const base = ENEMIES[kind];
     const boss = kind === "boss";
-    const elite = !boss && this.rng.next() < Math.min(0.15, 0.015 + t / 2600);
+    const elite = !boss && (forceElite || this.rng.next() < Math.min(0.15, 0.015 + t / 2600));
     const angle = this.rng.range(0, Math.PI * 2);
     const dist = boss ? 16 : this.rng.range(16, 24);
     const scale = timeScale(t);
@@ -608,14 +766,15 @@ export class World {
       speed: base.speed * (1 + t / 900) * (boss ? 1 : elite ? 0.9 : 1),
       damage: base.damage * (1 + t / 260) * (elite ? 1.3 : 1),
       radius: base.radius * (boss ? 1.15 : elite ? 1.28 : 1),
-      xp: base.xp * (elite ? 4 : 1),
+      xp: base.xp * (elite ? 2.5 : 1),
       mass: base.mass,
       bladeCd: 0,
       alive: true,
-      spawnT: boss ? 0.9 : 0.32,
+      spawnT: boss ? 0.9 : elite ? 0.45 : 0.32,
       wobble: this.rng.range(0, Math.PI * 2),
       elite,
       boss,
+      enraged: false,
       abilityCd: 3,
       telegraph: 0,
       flash: 0,
@@ -690,6 +849,14 @@ export class World {
 
       // boss: telegraphed ground slam
       if (e.boss) {
+        if (!e.enraged && e.hp / e.maxHp <= 0.35) {
+          e.enraged = true;
+          e.speed *= 1.35;
+          e.abilityCd = Math.min(e.abilityCd, 0.9);
+          this.events.push({ type: "enrage", x: e.x, z: e.z });
+          this.shake = Math.max(this.shake, 0.6);
+          this.emitBurst(e.x, e.z, 30, "#ff8a3c", 10, 0.24);
+        }
         e.abilityCd -= dt;
         if (e.telegraph > 0) {
           e.telegraph -= dt;
@@ -697,8 +864,8 @@ export class World {
             this.bossSlam(e);
           }
         } else if (e.abilityCd <= 0 && d < 11) {
-          e.telegraph = 1.05;
-          e.abilityCd = this.rng.range(3.6, 5.2);
+          e.telegraph = e.enraged ? 0.9 : 1.05;
+          e.abilityCd = e.enraged ? this.rng.range(2.4, 3.4) : this.rng.range(3.6, 5.2);
           this.events.push({ type: "nova", x: e.x, z: e.z });
         }
         this.bossRatio = Math.max(0, e.hp / e.maxHp);
@@ -743,6 +910,16 @@ export class World {
     p.hp -= amount * this.stats.armor;
     p.hurt = 1;
     this.shake = Math.max(this.shake, 0.5);
+    this.freeze = Math.max(this.freeze, 0.05);
+    // 受击断连：保护连杀带来的经验加成与狂暴状态
+    if (this.combo > 0) {
+      this.combo = 0;
+      this.comboTimer = 0;
+      if (this.frenzy) {
+        this.frenzy = false;
+        this.events.push({ type: "combo", value: 0, x: p.x, z: p.z });
+      }
+    }
     this.emitBurst(p.x, p.z, 10, "#ff5470", 5, 0.12);
     this.events.push({ type: "hurt", x: p.x, z: p.z });
     if (p.hp <= 0) {
@@ -779,6 +956,26 @@ export class World {
     e.hp -= dmg;
     e.flash = 1;
     this.totalDamage += dmg;
+    // 伤害飘字：暴击 / 击杀 / 精英 / 首领 / 部分普通命中
+    if (
+      this.floaters.length < 56 &&
+      (crit || e.hp <= 0 || e.elite || e.boss || this.rng.next() < 0.32)
+    ) {
+      const life = crit ? 0.8 : 0.58;
+      this.floaters.push({
+        x: e.x + this.rng.range(-0.3, 0.3),
+        y: (e.boss ? 3.4 : e.elite ? 2.2 : 1.5) + this.rng.range(0, 0.4),
+        z: e.z,
+        vy: 2.8,
+        life,
+        maxLife: life,
+        text: String(Math.round(dmg)),
+        color: crit ? "#ffd257" : "#eafaff",
+        size: crit ? 1.05 : 0.68,
+        crit,
+      });
+    }
+    if (crit) this.emitBurst(e.x, e.z, 4, "#ffd257", 4, 0.09);
     if (knock > 0) {
       const dx = e.x - this.player.x;
       const dz = e.z - this.player.z;
@@ -803,6 +1000,20 @@ export class World {
     this.shake = Math.max(this.shake, e.boss ? 1 : e.elite ? 0.3 : 0.05);
     this.events.push({ type: "kill", x: e.x, z: e.z });
 
+    // 连杀（Combo）：每次击杀刷新窗口，满 30 连进入狂暴；每 10 连播报一次
+    this.combo++;
+    this.comboTimer = COMBO_WINDOW;
+    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+    if (this.combo % 10 === 0) {
+      this.events.push({ type: "combo", value: this.combo, x: e.x, z: e.z });
+    }
+    if (!this.frenzy && this.combo >= FRENZY_COMBO) {
+      this.frenzy = true;
+      this.events.push({ type: "frenzy", x: e.x, z: e.z });
+      this.shake = Math.max(this.shake, 0.35);
+      this.emitBurst(this.player.x, this.player.z, 24, "#ffd257", 9, 0.2);
+    }
+
     const gemCount = e.boss ? 26 : e.elite ? 4 : 1;
     for (let i = 0; i < gemCount; i++) {
       if (this.gems.length > 620) break;
@@ -821,8 +1032,8 @@ export class World {
       });
     }
 
-    // repair cells: the only source of healing besides level-ups
-    const healDrops = e.boss ? 3 : e.elite ? 1 : this.rng.next() < 0.028 ? 1 : 0;
+    // repair cells: 普通敌人小概率掉落，精英必掉 1 个，Boss 掉 3 个
+    const healDrops = e.boss ? 3 : e.elite ? 1 : this.rng.next() < 0.04 ? 1 : 0;
     for (let i = 0; i < healDrops; i++) {
       const a = this.rng.range(0, Math.PI * 2);
       this.gems.push({
@@ -838,10 +1049,21 @@ export class World {
       });
     }
 
+    if (e.elite) {
+      // 精英必掉升级宝箱：立即获得一次升级选择
+      this.pendingLevels += 1;
+      this.freeze = Math.max(this.freeze, 0.07);
+      this.emitBurst(e.x, e.z, 16, "#ffd257", 8, 0.15);
+      this.events.push({ type: "chest", x: e.x, z: e.z });
+    }
     if (e.boss) {
       this.boss = null;
       this.bossRatio = null;
-      this.pendingLevels += 1;
+      this.pendingLevels += 2;
+      this.freeze = Math.max(this.freeze, 0.12);
+      // Boss 倒下：场上全部结晶被吸附，奖励井喷
+      this.vacuumGems();
+      this.events.push({ type: "vacuum" });
     }
     if (this.pendingLevels > 0 && this.offers.length === 0) this.openOffers();
   }
@@ -926,7 +1148,9 @@ export class World {
 
   private gainXp(amount: number): void {
     const p = this.player;
-    p.xp += amount * this.stats.xpMul;
+    // 连杀提供额外经验加成（最高 +40%），鼓励贴身连斩
+    const comboMul = 1 + Math.min(COMBO_XP_CAP, this.combo * 0.01);
+    p.xp += amount * this.stats.xpMul * comboMul;
     while (p.xp >= p.xpNext) {
       p.xp -= p.xpNext;
       p.level++;
@@ -965,6 +1189,7 @@ export class World {
         p.vy = Math.abs(p.vy) * 0.25;
       }
     }
+    this.updateFloaters(dt);
   }
 
   emitBurst(x: number, z: number, count: number, color: string, speed: number, size: number): void {
@@ -1000,6 +1225,42 @@ export class World {
     }
     for (let i = this.chains.length - 1; i >= 0; i--) {
       if (this.chains[i].life <= 0) this.chains.splice(i, 1);
+    }
+  }
+
+  private updateFloaters(dt: number): void {
+    for (let i = this.floaters.length - 1; i >= 0; i--) {
+      const f = this.floaters[i];
+      f.life -= dt;
+      if (f.life <= 0) {
+        this.floaters.splice(i, 1);
+        continue;
+      }
+      f.y += f.vy * dt;
+      f.vy = Math.max(0.7, f.vy - 5 * dt);
+    }
+  }
+
+  /** 单颗拖尾粒子（冲刺残影） */
+  private emitTrail(x: number, z: number, color: string, count: number): void {
+    if (this.particles.length > 760) return;
+    const [r, g, b] = hexToRgb(color);
+    for (let i = 0; i < count; i++) {
+      const life = this.rng.range(0.18, 0.34);
+      this.particles.push({
+        x: x + this.rng.range(-0.25, 0.25),
+        y: this.rng.range(0.25, 0.9),
+        z: z + this.rng.range(-0.25, 0.25),
+        vx: this.rng.range(-0.6, 0.6),
+        vy: this.rng.range(0.3, 1.2),
+        vz: this.rng.range(-0.6, 0.6),
+        life,
+        maxLife: life,
+        size: this.rng.range(0.12, 0.24),
+        r,
+        g,
+        b,
+      });
     }
   }
 }

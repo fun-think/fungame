@@ -120,6 +120,7 @@ export function Screens({ onStart, onResume, onRestart, onReturnTitle, lockError
   const result = useGameStore((state) => state.result);
   const bestScore = useGameStore((state) => state.bestScore);
   const score = useGameStore((state) => state.score);
+  const countdownValue = useGameStore((state) => state.countdownValue);
   const stats = useGameStore((state) => state.stats);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
@@ -141,7 +142,7 @@ export function Screens({ onStart, onResume, onRestart, onReturnTitle, lockError
     return () => window.removeEventListener("keydown", handleKey);
   }, [settingsOpen]);
 
-  if (phase === "playing" || phase === "countdown" || phase === "results") {
+  if (phase === "playing" || phase === "results") {
     if (settingsOpen) {
       return (
         <div className="screen settings-screen">
@@ -151,7 +152,8 @@ export function Screens({ onStart, onResume, onRestart, onReturnTitle, lockError
     }
   }
 
-  if (phase === "title") {
+  // 入口页：标题、简介、最高分、操作说明常驻，点击「进入仓库」后原地切到 3-2-1 倒计时
+  if (phase === "title" || phase === "countdown") {
     if (settingsOpen) {
       return (
         <div className="screen settings-screen">
@@ -159,10 +161,19 @@ export function Screens({ onStart, onResume, onRestart, onReturnTitle, lockError
         </div>
       );
     }
+    const counting = phase === "countdown";
     return (
-      <div className="screen title-screen">
+      <div className={`screen entry-screen ${counting ? "is-counting" : ""}`}>
         <div className="title-grid-overlay" />
         <div className="title-content">
+          {counting && (
+            <div className="entry-countdown" aria-live="polite">
+              <div className="countdown-label">进入仓库</div>
+              <div key={countdownValue} className="countdown-value">
+                {countdownValue > 0 ? countdownValue : "GO"}
+              </div>
+            </div>
+          )}
           <div className="title-eyebrow">SECTOR 07 // NIGHT SHIFT</div>
           <h1 className="game-title">
             LAST <span>SHIFT</span>
@@ -171,15 +182,19 @@ export function Screens({ onStart, onResume, onRestart, onReturnTitle, lockError
           <p className="title-copy">
             仓库防线已失守。利用掩体、武器与地形，撑过十轮失控机械的进攻。
           </p>
-          <div className="title-actions">
-            <button className="primary-button" onClick={onStart}>
-              进入仓库
-            </button>
-            <button className="secondary-button" onClick={() => setSettingsOpen(true)}>
-              设置
-            </button>
-          </div>
-          {lockError && <div className="lock-error">{lockError}</div>}
+          {!counting && (
+            <>
+              <div className="title-actions">
+                <button className="primary-button" onClick={onStart}>
+                  进入仓库
+                </button>
+                <button className="secondary-button" onClick={() => setSettingsOpen(true)}>
+                  设置
+                </button>
+              </div>
+              {lockError && <div className="lock-error">{lockError}</div>}
+            </>
+          )}
           <div className="title-meta">
             <div>
               <div className="eyebrow">BEST SCORE</div>
@@ -188,7 +203,7 @@ export function Screens({ onStart, onResume, onRestart, onReturnTitle, lockError
             <ControlsPanel />
           </div>
         </div>
-        <div className="scanlines" />
+        {!counting && <div className="scanlines" />}
       </div>
     );
   }

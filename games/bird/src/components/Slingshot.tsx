@@ -5,8 +5,9 @@ import { useGame } from "../game/store";
 import { BirdMesh } from "./BirdMesh";
 import { useModel } from "./GltfModel";
 
-const TIP_LEFT: [number, number, number] = [-10.97, 7.35, STAGE_Z + 1.095];
-const TIP_RIGHT: [number, number, number] = [-10.97, 7.35, STAGE_Z - 1.095];
+// 弹弓模型本地叉尖约在 (±1.38, 4.80)，模型缩放 1.5 且绕 Y 转 90°（本地 X -> 世界 -Z）
+const TIP_LEFT: [number, number, number] = [-10.97, 7.2, STAGE_Z + 2.07];
+const TIP_RIGHT: [number, number, number] = [-10.97, 7.2, STAGE_Z - 2.07];
 
 export function Slingshot() {
   const phase = useGame((state) => state.phase);
@@ -41,7 +42,7 @@ export function Slingshot() {
           <Line points={[TIP_LEFT, [pos.x, pos.y, STAGE_Z + 0.02]]} color="#3b2416" lineWidth={7} />
           <Line points={[TIP_RIGHT, [pos.x, pos.y, STAGE_Z + 0.02]]} color="#3b2416" lineWidth={7} />
           <group position={[pos.x, pos.y, STAGE_Z]} scale={STAGE_SCALE}>
-            <BirdMesh />
+            <BirdMesh speed={0.6} />
           </group>
           {dragging && trajectory.length > 1 && (
             <Line

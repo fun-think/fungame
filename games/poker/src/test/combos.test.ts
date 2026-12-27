@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { chooseBid, chooseMove } from "../game/ai";
 import { createDeck, type Card } from "../game/cards";
-import { beats, enumerateCombos, parseCombo } from "../game/combos";
+import { beats, checkPlay, enumerateCombos, parseCombo } from "../game/combos";
+import { remainingCounts } from "../game/counter";
 import { DdzGame } from "../game/engine";
+import { hintsFor } from "../game/hints";
 
 const DECK = createDeck();
 const BY_ID = new Map(DECK.map((c) => [c.id, c]));
@@ -72,6 +74,17 @@ describe("牌型识别", () => {
     expect(beats(rocket, bomb)).toBe(true);
     expect(beats(bomb, rocket)).toBe(false);
   });
+
+  it("飞机带翅膀的边界判定", () => {
+    // 翅膀是一对，也算飞机带单
+    expect(parseCombo(hand("3S 3H 3C 4S 4H 4C 9D 9C"))?.type).toBe("plane1");
+    // 四张同点的翅膀不能拆成三张去打飞机
+    expect(parseCombo(hand("3S 3H 3C 3D 4S 4H 4C 5S 5H 5C"))).toBeNull();
+    // 四张同点带一张单牌不合法（四带二需要两张带牌，三带一不能拆炸弹）
+    expect(parseCombo(hand("3S 3H 3C 3D 5S"))).toBeNull();
+    // 长飞机带单
+    expect(parseCombo(hand("3S 3H 3C 4S 4H 4C 5S 5H 5C 6S 6H 6C 7D 8D 9D 10D"))?.type).toBe("plane1");
+  });
 });
 
 describe("候选牌型", () => {
@@ -88,6 +101,147 @@ describe("候选牌型", () => {
     }
     expect(combos.some((c) => c.type === "straight")).toBe(true);
     expect(combos.some((c) => c.type === "triple1")).toBe(true);
+  });
+});
+
+describe("出牌校验", () => {
+  it("合法且能压过时返回牌型，否则返回原因", () => {
+    const last = parseCombo(hand("5S"))!;
+    expect(checkPlay(hand("8H"), last)).toMatchObject({ error: null });
+    expect(checkPlay(hand("8H"), last).combo?.type).toBe("single");
+    expect(checkPlay(hand("8H 8C"), last).error).toBe("压不过上家的单张");
+    expect(checkPlay(hand("3S 4H"), last).error).toBe("牌型不合法");
+    expect(checkPlay([], last).error).toBe("请选择要出的牌");
+    expect(checkPlay(hand("6H 6C 6S 6D"), last).error).toBeNull();
+  });
+});
+
+describe("提示与记牌器", () => {
+  it("先手提示给出合法牌型，并优先不拆对子", () => {
+    const hints = hintsFor(hand("3S 3H 5C 9D KS"), null);
+    expect(hints.length).toBeGreaterThan(0);
+    for (const combo of hints) expect(parseCombo(combo.cards)).not.toBeNull();
+    expect(hints[0].type).toBe("pair");
+    expect(hints.find((c) => c.type === "single")?.cards[0].id).toBe("5C");
+  });
+
+  it("跟牌提示只返回能压过的牌，普通牌型排在炸弹前面", () => {
+    const last = parseCombo(hand("6S"))!;
+    const hints = hintsFor(hand("3S 7H 9C 2D 5S 5H 5C 5D"), last);
+    expect(hints.length).toBeGreaterThan(0);
+    for (const combo of hints) expect(beats(combo, last)).toBe(true);
+    expect(hints[0].type).toBe("single");
+    expect(hints[0].rank).toBe(7); // 7 是零散单张
+    expect(hints[hints.length - 1].type).toBe("bomb");
+  });
+
+  it("压不过时返回空数组", () => {
+    const last = parseCombo(hand("2S"))!;
+    expect(hintsFor(hand("3S 4H 5C"), last)).toEqual([]);
+  });
+
+  it("记牌器扣除手牌、已出牌与亮出的底牌", () => {
+    const deck = createDeck();
+    const myHand = deck.slice(0, 17);
+    const played = deck.slice(17, 20);
+    const bottom = deck.slice(51, 54);
+    const total = (counts: Map<number, number>): number => [...counts.values()].reduce((a, b) => a + b, 0);
+
+    expect(total(remainingCounts({ myHand, played, bottom, bottomRevealed: false, landlord: null }))).toBe(34);
+    // 地主是对家且底牌已亮：底牌属于已出现的牌
+    expect(total(remainingCounts({ myHand, played, bottom, bottomRevealed: true, landlord: 1 }))).toBe(31);
+    // 地主是自己：底牌已经在手牌里，不重复扣
+    expect(total(remainingCounts({ myHand, played, bottom, bottomRevealed: true, landlord: 0 }))).toBe(34);
+  });
+});
+
+describe("机器人", () => {
+  it("跟单张时用最小能压的牌，不拆对子", () => {
+    const last = parseCombo(hand("6S"))!;
+    const move = chooseMove({
+      seat: 0,
+      hand: hand("3S 7H 7D 9C 2D"),
+      landlordSeat: 0,
+      opponentSizes: [10, 10],
+      lastPlayer: 1,
+      lastCombo: last,
+      random: () => 0.99,
+    });
+    expect(move?.type).toBe("single");
+    expect(move?.rank).toBe(9);
+  });
+
+  it("队友出的牌不压；地主只剩一张时用 2/王 顶住单张", () => {
+    const last = parseCombo(hand("8S"))!;
+    const ctx = {
+      seat: 1,
+      hand: hand("3S 9H 9C 2D 5S 6H"),
+      landlordSeat: 0,
+      opponentSizes: [8, 5],
+      lastPlayer: 2,
+      lastCombo: last,
+      random: () => 0.99,
+    };
+    expect(chooseMove(ctx)).toBeNull();
+    const block = chooseMove({ ...ctx, opponentSizes: [1, 5] });
+    expect(block?.type).toBe("single");
+    expect(block?.rank).toBe(15);
+  });
+
+  it("对手只剩一张且出的是单张时，用最大的单张压住", () => {
+    const last = parseCombo(hand("8S"))!;
+    const move = chooseMove({
+      seat: 1,
+      hand: hand("3S 9H 9C KD 2D 5S 6H"),
+      landlordSeat: 0,
+      opponentSizes: [1, 8],
+      lastPlayer: 0,
+      lastCombo: last,
+      random: () => 0.99,
+    });
+    expect(move?.type).toBe("single");
+    expect(move?.rank).toBe(15);
+  });
+
+  it("对手只剩一张时舍得用炸弹", () => {
+    const last = parseCombo(hand("AS"))!;
+    const move = chooseMove({
+      seat: 1,
+      hand: hand("5S 5H 5C 5D 7S 8H 9C"),
+      landlordSeat: 0,
+      opponentSizes: [1, 8],
+      lastPlayer: 0,
+      lastCombo: last,
+      random: () => 0.99,
+    });
+    expect(move?.type).toBe("bomb");
+  });
+
+  it("先手优先走长牌型，不拆对子凑顺子", () => {
+    const move = chooseMove({
+      seat: 0,
+      hand: hand("3S 3H 4S 5H 6C 7D 8S"),
+      landlordSeat: 0,
+      opponentSizes: [10, 10],
+      lastPlayer: null,
+      lastCombo: null,
+      random: () => 0.5,
+    });
+    expect(move?.type).toBe("straight");
+    expect(move?.rank).toBe(8);
+    expect(move?.cards.some((c) => c.rank === 3)).toBe(false);
+  });
+
+  it("叫分：强牌叫 3 分，弱牌不叫，压不过最高分只能不叫", () => {
+    const strong = hand("joker_big joker_small 2S 2H 2C 2D AS AH AC KS KH QS QH JS JH 10S 10H");
+    const weak = hand("3S 4H 5C 6D 8S 9H 10C JC QD KS 3H 4C 5D 6S 8H 9D 10S");
+    const mid = hand("2S 2H AS AH 3S 4H 5C 6D 8S 9H 10C JC QD KS 3H 5D 9D");
+    expect(chooseBid(strong, () => 0.5)).toBe(3);
+    expect(chooseBid(weak, () => 0.5)).toBe(0);
+    const wanted = chooseBid(mid, () => 0.5);
+    expect(wanted).toBeGreaterThanOrEqual(1);
+    expect(chooseBid(mid, () => 0.5, wanted)).toBe(0);
+    expect(chooseBid(strong, () => 0.5, 3)).toBe(0);
   });
 });
 
@@ -135,6 +289,31 @@ describe("对局状态机", () => {
     const handIds = new Set(game.players[first].hand.map((c) => c.id));
     const foreign = createDeck().find((c) => !handIds.has(c.id))!;
     expect(game.play(first, [foreign])).toBe("这手牌里有不在手上的牌");
+  });
+
+  it("提示按当前玩家的手牌给出所有可出牌型，不依赖 AI 随机过牌", () => {
+    const game = new DdzGame(seeded(23));
+    game.newRound();
+    const first = game.bidQueue[0];
+    game.bid(first, 3);
+    const leading = game.hints(first);
+    expect(leading.length).toBeGreaterThan(0);
+    // 先手出最小单张，下家跟牌时只能被给出能压过的牌
+    const single = leading.find((combo) => combo.type === "single" && combo.rank === Math.min(...leading.filter((c) => c.type === "single").map((c) => c.rank)));
+    expect(single).toBeDefined();
+    expect(game.play(first, single!.cards)).toBeNull();
+    const next = game.turn;
+    for (const combo of game.hints(next)) expect(beats(combo, game.lastCombo)).toBe(true);
+
+    // 残局：手里全是小牌、上家出了 2，提示应为空
+    const seat = (first + 1) % 3;
+    game.players[seat].hand = hand("3S 4H 5C");
+    game.turn = seat;
+    game.lastCombo = parseCombo(hand("2S"));
+    game.lastPlayer = first;
+    expect(game.hints(seat)).toEqual([]);
+    // 不是自己的回合不给提示
+    expect(game.hints((seat + 1) % 3)).toEqual([]);
   });
 
   it("随机自对局 60 局都能正常结束", () => {

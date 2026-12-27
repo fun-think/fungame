@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { CARDS, LEVELS, MOWER_X, ROWS, START_SUN, laneX, laneZ } from "./config";
 import type {
   Cell,
+  ExplosionEntity,
   FlyingSun,
   GameStatus,
   MowerEntity,
@@ -35,10 +36,13 @@ interface GameStore {
   suns: SunEntity[];
   flights: FlyingSun[];
   mowers: MowerEntity[];
+  explosions: ExplosionEntity[];
   cooldowns: Record<string, number>;
   hovered: Cell | null;
   announcement: { text: string; at: number } | null;
   start: (level?: number) => void;
+  /** 从存档恢复关卡进度（关卡下拉与菜单继续进度） */
+  restoreProgress: (level: number, maxLevel: number) => void;
   pause: () => void;
   resume: () => void;
   select: (id: string | null) => void;
@@ -48,6 +52,8 @@ interface GameStore {
   finishFlight: (id: number) => void;
   addZombie: (zombie: ZombieEntity) => void;
   removeZombies: (ids: number[]) => void;
+  spawnExplosion: (x: number, y: number, z: number, size: number) => void;
+  removeExplosions: (ids: number[]) => void;
   removePlant: (id: number) => void;
   addProjectile: (projectile: ProjectileEntity) => void;
   removeProjectiles: (ids: number[]) => void;
@@ -78,6 +84,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   suns: [],
   flights: [],
   mowers: createMowers(),
+  explosions: [],
   cooldowns: {},
   hovered: null,
   announcement: null,
@@ -100,10 +107,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
       suns: [],
       flights: [],
       mowers: createMowers(),
+      explosions: [],
       cooldowns: {},
       hovered: null,
       announcement: { text: def ? `第 ${index + 1} 关 · ${def.name}` : "准备迎战！", at: 0 },
     });
+  },
+
+  restoreProgress: (level, maxLevel) => {
+    const max = Math.max(0, Math.min(Math.floor(maxLevel), LEVELS.length - 1));
+    const cur = Math.max(0, Math.min(Math.floor(level), max));
+    set({ maxLevel: max, level: cur });
   },
 
   pause: () => {
@@ -180,6 +194,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (ids.length === 0) return;
     const dead = new Set(ids);
     set((state) => ({ zombies: state.zombies.filter((zombie) => !dead.has(zombie.id)) }));
+  },
+
+  spawnExplosion: (x, y, z, size) =>
+    set((state) => ({
+      explosions: [...state.explosions, { id: newId(), x, y, z, size, age: 0 }],
+    })),
+
+  removeExplosions: (ids) => {
+    if (ids.length === 0) return;
+    const dead = new Set(ids);
+    set((state) => ({
+      explosions: state.explosions.filter((explosion) => !dead.has(explosion.id)),
+    }));
   },
 
   removePlant: (id) => set((state) => ({ plants: state.plants.filter((plant) => plant.id !== id) })),

@@ -47,7 +47,8 @@ function extract(scene: THREE.Group): { parts: ModelPart[]; height: number; radi
       geo = flat;
     }
     for (const key of Object.keys(geo.attributes)) {
-      if (key !== "position" && key !== "normal") geo.deleteAttribute(key);
+      // 贴图模型需要保留 uv
+      if (key !== "position" && key !== "normal" && key !== "uv") geo.deleteAttribute(key);
     }
     if (!geo.attributes.normal) geo.computeVertexNormals();
     geo.clearGroups();
@@ -101,6 +102,15 @@ async function loadOne(name: ModelName): Promise<ModelAsset> {
       // Blender exports KHR_materials_emissive_strength; clamp it so the bloom
       // pass glows instead of clipping every accent to solid white.
       mat.emissiveIntensity = Math.min(mat.emissiveIntensity ?? 1, 1.35);
+      // ComfyUI 烘焙贴图模型：压低金属度，并让亮色贴图自发光产生霓虹感
+      mat.metalness = Math.min(mat.metalness ?? 0, 0.18);
+      mat.roughness = Math.max(mat.roughness ?? 0.7, 0.55);
+      if (mat.map && !mat.emissiveMap) {
+        mat.emissiveMap = mat.map;
+        mat.emissive = new THREE.Color("#ffffff");
+        mat.emissiveIntensity = name === "gem" ? 0.6 : 0.28;
+        mat.needsUpdate = true;
+      }
     }
   });
   const { parts, height, radius } = extract(scene);

@@ -21,14 +21,23 @@ import TableVisual from "./TableVisual.tsx";
  */
 export const CAMERA_Y = 2.6 / 1.44;
 
-/** 固定正俯视相机：up 取 -Z，否则视线与默认 up 平行会让 lookAt 退化 */
+/** 固定正俯视相机：up 取 -Z（横屏）或 +X（竖屏），否则视线与默认 up 平行会让 lookAt 退化 */
 function TopCamera() {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   useEffect(() => {
-    camera.up.set(0, 0, -1);
-    camera.position.set(0, CAMERA_Y, 0);
+    const aspect = size.width / Math.max(1, size.height);
+    const portrait = aspect < 0.85;
+    // 竖屏时把球桌长边竖过来，并按屏幕比例拉远相机，保证整张球桌（2.6 × 1.44）完整可见
+    camera.up.set(portrait ? 1 : 0, 0, portrait ? 0 : -1);
+    const tanHalf = Math.tan((50 * Math.PI) / 360);
+    const visibleHeight = portrait
+      ? Math.max(2.86, 1.72 / aspect)
+      : Math.max(1.72, 2.86 / aspect);
+    const distance = visibleHeight / (2 * tanHalf);
+    camera.position.set(0, distance, 0);
     camera.lookAt(0, 0, 0);
-  }, [camera]);
+    camera.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
   return null;
 }
 

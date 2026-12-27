@@ -6,10 +6,12 @@ import { PIG_HP, STAGE_Z } from "../game/constants";
 import type { PigDef } from "../game/levels";
 import { impactDamage } from "../game/impact";
 import { useGame } from "../game/store";
-import { useModel } from "./GltfModel";
+import { useClip, useModel } from "./GltfModel";
 
-const BASE_COLOR = new Color("#b57446");
-const HURT_COLOR = new Color("#7a2f24");
+const PIG_URL = asset("/models/pig.glb");
+// 材质颜色会和贴图相乘：白色为原色，受伤后整体压暗泛红
+const BASE_COLOR = new Color("#ffffff");
+const HURT_COLOR = new Color("#9c4a3a");
 
 export function Pig({ def }: { def: PigDef }) {
   const hp = useRef(PIG_HP);
@@ -38,7 +40,9 @@ export function Pig({ def }: { def: PigDef }) {
     () => BASE_COLOR.clone().lerp(HURT_COLOR, Math.min(1, damage) * 0.8),
     [damage]
   );
-  const model = useModel(asset("/models/pig.glb"), true);
+  const model = useModel(PIG_URL, true);
+  // 野猪自带骨骼与 idle 呼吸动画
+  useClip(model, PIG_URL, "idle", 1);
 
   useEffect(() => {
     model.traverse((child) => {
@@ -46,9 +50,7 @@ export function Pig({ def }: { def: PigDef }) {
       if (!mesh.isMesh) return;
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const material of materials) {
-        if (material.name.includes("Pig_Skin") || material.name.includes("Pig_Ear")) {
-          (material as MeshStandardMaterial).color.copy(color);
-        }
+        (material as MeshStandardMaterial).color.copy(color);
       }
     });
   }, [color, model]);
@@ -71,6 +73,7 @@ export function Pig({ def }: { def: PigDef }) {
         restitution={0.12}
         onContactForce={handleForce}
       />
+      {/* 野猪正面朝向屏幕（模型本身正面朝 +Z） */}
       <group scale={def.r}>
         <primitive object={model} />
       </group>

@@ -18,7 +18,7 @@ export function BulletSystem() {
   const material = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: "#b5fbff",
+        color: "#ffe4ad",
         transparent: true,
         opacity: 0.95,
         blending: THREE.AdditiveBlending,
@@ -68,6 +68,7 @@ export function BulletSystem() {
         const mesh = new THREE.Mesh(geometry, material);
         mesh.position.copy(bullet.pos);
         mesh.quaternion.setFromUnitVectors(vec.axis, bullet.dir);
+        mesh.userData.camExcludeCollision = true;
         scene.add(mesh);
         bullet.mesh = mesh;
       }
@@ -121,7 +122,7 @@ export function BulletSystem() {
       }
 
       if (wallHit) {
-        spawnEffect("explosion", wallHit.point, wallHit.point, "#4fd7ff", 0.5);
+        spawnEffect("explosion", wallHit.point, wallHit.point, "#ffcf9a", 0.5);
         drop(bullet);
         removeBullet(i);
         continue;

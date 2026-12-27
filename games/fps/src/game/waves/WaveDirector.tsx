@@ -9,8 +9,12 @@ import { WAVE_FLOW } from "../config/gameplay";
 import {
   FINAL_WAVE,
   WAVES,
+  buildWaveQueue,
   waveDamageMultiplier,
   waveHealthMultiplier,
+  waveInitialBatch,
+  waveMaxAlive,
+  waveSpawnInterval,
 } from "../config/waves";
 import { BossEncounter } from "../bosses/BossEncounter";
 import { EnemyManager } from "../enemies/EnemyManager";
@@ -31,15 +35,6 @@ interface WaveRuntime {
   nextSpawnAt: number;
   boss: BossKind | null;
   bossDefeated: boolean;
-}
-
-function shuffled<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
 }
 
 export function WaveDirector() {
@@ -117,17 +112,13 @@ export function WaveDirector() {
   const startWave = (waveNumber: number): void => {
     const config = WAVES[waveNumber - 1];
     if (!config) return;
-    const queue: EnemyKind[] = [];
-    for (const group of config.enemies) {
-      for (let i = 0; i < group.count; i++) queue.push(group.kind);
-    }
     runtime.current = {
       wave: waveNumber,
-      queue: shuffled(queue),
+      queue: buildWaveQueue(waveNumber),
       active: true,
       intermissionActive: false,
       intermissionUntil: 0,
-      nextSpawnAt: gameClock.elapsed + WAVE_FLOW.spawnInterval,
+      nextSpawnAt: gameClock.elapsed + waveSpawnInterval(waveNumber),
       boss: config.boss,
       bossDefeated: false,
     };
@@ -152,7 +143,8 @@ export function WaveDirector() {
       const bossName = config.boss === "foreman" ? "重装工头" : "熔炉守卫";
       store.announce(`警告：${bossName} 正在进入仓库`);
     }
-    const initial = Math.min(WAVE_FLOW.initialBatch, runtime.current.queue.length);
+    // 开场只出少量敌人，其余按出怪间隔陆续进场（间隔与同时存活上限随波次逐波提高）
+    const initial = Math.min(waveInitialBatch(waveNumber), runtime.current.queue.length);
     for (let i = 0; i < initial; i++) {
       const kind = runtime.current.queue.shift();
       if (!kind) break;
@@ -243,16 +235,17 @@ export function WaveDirector() {
     if (!runtime.current.active) return;
 
     const alive = manager.getAliveCount();
+    const wave = runtime.current.wave;
     if (
       runtime.current.queue.length > 0 &&
-      alive < WAVE_FLOW.maxWaveEnemies &&
+      alive < waveMaxAlive(wave) &&
       now >= runtime.current.nextSpawnAt
     ) {
       const kind = runtime.current.queue.shift();
-      if (kind && !spawnOne(kind, "wave", runtime.current.wave)) {
+      if (kind && !spawnOne(kind, "wave", wave)) {
         runtime.current.queue.unshift(kind);
       }
-      runtime.current.nextSpawnAt = now + WAVE_FLOW.spawnInterval;
+      runtime.current.nextSpawnAt = now + waveSpawnInterval(wave);
     }
 
     const remaining = runtime.current.queue.length + manager.getAliveCount();

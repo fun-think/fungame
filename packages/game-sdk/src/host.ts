@@ -27,6 +27,8 @@ export interface GameHost {
   pause(): void;
   resume(): void;
   restart(): void;
+  /** 进入下一关（仅支持关卡推进的游戏响应） */
+  nextLevel(): void;
   setMute(muted: boolean): void;
   restore(data: unknown): void;
   destroy(): void;
@@ -114,6 +116,7 @@ export function createGameHost(
     pause: () => sendCommand({ type: "pause" }),
     resume: () => sendCommand({ type: "resume" }),
     restart: () => sendCommand({ type: "restart" }),
+    nextLevel: () => sendCommand({ type: "nextLevel" }),
     setMute: (muted) => sendCommand({ type: "setMute", muted }),
     restore: (data) => sendCommand({ type: "restore", data }),
     destroy() {

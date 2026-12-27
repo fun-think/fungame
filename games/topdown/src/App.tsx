@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { GameCanvas, type GameAssets } from "./scene/GameCanvas";
 import { Hud } from "./ui/Hud";
-import { LevelUp } from "./ui/LevelUp";
+import { UpgradeDock } from "./ui/UpgradeDock";
 import { GameOverScreen, PauseScreen, TitleScreen } from "./ui/Screens";
 import { TouchControls } from "./ui/TouchControls";
 import { useGame } from "./game/store";
@@ -27,7 +27,7 @@ export default function App({ assets }: { assets: GameAssets }) {
         else if (game.phase === "paused") game.resume();
         return;
       }
-      if (game.phase === "levelup" && /^Digit[1-3]$/.test(e.code)) {
+      if (game.phase === "playing" && game.offers.length > 0 && /^Digit[1-3]$/.test(e.code)) {
         game.choose(Number(e.code.slice(5)) - 1);
         return;
       }
@@ -49,6 +49,15 @@ export default function App({ assets }: { assets: GameAssets }) {
     return () => window.removeEventListener("pointerdown", unlock);
   }, []);
 
+  // 切到后台自动暂停，避免手机切应用时被围殴
+  useEffect(() => {
+    const onVis = () => {
+      if (document.hidden) useGame.getState().pause();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
   return (
     <div className="app">
       <GameCanvas assets={assets} />
@@ -57,7 +66,7 @@ export default function App({ assets }: { assets: GameAssets }) {
       <Hud />
       <TouchControls />
       {phase === "title" && <TitleScreen />}
-      {phase === "levelup" && <LevelUp offers={offers} />}
+      {offers.length > 0 && (phase === "playing" || phase === "paused") && <UpgradeDock />}
       {phase === "paused" && <PauseScreen />}
       {(phase === "gameover" || phase === "victory") && <GameOverScreen />}
     </div>

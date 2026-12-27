@@ -3,4 +3,3 @@ dist/
 .vite*.log
 *.local
 .DS_Store
-assets-src/

@@ -26,13 +26,17 @@ export function BoltField() {
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   useFrame(() => {
+    const evolved = (world.weapons.bolts ?? 0) >= 6;
+    const mat = mesh.material as THREE.MeshBasicMaterial;
+    mat.color.set(evolved ? "#f2ffc4" : "#a8ffcc");
+    const s = evolved ? 1.28 : 1;
     let n = 0;
     for (let i = 0; i < world.bolts.length; i++) {
       const b = world.bolts[i];
       if (!b.alive || n >= CAPACITY) continue;
       dummy.position.set(b.x, 0.85, b.z);
       dummy.rotation.set(0, Math.atan2(b.vx, b.vz), 0);
-      dummy.scale.set(1, 1, 1);
+      dummy.scale.set(s, s, s);
       dummy.updateMatrix();
       mesh.setMatrixAt(n, dummy.matrix);
       n++;

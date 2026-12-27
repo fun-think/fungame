@@ -1,7 +1,11 @@
 import { Canvas } from "@react-three/fiber";
 import { ACESFilmicToneMapping } from "three";
 import { useEffect, useRef, useState } from "react";
+import { installTouchControls, isTouchDevice } from "@fungame/game-sdk";
 import { audio } from "./game/audio";
+import { preloadModelLibrary } from "./game/assets/library";
+import { preloadVfxTextures } from "./game/assets/vfxTextures";
+import { preloadWorldTextures } from "./game/assets/worldTextures";
 import { GameScene } from "./game/GameScene";
 import { installDebugApi } from "./game/debug";
 import { inputState, InputManager } from "./game/input";
@@ -20,6 +24,47 @@ export default function App() {
 
   useEffect(() => {
     installDebugApi();
+    // 预加载 ComfyUI + Blender 产出的枪械 / 子弹 / 敌人 GLB 模型与骨骼动画
+    preloadModelLibrary();
+    // 预加载 ComfyUI 生成的枪口焰 / 曳光 / 弹着火星 / 烟尘 / 弹孔贴花
+    preloadVfxTextures();
+    // 预加载 ComfyUI 生成并后处理的仓库 PBR 表面贴图（地面 / 墙面 / 集装箱 / 卷帘门 / 厂房窗等）
+    preloadWorldTextures();
+  }, []);
+
+  /* 触屏设备：左侧虚拟摇杆移动、拖动屏幕右侧转向、右下角动作按键（写入 inputState 的虚拟输入通道） */
+  useEffect(() => {
+    const handle = installTouchControls({
+      joystick: {
+        onAxis: (x, y) => inputState.setVirtualMove(-y, x),
+      },
+      onLook: (dx, dy) => inputState.virtualLook(dx * 2.4, dy * 2.4),
+      dispatchKey: (code, down) => {
+        if (down) inputState.virtualKeyDown(code);
+        else inputState.virtualKeyUp(code);
+      },
+      buttons: [
+        { label: "冲刺", key: "ShiftLeft", size: "sm" },
+        { label: "换弹", key: "KeyR", size: "sm" },
+        { label: "跳", key: "Space" },
+        { label: "切枪", size: "sm", onDown: () => inputState.wheel(1) },
+        {
+          label: "瞄准",
+          size: "md",
+          onDown: () => inputState.virtualMouseDown(2),
+          onUp: () => inputState.virtualMouseUp(2),
+        },
+        {
+          label: "开火",
+          size: "lg",
+          primary: true,
+          onDown: () => inputState.virtualMouseDown(0),
+          onUp: () => inputState.virtualMouseUp(0),
+        },
+      ],
+      hint: "左侧移动 · 右侧滑动转向 · 开火 / 瞄准",
+    });
+    return () => handle?.destroy();
   }, []);
 
   useEffect(() => {
@@ -96,10 +141,13 @@ export default function App() {
     }
     setLockError(null);
     void audio.init().then(() => audio.setMasterVolume(useGameStore.getState().settings.masterVolume));
-    const locked = await manager.requestLock();
-    if (!locked) {
-      setLockError("鼠标锁定失败。请点击画面后重试，或检查浏览器是否允许 Pointer Lock。");
-      return;
+    // 触屏设备不支持 Pointer Lock：直接进入游戏，由虚拟摇杆 / 触控视角接管输入
+    if (!isTouchDevice()) {
+      const locked = await manager.requestLock();
+      if (!locked) {
+        setLockError("鼠标锁定失败。请点击画面后重试，或检查浏览器是否允许 Pointer Lock。");
+        return;
+      }
     }
     if (mode === "resume") {
       useGameStore.getState().resume();
@@ -128,7 +176,7 @@ export default function App() {
             gl.toneMappingExposure = 1.35;
           }}
         >
-          {phase !== "title" && <GameScene key={runId} />}
+          <GameScene key={runId} />
         </Canvas>
       </div>
       <HUD />

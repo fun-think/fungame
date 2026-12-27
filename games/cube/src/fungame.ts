@@ -6,6 +6,8 @@ import type { PlayState } from "@fungame/shared-types";
  * 这里用低层 bridge 暴露同步函数，由 App 在状态变化时调用。
  */
 export const bridge = createGameBridge("cube");
+// 通知宿主已就绪（否则大厅会一直停留在加载遮罩）
+bridge.ready();
 
 type CubePhase = "idle" | "playing" | "solved";
 

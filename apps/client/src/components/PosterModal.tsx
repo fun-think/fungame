@@ -92,7 +92,14 @@ export function PosterModal({ opened, onClose, data }: PosterModalProps) {
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t("poster.title")} centered size="lg">
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={t("poster.title")}
+      centered
+      size="lg"
+      styles={{ content: { maxHeight: "92dvh", overflowY: "auto" } }}
+    >
       <Stack gap="md" align="center">
         {loading && (
           <Center h={420}>

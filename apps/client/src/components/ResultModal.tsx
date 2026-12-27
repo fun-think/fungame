@@ -7,6 +7,7 @@ import {
   IconGift,
   IconMoodSad,
   IconPhoto,
+  IconPlayerTrackNext,
   IconRefresh,
   IconShare3,
   IconSparkles,
@@ -27,6 +28,10 @@ export interface PlayResult {
   rank: number | null;
   baseCoins: number;
   bonusCoins: number;
+  /** 本局是否通关（关卡类游戏上报 extra.won=1） */
+  won?: boolean;
+  /** 是否还有下一关（extra.hasNext=1） */
+  hasNext?: boolean;
 }
 
 interface ResultModalProps {
@@ -35,6 +40,8 @@ interface ResultModalProps {
   result: PlayResult | null;
   onClose: () => void;
   onReplay: () => void;
+  /** 通关且存在下一关时：直接进入下一关继续游戏 */
+  onNextLevel?: () => void;
   onDetail: () => void;
   onPoster: () => void;
   onShare: () => void;
@@ -48,6 +55,7 @@ export function ResultModal({
   result,
   onClose,
   onReplay,
+  onNextLevel,
   onDetail,
   onPoster,
   onShare,
@@ -75,7 +83,14 @@ export function ResultModal({
   };
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t("result.title", { title: game.title })} centered size="md">
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={t("result.title", { title: game.title })}
+      centered
+      size="md"
+      styles={{ content: { maxHeight: "92dvh", overflowY: "auto" } }}
+    >
       {result && (
         <Stack gap="md" align="center" py="xs">
           {hasScore ? (
@@ -144,6 +159,19 @@ export function ResultModal({
               onClick={handleDouble}
             >
               {t("result.doubleCta")}
+            </Button>
+          )}
+
+          {result.won && result.hasNext && onNextLevel && (
+            <Button
+              fullWidth
+              size="md"
+              variant="gradient"
+              gradient={{ from: "violet", to: "cyan", deg: 90 }}
+              leftSection={<IconPlayerTrackNext size={18} />}
+              onClick={onNextLevel}
+            >
+              {t("result.nextLevel")}
             </Button>
           )}
 

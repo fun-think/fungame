@@ -13,7 +13,13 @@ export type SfxName =
   | "death"
   | "victory"
   | "ui"
-  | "boss";
+  | "boss"
+  | "combo"
+  | "frenzy"
+  | "chest"
+  | "evolve"
+  | "enrage"
+  | "vacuum";
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -144,6 +150,31 @@ export function playSfx(name: SfxName): void {
       break;
     case "ui":
       tone(660, 880, 0.06, "triangle", 0.04);
+      break;
+    case "combo":
+      // 连杀里程碑：清脆上扬的双音
+      tone(880, 1320, 0.1, "triangle", 0.045);
+      tone(1320, 1760, 0.12, "triangle", 0.035, 0.06);
+      break;
+    case "frenzy":
+      // 狂暴启动：上行琶音 + 冲击
+      [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, f * 1.01, 0.18, "sawtooth", 0.04, i * 0.05));
+      noise(0.35, 0.06, 1600);
+      break;
+    case "chest":
+      [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.2, "triangle", 0.05, i * 0.06));
+      break;
+    case "evolve":
+      [392, 523, 659, 784, 1046, 1568].forEach((f, i) => tone(f, f * 1.02, 0.3, "sawtooth", 0.045, i * 0.06));
+      noise(0.5, 0.07, 1200);
+      break;
+    case "enrage":
+      tone(140, 70, 0.7, "sawtooth", 0.1);
+      noise(0.6, 0.08, 500);
+      break;
+    case "vacuum":
+      tone(280, 1200, 0.22, "sine", 0.04);
+      tone(420, 1600, 0.22, "triangle", 0.025, 0.04);
       break;
   }
 }

@@ -2,11 +2,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useGameStore } from "../store/gameStore";
-import { ARENA_HALF, pointInObstacles, resolveCircleAgainstObstacles, SPAWN_POINTS } from "./arenaData";
+import {
+  ARENA_HALF,
+  findPath,
+  hasClearWalk,
+  hasLineOfSight,
+  pointInObstacles,
+  resolveCircleAgainstObstacles,
+  SPAWN_POINTS,
+  type NavPoint,
+} from "./arenaData";
 import { combat, type EnemyRuntime, type EnemyType } from "./combat";
 import { spawnEffect } from "./effects";
 import { sfx } from "./audio";
-import { createAvatarController, Mannequin, type AvatarController } from "./Mannequin";
+import { createAvatarController, Mannequin, VARIANT_SCALE, type AvatarController } from "./Mannequin";
 import { rumble } from "./rumble";
 import { spawnPickup } from "./pickups";
 
@@ -74,6 +83,36 @@ interface EnemyState extends EnemyRuntime {
   dodgeX: number;
   dodgeZ: number;
   avatar: AvatarController;
+  /** 寻路：绕墙、穿门用的路点队列 */
+  path: NavPoint[];
+  pathIndex: number;
+  repathT: number;
+  pathTargetX: number;
+  pathTargetZ: number;
+}
+
+/** 返回敌人下一步要去的路点；能直接走到玩家时返回 null（走直线） */
+function nextWaypoint(enemy: EnemyState, px: number, pz: number, dt: number): NavPoint | null {
+  if (hasClearWalk(enemy.pos.x, enemy.pos.z, px, pz, 0.4)) {
+    enemy.path = [];
+    enemy.pathIndex = 0;
+    return null;
+  }
+  enemy.repathT -= dt;
+  const targetMoved = Math.hypot(px - enemy.pathTargetX, pz - enemy.pathTargetZ);
+  if (enemy.path.length === 0 || enemy.repathT <= 0 || targetMoved > 1.6) {
+    enemy.path = findPath(enemy.pos.x, enemy.pos.z, px, pz);
+    enemy.pathIndex = 0;
+    enemy.repathT = 0.7 + Math.random() * 0.4;
+    enemy.pathTargetX = px;
+    enemy.pathTargetZ = pz;
+  }
+  while (enemy.pathIndex < enemy.path.length - 1) {
+    const wp = enemy.path[enemy.pathIndex];
+    if (Math.hypot(wp.x - enemy.pos.x, wp.z - enemy.pos.z) < 0.65) enemy.pathIndex += 1;
+    else break;
+  }
+  return enemy.path[enemy.pathIndex] ?? null;
 }
 
 interface Projectile {
@@ -180,6 +219,8 @@ export function Enemies() {
     const mesh = new THREE.Mesh(projectileGeo, material);
     mesh.position.copy(from);
     mesh.scale.setScalar(type === "mage" ? 1.9 : type === "archer" ? 0.8 : 1);
+    // 抛射物不参与 ecctrl 跟随相机的防穿墙射线检测
+    mesh.userData.camExcludeCollision = true;
     scene.add(mesh);
     projectileRef.current.push({
       pos: from.clone(),
@@ -250,6 +291,21 @@ export function Enemies() {
       const dirX = dx / distance;
       const dirZ = dz / distance;
 
+      const moveTowardPlayer = (speed: number): void => {
+        const waypoint = nextWaypoint(enemy, combat.playerPos.x, combat.playerPos.z, dt);
+        let mx = dirX;
+        let mz = dirZ;
+        if (waypoint) {
+          const wx = waypoint.x - enemy.pos.x;
+          const wz = waypoint.z - enemy.pos.z;
+          const wd = Math.hypot(wx, wz) || 1;
+          mx = wx / wd;
+          mz = wz / wd;
+        }
+        enemy.pos.x += mx * speed * dt;
+        enemy.pos.z += mz * speed * dt;
+      };
+
       enemy.attackCd -= dt;
       let moving = false;
 
@@ -277,9 +333,9 @@ export function Enemies() {
           enemy.dodgeZ = dirX * side;
           enemy.avatar.oneShot = side > 0 ? "Dodge_Right" : "Dodge_Left";
           enemy.avatar.oneShotId += 1;
-        } else if (distance > def.meleeRange) {
-          enemy.pos.x += dirX * def.speed * dt;
-          enemy.pos.z += dirZ * def.speed * dt;
+        } else if (distance > def.meleeRange || combat.playerPos.y > 1.2) {
+          // 玩家在二楼时近战够不到，只会贴近到楼梯下方
+          moveTowardPlayer(def.speed);
           moving = true;
         } else if (enemy.attackCd <= 0) {
           enemy.attackCd = def.cooldown;
@@ -295,9 +351,10 @@ export function Enemies() {
           spawnEffect("impact", combat.playerChest, combat.playerChest, "#ff3355", 0.25);
         }
       } else {
-        if (distance > def.keepRange) {
-          enemy.pos.x += dirX * def.speed * dt;
-          enemy.pos.z += dirZ * def.speed * dt;
+        const los = hasLineOfSight(enemy.pos.x, enemy.pos.z, combat.playerPos.x, combat.playerPos.z);
+        if (distance > def.keepRange || !los) {
+          // 隔着墙 / 距离太远：沿 A* 路点绕过门洞与掩体接近玩家
+          moveTowardPlayer(def.speed);
           moving = true;
         } else if (distance < def.keepRange - 3.5) {
           enemy.pos.x -= dirX * def.speed * 0.85 * dt;
@@ -308,7 +365,7 @@ export function Enemies() {
           enemy.pos.z += dirX * def.speed * 0.55 * dt;
           moving = true;
         }
-        if (enemy.attackCd <= 0 && distance < 26) {
+        if (enemy.attackCd <= 0 && distance < 26 && los) {
           enemy.attackCd = def.cooldown;
           enemy.avatar.oneShot = SHOOT_CLIPS[enemy.type];
           enemy.avatar.oneShotId += 1;
@@ -401,7 +458,7 @@ export function Enemies() {
   });
 
   return (
-    <group>
+    <group userData={{ camExcludeCollision: true }}>
       {list.map((enemy) => (
         <EnemyView key={enemy.id} state={enemy} />
       ))}
@@ -419,13 +476,14 @@ function EnemyView({ state }: { state: EnemyState }) {
         state.group = group;
       }}
       position={[state.pos.x, state.pos.y, state.pos.z]}
-      userData={{ enemyId: state.id }}
+      userData={{ enemyId: state.id, camExcludeCollision: true }}
     >
       <Mannequin
+        variant={state.type === "grunt" ? "brute" : state.type}
         rig={medium ? "medium" : "large"}
         controller={controller}
         tint={TINTS[state.type]}
-        scale={medium ? 0.82 : 0.5}
+        scale={medium ? 0.82 * VARIANT_SCALE[state.type === "grunt" ? "brute" : state.type] : 0.5}
       />
     </group>
   );
@@ -472,6 +530,11 @@ function createEnemy(type: EnemyType, x: number, z: number): EnemyState {
     dodgeX: 0,
     dodgeZ: 0,
     avatar,
+    path: [],
+    pathIndex: 0,
+    repathT: 0,
+    pathTargetX: x,
+    pathTargetZ: z,
     takeDamage: () => {},
   };
   nextEnemyId += 1;

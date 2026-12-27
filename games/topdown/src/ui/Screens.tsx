@@ -9,6 +9,7 @@ function start(): void {
 
 export function TitleScreen() {
   const best = useGame((s) => s.best);
+  const bestCombo = useGame((s) => s.bestCombo);
   return (
     <div className="screen title-screen">
       <div className="title-badge">TOP-DOWN HORDE SURVIVAL</div>
@@ -17,8 +18,13 @@ export function TitleScreen() {
       </h1>
       <div className="title-cn">霓 虹 割 草</div>
       <p className="title-sub">
-        在霓虹废土撑过 5 分钟。拾取数据碎片升级武器，撕开无尽的机械兽潮。
+        在霓虹废土撑过 5 分钟。拾取数据碎片升级武器，连续击杀进入狂暴，满级武器搭配被动可超载进化。
       </p>
+      <div className="title-feats">
+        <span>连杀加成 · 狂暴模式</span>
+        <span>精英必掉升级宝箱</span>
+        <span>满级武器 + 3 级被动 = 超载进化</span>
+      </div>
       <button className="cta" onClick={start}>
         开始生存 <span className="cta-key">ENTER</span>
       </button>
@@ -41,13 +47,16 @@ export function TitleScreen() {
           <em>选择升级</em>
         </div>
       </div>
-      <div className="title-meta">最高分 {best.toLocaleString()} · 建议佩戴耳机</div>
+      <div className="title-meta">
+        最高分 {best.toLocaleString()} · 最高连杀 {bestCombo} · 建议佩戴耳机
+      </div>
     </div>
   );
 }
 
 export function GameOverScreen() {
-  const { phase, time, kills, level, lastScore, best, isNewBest, toTitle } = useGame();
+  const { phase, time, kills, level, maxCombo, lastScore, best, bestCombo, isNewBest, isNewCombo, toTitle } =
+    useGame();
   const win = phase === "victory";
   return (
     <div className="screen end-screen">
@@ -63,6 +72,10 @@ export function GameOverScreen() {
           <strong>{kills}</strong>
         </div>
         <div>
+          <span>最高连杀</span>
+          <strong>{maxCombo}</strong>
+        </div>
+        <div>
           <span>等级</span>
           <strong>{level}</strong>
         </div>
@@ -71,8 +84,13 @@ export function GameOverScreen() {
           <strong>{lastScore.toLocaleString()}</strong>
         </div>
       </div>
-      {isNewBest && <div className="new-best">新纪录</div>}
-      <div className="end-best">最高分 {best.toLocaleString()}</div>
+      <div className="end-badges">
+        {isNewBest && <div className="new-best">新纪录</div>}
+        {isNewCombo && <div className="new-best combo-badge">连杀新纪录</div>}
+      </div>
+      <div className="end-best">
+        最高分 {best.toLocaleString()} · 最高连杀 {bestCombo}
+      </div>
       <div className="end-actions">
         <button className="cta" onClick={start}>
           再来一局
@@ -88,6 +106,7 @@ export function GameOverScreen() {
 export function PauseScreen() {
   const resume = useGame((s) => s.resume);
   const toTitle = useGame((s) => s.toTitle);
+  const startRun = useGame((s) => s.startRun);
   return (
     <div className="overlay paused">
       <div className="overlay-inner narrow">
@@ -96,6 +115,15 @@ export function PauseScreen() {
         <div className="end-actions">
           <button className="cta" onClick={resume}>
             继续 <span className="cta-key">ESC</span>
+          </button>
+          <button
+            className="ghost-cta"
+            onClick={() => {
+              initAudio();
+              startRun();
+            }}
+          >
+            重新开始
           </button>
           <button className="ghost-cta" onClick={toTitle}>
             放弃本局

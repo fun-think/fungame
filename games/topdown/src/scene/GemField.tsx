@@ -47,7 +47,8 @@ export function GemField({ asset }: { asset: ModelAsset }) {
       const g = world.gems[i];
       if (!g.alive) continue;
       const fade = g.life < 3 ? Math.max(0.05, g.life / 3) : 1;
-      const bob = 0.16 + Math.sin(t * 3 + g.phase) * 0.07;
+      // 新模型高约 0.92，抬高一点让它悬浮在地面之上
+      const bob = 0.42 + Math.sin(t * 3 + g.phase) * 0.07;
       if (g.kind === "heal") {
         if (h >= 64) continue;
         dummy.position.set(g.x, 0.34 + bob, g.z);
@@ -59,7 +60,7 @@ export function GemField({ asset }: { asset: ModelAsset }) {
         continue;
       }
       if (n >= CAPACITY) continue;
-      const s = (0.68 + Math.sin(t * 4 + g.phase) * 0.05) * fade;
+      const s = (0.66 + Math.sin(t * 4 + g.phase) * 0.05) * fade;
       dummy.position.set(g.x, bob, g.z);
       dummy.rotation.set(0, t * 2.2 + g.phase, 0);
       dummy.scale.set(s, s, s);

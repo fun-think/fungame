@@ -242,7 +242,7 @@ canvas {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  max-width: 46vw;
+  max-width: min(46vw, calc(50vw - 270px));
   z-index: 4;
   pointer-events: none;
 }
@@ -415,52 +415,116 @@ canvas {
   color: var(--muted);
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+/* --------------------------------------------------------- upgrade dock */
+/* 参考 zombie 的种子栏：升级卡片不弹窗，挂在底部居中，带倒计时进度与冷却退去动画 */
+.upgrade-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(520px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: dock-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
-.card {
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.upg-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+.upg-kicker {
+  color: var(--cyan);
+  text-shadow: 0 0 16px rgba(63, 233, 255, 0.6);
+}
+
+.upg-count {
+  min-width: 46px;
+  color: #fff7d6;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-align: right;
+  text-shadow: 0 0 14px rgba(255, 210, 87, 0.55);
+}
+
+.upg-cards {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid rgba(140, 205, 255, 0.22);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(10, 18, 36, 0.9), rgba(5, 9, 18, 0.94));
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(9px);
+  pointer-events: auto;
+}
+
+.upg-card {
   position: relative;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 22px 20px 18px;
-  min-height: 250px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  gap: 3px;
+  min-width: 0;
+  max-width: 196px;
+  min-height: 116px;
+  padding: 10px 11px 8px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
   border-top: 3px solid var(--accent);
+  border-radius: 11px;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 45%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 52%),
     linear-gradient(180deg, rgba(12, 20, 38, 0.94), rgba(6, 9, 18, 0.96));
   color: var(--text);
   font-family: var(--font);
   text-align: left;
   cursor: pointer;
   transition:
-    transform 0.16s ease,
-    box-shadow 0.16s ease,
-    border-color 0.16s ease;
-  box-shadow: 0 12px 40px -20px var(--accent);
-  animation: card-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    border-color 0.14s ease;
+  box-shadow: 0 10px 28px -18px var(--accent);
+  animation: upg-card-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
 }
 
-.card:nth-child(1) {
-  animation-delay: 0.03s;
+.upg-card:nth-child(1) {
+  animation-delay: 0.02s;
 }
-.card:nth-child(2) {
-  animation-delay: 0.09s;
+.upg-card:nth-child(2) {
+  animation-delay: 0.07s;
 }
-.card:nth-child(3) {
-  animation-delay: 0.15s;
+.upg-card:nth-child(3) {
+  animation-delay: 0.12s;
 }
 
-@keyframes card-in {
+@keyframes upg-card-in {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.97);
+    transform: translateY(14px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -468,54 +532,155 @@ canvas {
   }
 }
 
-.card:hover {
-  transform: translateY(-6px);
+.upg-card:hover {
+  transform: translateY(-4px);
   border-color: var(--accent);
-  box-shadow: 0 22px 60px -24px var(--accent);
+  box-shadow: 0 16px 40px -20px var(--accent);
 }
 
-.card-key {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  font-size: 10px;
-  color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 2px 6px;
+.upg-card:active {
+  transform: translateY(-1px) scale(0.98);
 }
 
-.card-icon {
-  font-size: 30px;
+.upg-card > span {
+  position: relative;
+  z-index: 2;
+}
+
+.upg-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+}
+
+.upg-icon {
+  flex: none;
+  font-size: 20px;
   line-height: 1;
   color: var(--accent);
-  text-shadow: 0 0 22px var(--accent);
+  text-shadow: 0 0 16px var(--accent);
 }
 
-.card-tag {
-  font-size: 9px;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--accent) 80%, white);
-}
-
-.card-name {
-  font-size: 21px;
+.upg-name {
+  overflow: hidden;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.card-desc {
-  font-size: 12.5px;
-  line-height: 1.65;
-  color: #b9cfe6;
-}
-
-.card-level {
-  margin-top: auto;
-  font-size: 10px;
+.upg-tag {
+  font-size: 8.5px;
   letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent) 78%, white);
+}
+
+.upg-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #b9cfe6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.upg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.upg-level {
+  overflow: hidden;
+  font-size: 9px;
+  letter-spacing: 0.1em;
   color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.upg-key {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid rgba(160, 210, 255, 0.28);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: rgba(10, 18, 32, 0.85);
+  color: #cfe6ff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* 冷却遮罩：底部锚定，随时间向上退去（对齐 zombie 的 seed-cool） */
+.upg-card > .upg-cool {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(4, 8, 18, 0.18), rgba(4, 8, 18, 0.6));
+  pointer-events: none;
+  animation: upg-drain var(--offer-time, 8s) linear forwards;
+}
+
+@keyframes upg-drain {
+  from {
+    height: 100%;
+  }
+  to {
+    height: 0%;
+  }
+}
+
+.upg-bar {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6);
+}
+
+.upg-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  box-shadow: 0 0 12px rgba(63, 233, 255, 0.7);
+  animation: upg-timer var(--offer-time, 8s) linear forwards;
+}
+
+@keyframes upg-timer {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+.upgrade-dock.is-paused .upg-cool,
+.upgrade-dock.is-paused .upg-bar-fill {
+  animation-play-state: paused;
+}
+
+.upg-hint {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #86a0c0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
 }
 
 /* --------------------------------------------------------------- title */
@@ -697,8 +862,8 @@ canvas {
 
 .end-stats {
   display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 44px;
+  grid-template-columns: repeat(5, auto);
+  gap: 34px;
   margin: 36px 0 10px;
 }
 
@@ -926,43 +1091,351 @@ canvas {
   font-size: 12px;
 }
 
+/* 装配坞打开时，窄屏下把左下角装备栏暂时收起，避免和底部卡片重叠 */
+@media (max-width: 1100px) {
+  .loadout.tucked {
+    display: none;
+  }
+}
+
 @media (max-width: 860px) {
   .hud {
     grid-template-columns: 1fr auto;
-    padding: 14px;
+    align-content: start;
+    align-items: start;
+    gap: 8px 10px;
+    padding: max(12px, env(safe-area-inset-top, 0px)) 14px 14px;
+  }
+  .hud-left {
+    max-width: none;
+    width: 100%;
   }
   .hud-center {
     grid-column: 1 / -1;
     order: -1;
+    min-width: 0;
+  }
+  .hud-right {
+    gap: 12px;
+  }
+  .stat-num {
+    font-size: 20px;
   }
   .timer {
     font-size: 30px;
   }
   .loadout {
     left: 14px;
-    bottom: 14px;
-    max-width: 68vw;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 28px);
   }
   .footer-hud {
-    right: 14px;
-    bottom: 14px;
+    display: none;
   }
   .controls-hint {
     display: none;
   }
-  .cards {
-    grid-template-columns: 1fr;
-    max-height: 62vh;
-    overflow-y: auto;
+  /* 手机端装配坞压缩成低矮横排，贴在摇杆与冲刺键下方的底部缝隙里 */
+  .upgrade-dock {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+    width: calc(100vw - 16px);
   }
-  .card {
-    min-height: 0;
+  .upg-head,
+  .upg-hint {
+    display: none;
+  }
+  .upg-cards {
+    gap: 4px;
+    padding: 4px;
+    border-radius: 11px;
+  }
+  .upg-card {
+    gap: 1px;
+    min-height: 76px;
+    padding: 6px 6px 5px;
+    border-radius: 8px;
+  }
+  .upg-main {
+    gap: 4px;
+  }
+  .upg-icon {
+    font-size: 15px;
+  }
+  .upg-name {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .upg-tag {
+    font-size: 7px;
+    letter-spacing: 0.12em;
+  }
+  .upg-desc {
+    display: none;
+  }
+  .upg-level {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+  }
+  .upg-key {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 8px;
+  }
+  .upg-bar {
+    height: 3px;
   }
   .end-stats {
-    gap: 20px;
-    grid-template-columns: repeat(2, auto);
+    gap: 16px 24px;
+    grid-template-columns: repeat(3, auto);
   }
   .title-controls {
     display: none;
   }
+  .combo {
+    top: 118px;
+    right: 14px;
+  }
+  .combo-num {
+    font-size: 32px;
+  }
+  .combo-bar {
+    width: 96px;
+  }
+  .loadout {
+    gap: 5px;
+  }
+  .chip {
+    padding: 4px 8px;
+    gap: 6px;
+    border-radius: 6px;
+  }
+  .chip-icon {
+    font-size: 12px;
+  }
+  .chip-name {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .pips i {
+    width: 4px;
+    height: 4px;
+  }
+  .title-feats {
+    margin-top: 2px;
+  }
+  .title-feats span {
+    font-size: 9px;
+    padding: 4px 8px;
+  }
+}
+
+/* ------------------------------------------------- 连杀 / 狂暴 / 进化表现 */
+.combo {
+  position: absolute;
+  top: 86px;
+  right: 26px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+  animation: combo-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.combo-main {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  line-height: 1;
+}
+
+.combo-x {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffd257;
+}
+
+.combo-num {
+  font-size: 44px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fff7d6;
+  text-shadow:
+    0 0 22px rgba(255, 210, 87, 0.75),
+    0 0 60px rgba(255, 120, 40, 0.35);
+}
+
+.combo-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #ffd98a;
+  text-transform: uppercase;
+}
+
+.combo-bar {
+  width: 128px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.combo-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ffd257, #ff7a3c);
+  box-shadow: 0 0 12px rgba(255, 170, 60, 0.85);
+  transition: width 0.08s linear;
+}
+
+.combo.frenzy .combo-num {
+  color: #fff;
+  text-shadow:
+    0 0 24px rgba(255, 120, 60, 0.95),
+    0 0 70px rgba(255, 60, 30, 0.6);
+}
+
+.combo.frenzy .combo-label {
+  color: #ffb48a;
+}
+
+.combo.frenzy .combo-fill {
+  background: linear-gradient(90deg, #ff7a3c, #ff2d55);
+}
+
+@keyframes combo-pop {
+  from {
+    transform: scale(1.35);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.chip.evolved {
+  border-color: color-mix(in srgb, var(--accent) 80%, white);
+  box-shadow:
+    0 0 24px -4px var(--accent),
+    inset 0 0 12px -6px var(--accent);
+}
+
+.chip.evolved .chip-name {
+  color: #fff;
+}
+
+.chip.evolved .pips i.on {
+  background: #fff;
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.upg-card.evolved {
+  border-color: #ffe9a8;
+  border-top-color: #ffd257;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 210, 87, 0.28), transparent 60%),
+    linear-gradient(180deg, rgba(26, 21, 10, 0.95), rgba(8, 8, 14, 0.96));
+  box-shadow:
+    0 0 0 1px rgba(255, 226, 140, 0.35),
+    0 18px 70px -20px rgba(255, 190, 60, 0.85);
+  animation:
+    upg-card-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards,
+    evolve-glow 1.6s ease-in-out infinite 0.3s;
+}
+
+.upg-card.evolved .upg-tag {
+  color: #ffe9a8;
+}
+
+.upg-card.evolved .upg-name {
+  color: #fff6d8;
+  text-shadow: 0 0 18px rgba(255, 210, 87, 0.65);
+}
+
+.upg-card.evolved .upg-icon {
+  color: #ffe9a8;
+  text-shadow: 0 0 26px rgba(255, 210, 87, 0.9);
+}
+
+@keyframes evolve-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 226, 140, 0.35),
+      0 18px 70px -20px rgba(255, 190, 60, 0.75);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(255, 226, 140, 0.6),
+      0 22px 90px -18px rgba(255, 210, 87, 1);
+  }
+}
+
+.title-feats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.title-feats span {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #bfe8ff;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(63, 233, 255, 0.28);
+  background: rgba(8, 20, 38, 0.6);
+}
+
+.end-badges {
+  display: flex;
+  gap: 12px;
+  min-height: 14px;
+  align-items: center;
+  justify-content: center;
+}
+
+.end-badges .new-best {
+  margin-top: 0;
+}
+
+.new-best.combo-badge {
+  color: #ffb48a;
+  text-shadow: 0 0 20px rgba(255, 90, 60, 0.8);
+}
+
+/* 触屏冲刺按钮冷却环与安全区 */
+.touch-pad {
+  left: max(26px, env(safe-area-inset-left));
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.touch-dash {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  right: max(26px, env(safe-area-inset-right));
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+}
+
+.touch-dash::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(rgba(255, 62, 165, 0.95) var(--dash, 360deg), rgba(255, 255, 255, 0.08) 0deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  pointer-events: none;
+}
+
+.touch-dash.ready {
+  border-color: rgba(255, 120, 200, 0.9);
+  box-shadow: 0 0 30px -4px rgba(255, 62, 165, 0.95);
+  color: #fff;
 }

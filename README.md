@@ -109,14 +109,15 @@ Every game also ships a cover, two screenshots and a how-to-play card inside the
 # 1. Install workspace dependencies
 pnpm install
 
-# 2. Build all 22 games into the host's public/games folder
-pnpm build:games
-
-# 3. Start the web host (http://localhost:1420)
+# 2. Start the web host (http://localhost:1420)
 pnpm dev
 ```
 
 Open <http://localhost:1420> and pick a game. Data is stored locally (Mock mode) by default.
+
+> **开发预览无需先编译游戏**：`pnpm dev` 下大厅会把 `/__dev/<gameId>/` 按需代理到对应游戏的 Vite 开发服务器（端口 5300+，首次打开某款游戏时懒启动），改完游戏代码直接刷新即可看到效果并享 HMR，无需执行 `pnpm build:games`。只有生产构建（`pnpm build:web` / `pnpm tauri:build`）才需要 `build:games`。
+>
+> **移动端预览**：dev server 已监听 `0.0.0.0`，手机与电脑在同一局域网时，浏览器打开 `http://<电脑局域网IP>:1420` 即可体验；触屏设备会自动显示虚拟摇杆与动作按键（桌面端可加 `?touch=1` 强制显示调试）。
 
 ### Desktop app (Tauri 2)
 

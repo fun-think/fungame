@@ -3,15 +3,44 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
-export function normalizeModel(source: THREE.Object3D, height?: number, fit?: number) {
+/** 深拷贝 GLB 场景并开启阴影；带骨骼的模型必须走 SkeletonUtils.clone，否则蒙皮会绑回原骨架 */
+export function cloneModel(source: THREE.Object3D) {
   const object = skeletonClone(source);
   object.traverse((node) => {
     const mesh = node as THREE.Mesh;
     if (mesh.isMesh) {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      // 蒙皮网格的包围球按绑定姿态算，动画摆幅大时会被视锥误剔除
+      if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) mesh.frustumCulled = false;
     }
   });
+  return object;
+}
+
+export interface AnimatedModel {
+  root: THREE.Object3D;
+  mixer: THREE.AnimationMixer;
+  /** 小写片段名 -> AnimationAction */
+  clips: Record<string, THREE.AnimationAction>;
+}
+
+/** 克隆带骨骼动画的 GLB，并按片段名预先创建好 AnimationAction */
+export function createAnimatedModel(
+  source: THREE.Object3D,
+  animations: THREE.AnimationClip[]
+): AnimatedModel {
+  const root = cloneModel(source);
+  const mixer = new THREE.AnimationMixer(root);
+  const clips: Record<string, THREE.AnimationAction> = {};
+  for (const clip of animations) {
+    clips[clip.name.toLowerCase()] = mixer.clipAction(clip);
+  }
+  return { root, mixer, clips };
+}
+
+export function normalizeModel(source: THREE.Object3D, height?: number, fit?: number) {
+  const object = cloneModel(source);
   object.updateMatrixWorld(true);
 
   const box = new THREE.Box3().setFromObject(object);

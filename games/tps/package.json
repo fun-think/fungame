@@ -10,16 +10,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fungame/game-sdk": "workspace:*",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
     "@react-three/rapier": "^2.2.0",
+    "ecctrl": "^1.0.97",
     "postprocessing": "^6.39.6",
+    "r3f-mcp": "^0.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0",
-    "zustand": "^5.1.0",
-    "@fungame/game-sdk": "workspace:*"
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -6,7 +6,6 @@ import { loadAllAssets } from "./scene/assets";
 import { loadActors } from "./scene/actors";
 import { useGame } from "./game/store";
 import { world } from "./game/instance";
-import { Lab } from "./lab/Lab";
 
 // QA handle: lets the console / e2e driver read and steer a run.
 (window as unknown as Record<string, unknown>).__horde = {
@@ -20,21 +19,16 @@ const boot = document.getElementById("boot");
 const status = document.getElementById("boot-status");
 
 async function main(): Promise<void> {
-  const params = new URLSearchParams(window.location.search);
   const root = createRoot(document.getElementById("root")!);
-
-  if (params.has("lab")) {
-    boot?.remove();
-    root.render(<Lab />);
-    return;
-  }
 
   try {
     const [statics, actors] = await Promise.all([
       loadAllAssets((done, total, name) => {
         if (status) status.textContent = `载入贴图 ${done}/${total} · ${name}`;
       }),
-      loadActors(),
+      loadActors((done, total, key) => {
+        if (status) status.textContent = `载入角色模型 ${done}/${total} · ${key}`;
+      }),
     ]);
     const assets = { statics, actors };
     if (status) status.textContent = "进入战场";

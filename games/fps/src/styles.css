@@ -224,6 +224,8 @@ input:focus-visible {
   width: 0;
   height: 0;
   z-index: 3;
+  opacity: var(--crosshair-opacity, 1);
+  transition: opacity 0.08s linear;
 }
 
 .crosshair-line {
@@ -276,34 +278,90 @@ input:focus-visible {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   transform: translate(-50%, -50%);
-  animation: hit-pop 0.24s ease-out forwards;
+  animation: hit-pop 0.22s ease-out forwards;
 }
 
 .hitmarker i {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 14px;
+  width: 13px;
   height: 2px;
+  margin: -1px 0 0 -6.5px;
   background: #f9f0dd;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+  transform-origin: 50% 50%;
 }
 
-.hitmarker i:first-child {
-  transform: translate(-50%, -50%) rotate(45deg);
+.hitmarker i:nth-child(1) {
+  transform: rotate(45deg) translateX(10px);
 }
 
-.hitmarker i:last-child {
-  transform: translate(-50%, -50%) rotate(-45deg);
+.hitmarker i:nth-child(2) {
+  transform: rotate(135deg) translateX(10px);
+}
+
+.hitmarker i:nth-child(3) {
+  transform: rotate(225deg) translateX(10px);
+}
+
+.hitmarker i:nth-child(4) {
+  transform: rotate(315deg) translateX(10px);
 }
 
 .hitmarker.headshot i {
+  width: 15px;
   height: 3px;
+  margin: -1.5px 0 0 -7.5px;
   background: #ffcf5c;
-  box-shadow: 0 0 10px rgba(255, 177, 53, 0.8);
+  box-shadow: 0 0 10px rgba(255, 177, 53, 0.85);
+}
+
+.hitmarker.headshot i:nth-child(1) {
+  transform: rotate(45deg) translateX(12px);
+}
+
+.hitmarker.headshot i:nth-child(2) {
+  transform: rotate(135deg) translateX(12px);
+}
+
+.hitmarker.headshot i:nth-child(3) {
+  transform: rotate(225deg) translateX(12px);
+}
+
+.hitmarker.headshot i:nth-child(4) {
+  transform: rotate(315deg) translateX(12px);
+}
+
+.hitmarker.kill {
+  animation: hit-pop-kill 0.34s ease-out forwards;
+}
+
+.hitmarker.kill i {
+  width: 17px;
+  height: 3px;
+  margin: -1.5px 0 0 -8.5px;
+  background: #ff5c3d;
+  box-shadow: 0 0 12px rgba(255, 90, 48, 0.95);
+}
+
+.hitmarker.kill i:nth-child(1) {
+  transform: rotate(45deg) translateX(13px);
+}
+
+.hitmarker.kill i:nth-child(2) {
+  transform: rotate(135deg) translateX(13px);
+}
+
+.hitmarker.kill i:nth-child(3) {
+  transform: rotate(225deg) translateX(13px);
+}
+
+.hitmarker.kill i:nth-child(4) {
+  transform: rotate(315deg) translateX(13px);
 }
 
 .damage-direction {
@@ -474,16 +532,6 @@ input:focus-visible {
   background: rgba(231, 177, 93, 0.12);
 }
 
-.countdown-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(ellipse at center, rgba(7, 9, 11, 0.1), rgba(5, 7, 8, 0.55));
-}
-
 .countdown-label {
   color: var(--amber);
   font-size: 11px;
@@ -500,6 +548,27 @@ input:focus-visible {
   line-height: 0.9;
   text-shadow: 0 0 50px rgba(255, 115, 40, 0.38);
   animation: countdown-pulse 1s ease-out infinite;
+}
+
+/* 入场倒计时：叠加在入口页右上方 */
+.entry-countdown {
+  position: absolute;
+  top: 3vh;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  pointer-events: none;
+}
+
+.entry-countdown .countdown-label {
+  font-size: 12px;
+  letter-spacing: 0.42em;
+}
+
+.entry-countdown .countdown-value {
+  font-size: clamp(120px, 17vw, 240px);
 }
 
 .intermission-overlay {
@@ -572,13 +641,24 @@ input:focus-visible {
   animation: screen-in 0.35s ease-out;
 }
 
-.title-screen {
+/* 入口页（标题 + 倒计时合并页）：半透明遮罩，透出后面的实时 3D 仓库场景 */
+.entry-screen {
   align-items: stretch;
   justify-content: flex-start;
   background:
-    radial-gradient(1100px 700px at 74% 18%, rgba(255, 106, 44, 0.13), transparent 60%),
-    radial-gradient(900px 600px at 10% 90%, rgba(48, 79, 85, 0.16), transparent 70%),
-    linear-gradient(155deg, #090d10 0%, #07090b 50%, #040506 100%);
+    radial-gradient(1100px 700px at 74% 18%, rgba(255, 106, 44, 0.1), transparent 60%),
+    linear-gradient(
+      92deg,
+      rgba(6, 9, 11, 0.95) 0%,
+      rgba(6, 9, 11, 0.88) 34%,
+      rgba(6, 9, 11, 0.56) 62%,
+      rgba(5, 7, 8, 0.34) 100%
+    );
+}
+
+.entry-screen.is-counting {
+  pointer-events: none;
+  animation: none;
 }
 
 .title-grid-overlay {
@@ -592,7 +672,7 @@ input:focus-visible {
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 88%);
 }
 
-.title-screen::before {
+.entry-screen::before {
   content: "";
   position: absolute;
   top: 0;
@@ -1201,14 +1281,33 @@ input:focus-visible {
 @keyframes hit-pop {
   0% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(0.7);
+    transform: translate(-50%, -50%) scale(1.4);
   }
-  65% {
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+}
+
+@keyframes hit-pop-kill {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.65) rotate(-6deg);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.02) rotate(0deg);
+  }
+  70% {
     opacity: 0.95;
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(1.2);
+    transform: translate(-50%, -50%) scale(0.88);
   }
 }
 
@@ -1294,5 +1393,29 @@ input:focus-visible {
     left: 18px;
     right: 18px;
     top: 16px;
+  }
+}
+
+/* 触屏设备：底部血量/弹药上移，避开虚拟摇杆与动作按键 */
+@media (pointer: coarse) {
+  .hud-bottom {
+    left: 16px;
+    right: 16px;
+    bottom: 160px;
+  }
+
+  .health-block,
+  .weapon-block {
+    width: auto;
+    min-width: 150px;
+    padding: 8px 12px 10px;
+  }
+
+  .health-value {
+    font-size: 28px;
+  }
+
+  .ammo-mag {
+    font-size: 30px;
   }
 }

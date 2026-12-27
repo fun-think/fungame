@@ -22,6 +22,12 @@ export interface WeaponConfig {
   spreadRecoveryDegPerSecond: number;
   recoilPitchDeg: number;
   recoilYawDeg: number;
+  /** 第一人称武器模型每发的后坐冲量（击锤回弹 / 枪身上跳幅度） */
+  viewKick: number;
+  /** 开火瞬间的镜头 FOV 冲击（度）：快速回弹，制造枪口后坐的推进感 */
+  fovKickDeg: number;
+  /** 持续连射时后坐力逐步放大的上限倍率（1 = 不放大） */
+  recoilRamp: number;
   adsFov: number;
   adsSensitivityScale: number;
   adsMoveSpeed: number;
@@ -38,17 +44,20 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
     damage: 34,
     pellets: 1,
     range: 150,
-    fireInterval: 1 / 4.5,
-    reloadDuration: 1.3,
-    switchDuration: 0.35,
+    fireInterval: 0.17,
+    reloadDuration: 1.25,
+    switchDuration: 0.32,
     headshotMultiplier: 2,
-    spreadHipDeg: 0.35,
-    spreadAdsDeg: 0.12,
-    spreadPerShotDeg: 0.25,
-    spreadRecoveryDegPerSecond: 8,
-    recoilPitchDeg: 0.55,
-    recoilYawDeg: 0.16,
-    adsFov: 55,
+    spreadHipDeg: 0.26,
+    spreadAdsDeg: 0.07,
+    spreadPerShotDeg: 0.42,
+    spreadRecoveryDegPerSecond: 11,
+    recoilPitchDeg: 1.4,
+    recoilYawDeg: 0.34,
+    viewKick: 1.15,
+    fovKickDeg: 0.7,
+    recoilRamp: 1.15,
+    adsFov: 54,
     adsSensitivityScale: 0.8,
     adsMoveSpeed: 3.5,
   },
@@ -62,17 +71,20 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
     damage: 20,
     pellets: 1,
     range: 150,
-    fireInterval: 0.1,
-    reloadDuration: 1.9,
-    switchDuration: 0.35,
+    fireInterval: 0.09,
+    reloadDuration: 1.85,
+    switchDuration: 0.32,
     headshotMultiplier: 2,
-    spreadHipDeg: 0.9,
-    spreadAdsDeg: 0.3,
-    spreadPerShotDeg: 0.12,
-    spreadRecoveryDegPerSecond: 6,
-    recoilPitchDeg: 0.35,
-    recoilYawDeg: 0.2,
-    adsFov: 55,
+    spreadHipDeg: 0.7,
+    spreadAdsDeg: 0.14,
+    spreadPerShotDeg: 0.14,
+    spreadRecoveryDegPerSecond: 8.5,
+    recoilPitchDeg: 0.68,
+    recoilYawDeg: 0.26,
+    viewKick: 0.85,
+    fovKickDeg: 0.38,
+    recoilRamp: 1.35,
+    adsFov: 52,
     adsSensitivityScale: 0.8,
     adsMoveSpeed: 3.5,
   },
@@ -88,14 +100,17 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
     range: 120,
     fireInterval: 1 / 1.1,
     reloadDuration: 2.2,
-    switchDuration: 0.35,
+    switchDuration: 0.36,
     headshotMultiplier: 2,
-    spreadHipDeg: 6,
-    spreadAdsDeg: 4.2,
-    spreadPerShotDeg: 1,
-    spreadRecoveryDegPerSecond: 10,
-    recoilPitchDeg: 3,
-    recoilYawDeg: 0.8,
+    spreadHipDeg: 5.0,
+    spreadAdsDeg: 3.3,
+    spreadPerShotDeg: 1.2,
+    spreadRecoveryDegPerSecond: 12,
+    recoilPitchDeg: 5.0,
+    recoilYawDeg: 1.2,
+    viewKick: 2.2,
+    fovKickDeg: 1.6,
+    recoilRamp: 1.0,
     adsFov: 65,
     adsSensitivityScale: 0.85,
     adsMoveSpeed: 3.5,
@@ -105,4 +120,4 @@ export const WEAPONS: Record<WeaponId, WeaponConfig> = {
 export const WEAPON_ORDER: WeaponId[] = ["pistol", "rifle", "shotgun"];
 export const DEFAULT_WEAPON: WeaponId = "rifle";
 export const MAX_SPREAD_DEG = 12;
-export const MOVEMENT_SPREAD_DEG = 1.5;
+export const MOVEMENT_SPREAD_DEG = 1.6;

@@ -5,8 +5,8 @@ const BASE = import.meta.env.BASE_URL || "/";
 const MECH = `${BASE}Level and Mechanics/glTF/`;
 
 export const MODELS = {
-  grass: `${BASE}Modular Platforms/Single Cube/glTF/Cube_Grass_Single.gltf`,
-  dirt: `${BASE}Modular Platforms/Single Cube/glTF/Cube_Dirt_Single.gltf`,
+  grass: `${BASE}Cubes/glTF/Cube_Grass_Single.gltf`,
+  dirt: `${BASE}Cubes/glTF/Cube_Dirt_Single.gltf`,
   brick: `${BASE}Cubes/glTF/Cube_Bricks.gltf`,
   crate: `${BASE}Cubes/glTF/Cube_Crate.gltf`,
   block: `${BASE}Cubes/glTF/Cube_Default.gltf`,

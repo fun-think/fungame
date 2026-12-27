@@ -3,18 +3,21 @@ import { useBeforePhysicsStep, useRapier } from "@react-three/rapier";
 import { useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
+  CanvasTexture,
   CylinderGeometry,
   Group,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
+  PointLight,
   Quaternion,
   RingGeometry,
-  SphereGeometry,
+  SpriteMaterial,
   Vector3,
 } from "three";
 import { audio } from "../audio";
+import { spawnActor, type ActorInstance } from "../assets/ActorRig";
+import { useModelLibrary, type PropAsset } from "../assets/library";
 import { gameClock } from "../clock";
 import { bossDebug, debugHooks } from "../debug";
 import { BOSS_CONFIGS } from "../config/enemies";
@@ -65,6 +68,10 @@ interface Fireball {
   life: number;
 }
 
+/** Boss 击毁演出：向后倒地时长 / 从倒下开始到爆炸消失的总时长（秒，按 gameClock 推进） */
+const BOSS_DEATH_FALL_SECONDS = 0.62;
+const BOSS_DEATH_VANISH_SECONDS = 1.2;
+
 interface BossEncounterProps {
   kind: BossKind;
   spawnAt: { x: number; z: number };
@@ -111,140 +118,70 @@ function setBeam(
   mesh.quaternion.copy(quaternion);
 }
 
-function ForemanModel({
-  bodyMaterial,
-  darkMaterial,
-  accentMaterial,
-  leftArm,
-  rightArm,
-  leftLeg,
-  rightLeg,
-}: {
-  bodyMaterial: MeshStandardMaterial;
-  darkMaterial: MeshStandardMaterial;
-  accentMaterial: MeshBasicMaterial;
-  leftArm: { current: Group | null };
-  rightArm: { current: Group | null };
-  leftLeg: { current: Group | null };
-  rightLeg: { current: Group | null };
-}) {
-  return (
-    <group>
-      <group ref={leftLeg} position={[-0.55, 1.45, 0]}>
-        <mesh position={[0, -0.7, 0]} material={darkMaterial} castShadow>
-          <boxGeometry args={[0.6, 1.4, 0.65]} />
-        </mesh>
-        <mesh position={[0, -1.4, 0.15]} material={bodyMaterial} castShadow>
-          <boxGeometry args={[0.7, 0.22, 0.95]} />
-        </mesh>
-      </group>
-      <group ref={rightLeg} position={[0.55, 1.45, 0]}>
-        <mesh position={[0, -0.7, 0]} material={darkMaterial} castShadow>
-          <boxGeometry args={[0.6, 1.4, 0.65]} />
-        </mesh>
-        <mesh position={[0, -1.4, 0.15]} material={bodyMaterial} castShadow>
-          <boxGeometry args={[0.7, 0.22, 0.95]} />
-        </mesh>
-      </group>
-      <mesh position={[0, 2.15, 0]} material={bodyMaterial} castShadow>
-        <boxGeometry args={[1.7, 1.4, 1.05]} />
-      </mesh>
-      <mesh position={[0, 2.18, 0.56]} material={darkMaterial} castShadow>
-        <boxGeometry args={[1.2, 0.95, 0.14]} />
-      </mesh>
-      <mesh position={[0, 3.0, 0.1]} material={bodyMaterial} castShadow>
-        <boxGeometry args={[0.72, 0.62, 0.72]} />
-      </mesh>
-      <mesh position={[0, 3.02, 0.47]} material={accentMaterial}>
-        <boxGeometry args={[0.45, 0.09, 0.04]} />
-      </mesh>
-      <mesh position={[-1.0, 2.45, 0]} material={darkMaterial} castShadow>
-        <boxGeometry args={[0.52, 0.55, 0.62]} />
-      </mesh>
-      <mesh position={[1.0, 2.45, 0]} material={darkMaterial} castShadow>
-        <boxGeometry args={[0.52, 0.55, 0.62]} />
-      </mesh>
-      <group ref={leftArm} position={[-1.18, 2.25, 0]}>
-        <mesh position={[0, -0.75, 0]} material={bodyMaterial} castShadow>
-          <boxGeometry args={[0.42, 1.5, 0.48]} />
-        </mesh>
-        <mesh position={[0, -1.55, 0.1]} material={darkMaterial} castShadow>
-          <boxGeometry args={[0.58, 0.4, 0.55]} />
-        </mesh>
-      </group>
-      <group ref={rightArm} position={[1.18, 2.25, 0]}>
-        <mesh position={[0, -0.75, 0]} material={bodyMaterial} castShadow>
-          <boxGeometry args={[0.42, 1.5, 0.48]} />
-        </mesh>
-        <mesh position={[0, -1.65, 0]} material={darkMaterial} castShadow>
-          <boxGeometry args={[0.3, 1.2, 0.3]} />
-        </mesh>
-        <mesh position={[0, -2.3, 0]} rotation={[0, 0, Math.PI / 2]} material={accentMaterial}>
-          <boxGeometry args={[0.5, 1.15, 0.62]} />
-        </mesh>
-      </group>
-    </group>
-  );
+/** 火球发光贴图（径向渐变，加色混合） */
+function makeFireGlowTexture(): CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const gradient = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+    gradient.addColorStop(0, "rgba(255,236,190,1)");
+    gradient.addColorStop(0.38, "rgba(255,140,50,0.85)");
+    gradient.addColorStop(1, "rgba(255,70,10,0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 64, 64);
+  }
+  return new CanvasTexture(canvas);
 }
 
-function WardenModel({
-  bodyMaterial,
-  darkMaterial,
-  accentMaterial,
-  coreRef,
+/** 单个 Boss 火球弹体：GLB 模型 + 加色辉光（模板加载完成后挂上） */
+function FireballProjectile({
+  asset,
+  glowTexture,
+  assignRef,
 }: {
-  bodyMaterial: MeshStandardMaterial;
-  darkMaterial: MeshStandardMaterial;
-  accentMaterial: MeshBasicMaterial;
-  coreRef: { current: Mesh | null };
+  asset: PropAsset | undefined;
+  glowTexture: CanvasTexture;
+  assignRef: (node: Group | null) => void;
 }) {
+  const material = useMemo(() => {
+    if (!asset) return null;
+    const mat = asset.material.clone();
+    mat.emissiveIntensity = 1.15;
+    return mat;
+  }, [asset]);
+  const model = useMemo(() => {
+    if (!asset || !material) return null;
+    const clone = asset.template.clone(true);
+    clone.traverse((obj) => {
+      const mesh = obj as Mesh;
+      if (mesh.isMesh) mesh.material = material;
+    });
+    return clone;
+  }, [asset, material]);
+  const spriteMaterial = useMemo(
+    () =>
+      new SpriteMaterial({
+        map: glowTexture,
+        color: 0xff8a3c,
+        transparent: true,
+        opacity: 0.9,
+        blending: AdditiveBlending,
+        depthWrite: false,
+      }),
+    [glowTexture],
+  );
+  useEffect(() => {
+    return () => {
+      material?.dispose();
+      spriteMaterial.dispose();
+    };
+  }, [material, spriteMaterial]);
   return (
-    <group>
-      {[-1.15, 1.15].map((x) =>
-        [-0.7, 0.7].map((z) => (
-          <group key={`${x}-${z}`} position={[x, 2.2, z]}>
-            <mesh position={[0, -1.05, 0]} rotation={[0, 0, x > 0 ? -0.15 : 0.15]} material={darkMaterial} castShadow>
-              <boxGeometry args={[0.55, 2.1, 0.55]} />
-            </mesh>
-            <mesh position={[0, -2.12, z * 0.25]} material={bodyMaterial} castShadow>
-              <boxGeometry args={[0.9, 0.3, 1.1]} />
-            </mesh>
-          </group>
-        )),
-      )}
-      <mesh position={[0, 2.65, 0]} material={bodyMaterial} castShadow>
-        <boxGeometry args={[3.2, 1.5, 2.3]} />
-      </mesh>
-      <mesh position={[0, 2.72, 0.95]} material={darkMaterial} castShadow>
-        <boxGeometry args={[2.5, 1.1, 0.3]} />
-      </mesh>
-      <mesh position={[0, 3.35, -0.25]} material={darkMaterial} castShadow>
-        <boxGeometry args={[1.4, 0.8, 1.2]} />
-      </mesh>
-      <mesh position={[0, 2.3, 1.23]} material={accentMaterial}>
-        <sphereGeometry args={[0.72, 20, 14]} />
-      </mesh>
-      <mesh ref={coreRef} position={[0, 2.3, 1.23]}>
-        <sphereGeometry args={[0.42, 20, 14]} />
-        <meshBasicMaterial color="#ffd36c" toneMapped={false} />
-      </mesh>
-      <pointLight position={[0, 2.3, 1.9]} color="#ff5722" intensity={35} distance={8} decay={2} />
-      {[-1.7, 1.7].map((x) => (
-        <group key={x} position={[x, 2.85, 0.45]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]} material={darkMaterial} castShadow>
-            <cylinderGeometry args={[0.34, 0.44, 1.9, 10]} />
-          </mesh>
-          <mesh position={[0, 0, 1.02]} material={accentMaterial}>
-            <cylinderGeometry args={[0.18, 0.18, 0.08, 10]} />
-          </mesh>
-        </group>
-      ))}
-      <mesh position={[0, 3.9, 0]} material={bodyMaterial} castShadow>
-        <boxGeometry args={[0.45, 0.8, 0.45]} />
-      </mesh>
-      <mesh position={[0, 4.32, 0]} material={accentMaterial}>
-        <boxGeometry args={[0.3, 0.06, 0.06]} />
-      </mesh>
+    <group ref={assignRef} visible={false}>
+      {model && <primitive object={model} scale={0.55} />}
+      <sprite scale={[1.35, 1.35, 1.35]} material={spriteMaterial} />
     </group>
   );
 }
@@ -256,12 +193,11 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
   const groupRef = useRef<Group>(null);
   const warningRef = useRef<Mesh>(null);
   const laserRef = useRef<Mesh>(null);
-  const coreRef = useRef<Mesh>(null);
-  const leftArm = useRef<Group>(null);
-  const rightArm = useRef<Group>(null);
-  const leftLeg = useRef<Group>(null);
-  const rightLeg = useRef<Group>(null);
-  const fireballMeshes = useRef<Array<Mesh | null>>([]);
+  const coreLightRef = useRef<PointLight>(null);
+  const fireballRefs = useRef<Array<Group | null>>([]);
+  const animKeyRef = useRef("");
+  const movingRef = useRef(false);
+  const moveSpeedRef = useRef(0);
   const fireballs = useRef<Fireball[]>(
     Array.from({ length: 24 }, () => ({
       active: false,
@@ -271,6 +207,16 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
     })),
   );
   const runtime = useRef<BossRuntime>(makeRuntime(config.maxHealth));
+  const onDefeatedRef = useRef(onDefeated);
+  onDefeatedRef.current = onDefeated;
+  const deathRef = useRef<{
+    startedAt: number;
+    feetY: number;
+    baseYaw: number;
+    side: number;
+    nextSmokeAt: number;
+    position: Vector3;
+  } | null>(null);
   const bossYaw = useRef(0);
   const flashUntil = useRef(0);
   const desiredVelocity = useRef(new Vector3());
@@ -278,38 +224,31 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
   const beamStart = useRef(new Vector3());
   const tempCore = useRef(new Vector3());
 
-  const bodyMaterial = useMemo(
-    () =>
-      new MeshStandardMaterial({
-        color: config.color,
-        roughness: 0.62,
-        metalness: 0.42,
-        emissive: config.accent,
-        emissiveIntensity: 0,
-      }),
-    [config.color, config.accent],
+  /** Warden 炉心在归一化模型上的位置：高度 0.62、前方 0.22（与 Blender 资产一致） */
+  const coreOffsetY = config.totalHeight * 0.12;
+  const coreForward = config.totalHeight * 0.22;
+
+  /* Blender 烘焙骨骼动画模型（foreman / warden）与火球 GLB */
+  const library = useModelLibrary();
+  const modelAsset = library.actors[kind];
+  const rig = useMemo(
+    () => (modelAsset ? spawnActor(modelAsset, config.totalHeight) : null),
+    [modelAsset, config.totalHeight],
   );
-  const darkMaterial = useMemo(
-    () => new MeshStandardMaterial({ color: 0x181b1e, roughness: 0.5, metalness: 0.55 }),
-    [],
-  );
-  const accentMaterial = useMemo(
-    () => new MeshBasicMaterial({ color: config.accent, toneMapped: false }),
-    [config.accent],
-  );
+  const rigRef = useRef<ActorInstance | null>(null);
+  rigRef.current = rig;
+  useEffect(() => {
+    return () => {
+      if (!rig) return;
+      rig.animator.mixer.stopAllAction();
+      rig.material.dispose();
+    };
+  }, [rig]);
+  const fireballAsset = library.props.fireball;
+  const fireGlowTexture = useMemo(() => makeFireGlowTexture(), []);
+  useEffect(() => () => fireGlowTexture.dispose(), [fireGlowTexture]);
+
   const laserGeometry = useMemo(() => new CylinderGeometry(0.5, 0.5, 1, 8, 1, true), []);
-  const fireballGeometry = useMemo(() => new SphereGeometry(0.22, 12, 8), []);
-  const fireballMaterial = useMemo(
-    () =>
-      new MeshBasicMaterial({
-        color: 0xff6a2c,
-        blending: AdditiveBlending,
-        transparent: true,
-        opacity: 0.95,
-        depthWrite: false,
-      }),
-    [],
-  );
   const warningGeometry = useMemo(() => new RingGeometry(0.92, 1, 48), []);
   const warningMaterial = useMemo(
     () =>
@@ -352,14 +291,9 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
       warningMaterial.dispose();
       warningGeometry.dispose();
       laserGeometry.dispose();
-      fireballGeometry.dispose();
-      fireballMaterial.dispose();
       beamMaterial.dispose();
-      bodyMaterial.dispose();
-      darkMaterial.dispose();
-      accentMaterial.dispose();
     };
-  }, [accentMaterial, beamMaterial, bodyMaterial, config, darkMaterial, fireballGeometry, fireballMaterial, kind, laserGeometry, warningGeometry, warningMaterial]);
+  }, [beamMaterial, config, kind, laserGeometry, warningGeometry, warningMaterial]);
 
   useEffect(() => {
     const character = new KinematicCharacter(
@@ -380,7 +314,10 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
         const position = character.getPosition();
         if (kind === "warden") {
           const forward = new Vector3(Math.sin(bossYaw.current), 0, Math.cos(bossYaw.current));
-          const core = tempCore.current.copy(position).add(new Vector3(0, -0.08, 0)).addScaledVector(forward, 0.88);
+          const core = tempCore.current
+            .copy(position)
+            .add(new Vector3(0, coreOffsetY, 0))
+            .addScaledVector(forward, coreForward);
           return point.distanceTo(core) <= (config.coreRadius ?? 0.8) + 0.12;
         }
         const feet = position.y - config.totalHeight / 2;
@@ -391,6 +328,7 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
         runtime.current.lastHeadshot = headshot;
         runtime.current.health = Math.max(0, runtime.current.health - damage);
         flashUntil.current = gameClock.elapsed + 0.12;
+        rigRef.current?.animator.flash(1);
         updateHealthHud();
         const nextPhase =
           kind === "warden"
@@ -452,18 +390,80 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
     unregisterWeaponHitTarget(character.handle);
     character.setEnabled(false);
     hideLaser();
+    if (warningRef.current) warningRef.current.visible = false;
     for (const fireball of fireballs.current) fireball.active = false;
+    for (const ref of fireballRefs.current) {
+      if (ref) ref.visible = false;
+    }
+    if (coreLightRef.current) coreLightRef.current.intensity = 0;
     const position = character.getPosition(new Vector3());
     useGameStore.getState().registerKill(kind, kind === "foreman" ? r.lastHeadshot : false);
     useGameStore.getState().setBoss(null);
     useGameStore.getState().announce(`${config.name} 已摧毁`);
     audio.playBossDeath(kind);
-    for (let i = 0; i < 6; i++) {
-      const offset = new Vector3((Math.random() - 0.5) * 2, Math.random() * 2.2, (Math.random() - 0.5) * 2);
-      fx.enemyDeath(position.clone().add(offset), config.accent);
-    }
     fx.screenShake(0.12);
-    onDefeated();
+    // 不立刻结算：先向后倒地并持续冒灰黑烟，随后在爆炸浓烟中消失（由 useFrame 的击毁演出推进）
+    const group = groupRef.current;
+    if (group) {
+      group.rotation.order = "YXZ";
+      group.rotation.x = 0;
+      group.rotation.z = 0;
+    }
+    const now = gameClock.elapsed;
+    deathRef.current = {
+      startedAt: now,
+      feetY: position.y - config.totalHeight / 2,
+      baseYaw: group?.rotation.y ?? bossYaw.current,
+      side: Math.random() < 0.5 ? -1 : 1,
+      nextSmokeAt: now + 0.02,
+      position,
+    };
+  };
+
+  /** Boss 击毁演出：机体向后倒地，沿机身持续冒出大团灰黑烟，最后在多点位爆炸浓烟中消失 */
+  const updateBossDeath = (
+    group: Group,
+    death: NonNullable<typeof deathRef.current>,
+    now: number,
+    dt: number,
+  ): void => {
+    const elapsed = Math.max(0, now - death.startedAt);
+    const fall = Math.min(1, elapsed / BOSS_DEATH_FALL_SECONDS);
+    const eased = 1 - Math.pow(1 - fall, 3);
+    const angle = eased * Math.PI * 0.46;
+    group.position.set(death.position.x, death.feetY - eased * 0.16, death.position.z);
+    group.rotation.set(0, death.baseYaw, 0);
+    group.rotation.order = "YXZ";
+    group.rotation.x = -angle;
+    group.rotation.z = eased * 0.12 * death.side;
+    rigRef.current?.animator.update(dt);
+    if (coreLightRef.current) coreLightRef.current.intensity = 0;
+    if (elapsed < BOSS_DEATH_VANISH_SECONDS - 0.1 && now >= death.nextSmokeAt) {
+      death.nextSmokeAt = now + 0.06;
+      const sinA = Math.sin(angle);
+      const cosA = Math.cos(angle);
+      const upX = -sinA * Math.sin(death.baseYaw);
+      const upZ = -sinA * Math.cos(death.baseYaw);
+      const h = config.totalHeight * (0.25 + Math.random() * 0.6);
+      const sx = death.position.x + upX * h + (Math.random() - 0.5) * 0.5;
+      const sy = death.feetY + cosA * h + (Math.random() - 0.5) * 0.25;
+      const sz = death.position.z + upZ * h + (Math.random() - 0.5) * 0.5;
+      fx.smolder(tempDirection.current.set(sx, sy, sz), (config.totalHeight / 1.8) * 1.35);
+    }
+    if (elapsed >= BOSS_DEATH_VANISH_SECONDS) {
+      const pos = death.position;
+      deathRef.current = null;
+      if (rigRef.current) rigRef.current.root.visible = false;
+      // 多点位爆炸烟团覆盖庞大机体
+      for (let i = 0; i < 5; i++) {
+        const ox = (Math.random() - 0.5) * 2.0;
+        const oy = (Math.random() - 0.5) * 1.4;
+        const oz = (Math.random() - 0.5) * 2.0;
+        fx.enemyDeath(pos.clone().add(new Vector3(ox, oy, oz)));
+      }
+      fx.screenShake(0.1);
+      onDefeatedRef.current();
+    }
   };
 
   const hideLaser = (): void => {
@@ -492,6 +492,8 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
       }
     }
     desiredVelocity.current.set(vx, 0, vz);
+    moveSpeedRef.current = Math.hypot(vx, vz);
+    movingRef.current = r.mode === "idle" && moveSpeedRef.current > 0.2;
     character.step(desiredVelocity.current, false, PHYSICS_DT);
   });
 
@@ -504,7 +506,11 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
     const dt = Math.min(rawDt, 0.05);
     const now = gameClock.elapsed;
     const r = runtime.current;
-    if (r.dead) return;
+    if (r.dead) {
+      const death = deathRef.current;
+      if (death) updateBossDeath(group, death, now, dt);
+      return;
+    }
     if (!r.initialized) {
       r.initialized = true;
       r.nextAttackAt = now + 2.4;
@@ -530,19 +536,23 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
       bossDebug.attack = r.attack ?? "";
     }
 
-    bodyMaterial.emissiveIntensity =
-      now < flashUntil.current
-        ? 1.2
-        : r.mode === "windup"
-          ? 0.35 + Math.sin(now * 12) * 0.15
-          : 0.11;
-    bodyMaterial.color.setHex(now < flashUntil.current ? 0xffffff : config.color);
-
-    if (coreRef.current) {
-      const pulse = 1 + Math.sin(now * 10) * 0.12;
-      coreRef.current.scale.setScalar(pulse);
+    /* 受击闪白与蓄力发光由 rig.animator 驱动；这里只更新炉心点光源位置与脉动 */
+    if (coreLightRef.current) {
+      const forwardX = Math.sin(group.rotation.y);
+      const forwardZ = Math.cos(group.rotation.y);
+      coreLightRef.current.position.set(
+        position.x + forwardX * (coreForward + 0.25),
+        position.y + coreOffsetY + 0.1,
+        position.z + forwardZ * (coreForward + 0.25),
+      );
+      const charging = r.mode === "windup" && (r.attack === "laser" || r.attack === "fireball");
+      coreLightRef.current.intensity = (charging ? 70 : 38) + Math.sin(now * 10) * 10;
     }
 
+    if (kind !== "foreman") {
+      movingRef.current = false;
+      moveSpeedRef.current = 0;
+    }
     updateFireballs(dt, position);
 
     if (kind === "foreman") {
@@ -551,8 +561,87 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
       updateWarden(now, distance, position);
     }
 
+    driveBossAnimation();
+    rigRef.current?.animator.update(dt);
+    if (import.meta.env.DEV) {
+      bossDebug.anim = rigRef.current?.animator.currentLoop ?? "";
+    }
+
     updateCommonHud();
   });
+
+  /** 按 Boss 行为模式驱动骨骼动画片段（前摇一次性片段与逻辑时序对齐） */
+  const driveBossAnimation = (): void => {
+    const animator = rigRef.current?.animator;
+    if (!animator) return;
+    const r = runtime.current;
+    const key = `${r.mode}:${r.attack ?? ""}`;
+    const entered = animKeyRef.current !== key;
+    animKeyRef.current = key;
+
+    if (kind === "foreman") {
+      if (r.mode === "windup" && r.attack === "slam") {
+        animator.setLoop("idle");
+        if (entered) {
+          // slam 片段 40 帧（1.333s），砸地关键帧约在 60% 处：timeScale 0.8 → 1.0s 落锤
+          animator.playOnce("slam", 0.8, 0.08);
+          animator.flash(0.4);
+        }
+        return;
+      }
+      if (r.mode === "windup" && r.attack === "charge") {
+        animator.setLoop("charge", 0.65, 0.12);
+        if (entered) animator.flash(0.4);
+        return;
+      }
+      if (r.mode === "charge") {
+        animator.setLoop("charge", 1.35, 0.1);
+        return;
+      }
+    } else {
+      if (r.mode === "windup") {
+        if (r.attack === "shockwave") {
+          animator.setLoop("idle");
+          if (entered) {
+            // shockwave 片段 36 帧（1.2s），砸地关键帧约在 54% 处：timeScale 0.81 → 0.8s 落锤
+            animator.playOnce("shockwave", 0.81, 0.08);
+            animator.flash(0.4);
+          }
+          return;
+        }
+        if (r.attack === "fireball") {
+          animator.setLoop("idle");
+          if (entered) {
+            // fireball 片段 30 帧（1.0s），前推发射约在 60% 处：timeScale 0.75 → 0.8s 发射
+            animator.playOnce("fireball", 0.75, 0.08);
+            animator.flash(0.4);
+          }
+          return;
+        }
+        if (r.attack === "laser") {
+          animator.setLoop("idle");
+          if (entered) {
+            // laser_charge 片段 26 帧（0.867s）：timeScale 0.79 → 1.1s 蓄力完成
+            animator.playOnce("laser_charge", 0.79, 0.1);
+            animator.flash(0.45);
+          }
+          return;
+        }
+      }
+      if (r.mode === "active" && r.attack === "laser") {
+        animator.setLoop("laser", 1.2, 0.06);
+        return;
+      }
+    }
+
+    if (movingRef.current) {
+      // walk 循环（已按正确方向倒序）在 timeScale=1 时的贴地速度（m/s）：按实际移动速度换算播放倍率，避免脚底打滑
+      const walkNaturalSpeed = kind === "foreman" ? 1.04 : 1.08;
+      animator.setLoop("walk", MathUtils.clamp(moveSpeedRef.current / walkNaturalSpeed, 0.55, 2.4), 0.18);
+    } else {
+      animator.setLoop("idle", 1, 0.2);
+    }
+  };
 
   const updateCommonHud = (): void => {
     const boss = useGameStore.getState().boss;
@@ -607,8 +696,6 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
     }
 
     if (r.mode === "charge") {
-      if (leftLeg.current) leftLeg.current.rotation.x = 0.3;
-      if (rightLeg.current) rightLeg.current.rotation.x = -0.3;
       if (!r.chargeHit && distance <= 2.3) {
         r.chargeHit = true;
         hurtPlayer(30, position);
@@ -625,13 +712,6 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
     if (r.mode === "recover" && now >= r.recoverUntil) {
       r.mode = "idle";
     }
-
-    const left = leftArm.current;
-    const right = rightArm.current;
-    if (left) left.rotation.x = r.mode === "windup" ? -1.35 : Math.sin(now * 2) * 0.06;
-    if (right) right.rotation.x = r.mode === "windup" ? -1.7 : Math.sin(now * 2 + 1) * 0.06;
-    if (leftLeg.current) leftLeg.current.rotation.x = 0;
-    if (rightLeg.current) rightLeg.current.rotation.x = 0;
   };
 
   const updateWarden = (now: number, distance: number, position: Vector3): void => {
@@ -708,7 +788,9 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
           : rawProgress;
       const yaw = r.laserBaseYaw - 1.05 + t * 2.1;
       const dir = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
-      const start = beamStart.current.set(position.x, position.y - 0.1, position.z).addScaledVector(dir, 1.3);
+      const start = beamStart.current
+        .set(position.x, position.y + coreOffsetY, position.z)
+        .addScaledVector(dir, coreForward + 0.15);
       if (laserRef.current) {
         laserRef.current.visible = true;
         setBeam(laserRef.current, start, dir, 45, r.phase >= 3 ? 0.3 : 0.22);
@@ -740,7 +822,9 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
         0,
         Math.cos(r.laserBaseYaw),
       );
-      const start = beamStart.current.set(position.x, position.y - 0.1, position.z).addScaledVector(dir, 1.3);
+      const start = beamStart.current
+        .set(position.x, position.y + coreOffsetY, position.z)
+        .addScaledVector(dir, coreForward + 0.15);
       laserRef.current.visible = true;
       setBeam(laserRef.current, start, dir, 45, 0.035);
       beamMaterial.opacity = 0.28 + Math.sin(now * 26) * 0.14;
@@ -756,7 +840,10 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
 
   const spawnFireballs = (position: Vector3): void => {
     const forward = new Vector3(Math.sin(bossYaw.current), 0, Math.cos(bossYaw.current));
-    const start = new Vector3(position.x, position.y + 0.1, position.z).addScaledVector(forward, 1.7);
+    const start = new Vector3(position.x, position.y + coreOffsetY, position.z).addScaledVector(
+      forward,
+      coreForward + 0.35,
+    );
     const base = new Vector3(
       playerRuntime.eyePosition.x - start.x,
       playerRuntime.eyePosition.y - start.y,
@@ -780,7 +867,7 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
     const ctx = { world, rapier };
     for (let i = 0; i < fireballs.current.length; i++) {
       const fireball = fireballs.current[i];
-      const mesh = fireballMeshes.current[i];
+      const mesh = fireballRefs.current[i];
       if (!mesh) continue;
       if (!fireball.active) {
         mesh.visible = false;
@@ -810,32 +897,25 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
         mesh.visible = true;
         mesh.position.copy(next);
         mesh.scale.setScalar(0.9 + Math.sin((fireball.life + i) * 12) * 0.15);
+        mesh.rotation.x += dt * 5;
+        mesh.rotation.y += dt * 3.2;
       }
     }
   };
 
   return (
     <>
-      <group ref={groupRef}>
-        {kind === "foreman" ? (
-          <ForemanModel
-            bodyMaterial={bodyMaterial}
-            darkMaterial={darkMaterial}
-            accentMaterial={accentMaterial}
-            leftArm={leftArm}
-            rightArm={rightArm}
-            leftLeg={leftLeg}
-            rightLeg={rightLeg}
-          />
-        ) : (
-          <WardenModel
-            bodyMaterial={bodyMaterial}
-            darkMaterial={darkMaterial}
-            accentMaterial={accentMaterial}
-            coreRef={coreRef}
-          />
-        )}
-      </group>
+      <group ref={groupRef}>{rig && <primitive object={rig.root} />}</group>
+      {kind === "warden" && (
+        <pointLight
+          ref={coreLightRef}
+          position={[spawnAt.x, config.totalHeight * 0.62, spawnAt.z]}
+          color="#ff5722"
+          intensity={38}
+          distance={9}
+          decay={2}
+        />
+      )}
       <mesh
         ref={warningRef}
         geometry={warningGeometry}
@@ -853,15 +933,13 @@ export function BossEncounter({ kind, spawnAt, spawnAdds, onDefeated }: BossEnco
         renderOrder={10}
       />
       {Array.from({ length: 24 }).map((_, index) => (
-        <mesh
+        <FireballProjectile
           key={index}
-          ref={(mesh) => {
-            fireballMeshes.current[index] = mesh;
+          asset={fireballAsset}
+          glowTexture={fireGlowTexture}
+          assignRef={(node) => {
+            fireballRefs.current[index] = node;
           }}
-          geometry={fireballGeometry}
-          material={fireballMaterial}
-          visible={false}
-          frustumCulled={false}
         />
       ))}
     </>

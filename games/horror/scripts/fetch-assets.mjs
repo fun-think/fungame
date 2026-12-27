@@ -37,25 +37,7 @@ const MODELS = [
   "fire_alarm",
 ];
 
-// 丧尸：写实人体网格 + 同名 mixamorig 骨架的行走/奔跑动画。
-const CHARACTERS = [
-  {
-    urls: [
-      "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Michelle.glb",
-      "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/examples/models/gltf/Michelle.glb",
-    ],
-    file: "models/zombie/zombie_body.glb",
-  },
-  {
-    urls: [
-      "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb",
-      "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/examples/models/gltf/Soldier.glb",
-    ],
-    file: "models/zombie/zombie_motion.glb",
-  },
-];
-
-// Mixkit 免费音效（可商用，无需署名）。
+// 丧尸角色 public/models/zombie/zombie.glb 由本地 ComfyUI + Blender 生成，不再从这里下载。
 const AUDIO = [
   { url: "https://assets.mixkit.co/active_storage/sfx/2482/2482-preview.mp3", file: "ambience.mp3" },
   { url: "https://assets.mixkit.co/active_storage/sfx/1973/1973-preview.mp3", file: "zombie_growl.mp3" },
@@ -131,20 +113,6 @@ async function fetchModels() {
   }
 }
 
-async function fetchCharacters() {
-  for (const item of CHARACTERS) {
-    console.log(`角色 ${item.file}`);
-    for (const url of item.urls) {
-      try {
-        await download(url, path.join(ROOT, item.file));
-        break;
-      } catch (error) {
-        console.warn(`    重试其它镜像: ${error.message}`);
-      }
-    }
-  }
-}
-
 async function fetchAudio() {
   for (const item of AUDIO) {
     await download(item.url, path.join(AUDIO_ROOT, item.file));
@@ -158,6 +126,5 @@ const groups = process.argv.slice(2);
 const run = (name) => groups.length === 0 || groups.includes(name);
 if (run("textures")) await fetchTextures();
 if (run("models")) await fetchModels();
-if (run("characters")) await fetchCharacters();
 if (run("audio")) await fetchAudio();
 console.log("资源下载完成");

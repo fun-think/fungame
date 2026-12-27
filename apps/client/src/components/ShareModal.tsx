@@ -115,7 +115,15 @@ export function ShareModal() {
   const rewardCoins = config?.shareRewardCoins ?? 50;
 
   return (
-    <Modal opened={opened} onClose={close} title={t("share.title")} centered size="md" zIndex={1000}>
+    <Modal
+      opened={opened}
+      onClose={close}
+      title={t("share.title")}
+      centered
+      size="md"
+      zIndex={1000}
+      styles={{ content: { maxHeight: "92dvh", overflowY: "auto" } }}
+    >
       <Stack gap="md">
         <Group gap="sm" wrap="nowrap">
           <ThemeIcon size={44} radius="xl" variant="gradient" gradient={{ from: "violet", to: "pink" }}>

@@ -1,12 +1,13 @@
-/** 简单但能打的机器人：优先走长牌型、跟牌取最小可压、必要时才拆炸弹。 */
+/** 机器人：按手牌结构评估出牌，尽量不拆对子/三张/炸弹；能跟则跟，关键时刻才炸。 */
 import type { Card } from "./cards";
 import type { Combo, ComboType } from "./combos";
-import { beats, enumerateCombos } from "./combos";
+import { beats, enumerateCombos, rankCounts, splitPenalty } from "./combos";
 
 export interface AiContext {
   seat: number;
   hand: Card[];
   landlordSeat: number;
+  /** 其他两家的手牌张数，按座位号升序排列（不含自己） */
   opponentSizes: number[];
   lastPlayer: number | null;
   lastCombo: Combo | null;
@@ -31,92 +32,161 @@ const LEAD_PRIORITY: Record<ComboType, number> = {
   rocket: 10,
 };
 
-function partialUseOfBomb(combo: Combo, hand: Card[]): boolean {
-  if (combo.type === "bomb" || combo.type === "rocket") return false;
-  const counts = new Map<number, number>();
-  for (const card of hand) counts.set(card.rank, (counts.get(card.rank) ?? 0) + 1);
-  const used = new Map<number, number>();
-  for (const card of combo.cards) used.set(card.rank, (used.get(card.rank) ?? 0) + 1);
-  for (const [rank, n] of used) {
-    if ((counts.get(rank) ?? 0) === 4 && n < 4) return true;
-  }
-  return false;
+function isBomb(combo: Combo): boolean {
+  return combo.type === "bomb" || combo.type === "rocket";
 }
 
-function leadScore(combo: Combo, hand: Card[]): number {
+/** 按座位号取某家的手牌张数（opponentSizes 不含自己）。 */
+function sizeOf(ctx: AiContext, seat: number): number {
+  if (seat === ctx.seat) return ctx.hand.length;
+  return ctx.opponentSizes[seat < ctx.seat ? seat : seat - 1] ?? Infinity;
+}
+
+function leadScore(combo: Combo, counts: Map<number, number>, dangerousMin: number): number {
   const priority = LEAD_PRIORITY[combo.type] ?? 5;
-  const bombPenalty = partialUseOfBomb(combo, hand) ? 6 : 0;
-  return priority * 1000 + bombPenalty * 100 + combo.rank * 2 - combo.length;
+  let score = priority * 1000 + combo.rank * 2 - combo.length * 2 + splitPenalty(combo, counts);
+  // 对手快走完时，尽量别出他能顺势接上的牌型
+  if (dangerousMin === 1) {
+    if (combo.type === "single") score += 600;
+    else if (combo.type === "pair") score += 40;
+  } else if (dangerousMin === 2 && combo.type === "pair") {
+    score += 120;
+  }
+  return score;
 }
 
-function followScore(combo: Combo, hand: Card[]): number {
-  const bombPenalty = combo.type === "bomb" || combo.type === "rocket" ? 1 : 0;
-  const splitPenalty = partialUseOfBomb(combo, hand) ? 1 : 0;
-  return bombPenalty * 5000 + splitPenalty * 900 + combo.rank * 4 + combo.length;
+function followScore(combo: Combo, counts: Map<number, number>): number {
+  const bombTier = combo.type === "bomb" ? 1 : combo.type === "rocket" ? 2 : 0;
+  return bombTier * 50000 + splitPenalty(combo, counts) + combo.rank * 4 + combo.length;
+}
+
+function chooseLead(ctx: AiContext, candidates: Combo[], counts: Map<number, number>): Combo {
+  const isLandlord = ctx.seat === ctx.landlordSeat;
+  // 农民只需要防地主；地主两个农民都要防
+  const dangerous = isLandlord ? ctx.opponentSizes : [sizeOf(ctx, ctx.landlordSeat)];
+  const dangerousMin = Math.min(...dangerous);
+
+  const nonBomb = candidates.filter((c) => !isBomb(c));
+  const pool = nonBomb.length > 0 ? nonBomb : candidates;
+
+  // 对手只剩一张又只能出单张时，出大牌顶住
+  if (dangerousMin === 1 && pool.every((c) => c.type === "single")) {
+    return pool.slice().sort((a, b) => b.rank - a.rank || splitPenalty(a, counts) - splitPenalty(b, counts))[0];
+  }
+
+  const scored = pool.map((combo) => ({ combo, score: leadScore(combo, counts, dangerousMin) }));
+  scored.sort((a, b) => a.score - b.score);
+  return scored[0].combo;
+}
+
+function chooseFollow(ctx: AiContext, candidates: Combo[], counts: Map<number, number>, random: () => number): Combo | null {
+  const isLandlord = ctx.seat === ctx.landlordSeat;
+  const lastCombo = ctx.lastCombo!;
+  const lastPlayer = ctx.lastPlayer;
+  const lastSize = lastPlayer === null ? Infinity : sizeOf(ctx, lastPlayer);
+
+  // 队友（另一个农民）刚出的牌：一般不压
+  if (!isLandlord && lastPlayer !== null && lastPlayer !== ctx.landlordSeat) {
+    const landlordSize = sizeOf(ctx, ctx.landlordSeat);
+    // 地主只剩一两张牌时，用 2/王 顶住队友的单张，不给地主顺牌
+    if (landlordSize <= 2 && lastCombo.type === "single" && lastCombo.rank <= 12) {
+      const block = candidates
+        .filter((c) => c.type === "single" && c.rank >= 15)
+        .sort((a, b) => a.rank - b.rank || splitPenalty(a, counts) - splitPenalty(b, counts));
+      if (block.length > 0) return block[0];
+    }
+    return null;
+  }
+
+  const nonBomb = candidates.filter((c) => !isBomb(c));
+  if (nonBomb.length > 0) {
+    // 对手只剩最后一张且出的是单张：用最大的单张压住，别给他接回去的机会
+    if (lastSize <= 1 && lastCombo.type === "single") {
+      const safe = nonBomb.filter((c) => splitPenalty(c, counts) < 260);
+      const pool = safe.length > 0 ? safe : nonBomb;
+      pool.sort((a, b) => b.rank - a.rank || splitPenalty(a, counts) - splitPenalty(b, counts));
+      return pool[0];
+    }
+    nonBomb.sort((a, b) => followScore(a, counts) - followScore(b, counts));
+    const pick = nonBomb[0];
+    // 对方牌还多、出的又是小牌时，别急着拿 2/王 去压
+    const lowValue = lastCombo.type === "single" || lastCombo.type === "pair";
+    if (pick.rank >= 15 && lowValue && lastCombo.rank <= 10 && lastSize > 4 && ctx.hand.length > 6) {
+      if (random() < (pick.rank >= 16 ? 0.65 : 0.4)) return null;
+    }
+    return pick;
+  }
+
+  // 手里只有炸弹/王炸能压
+  const smallest = candidates.slice().sort((a, b) => followScore(a, counts) - followScore(b, counts))[0];
+  if (lastCombo.type === "bomb" || lastCombo.type === "rocket") {
+    // 对方已经炸了：只有对方快走完或自己手牌很少时才反炸
+    return (lastSize <= 1 || ctx.hand.length <= 5) && random() < 0.85 ? smallest : null;
+  }
+  if (lastSize <= 2) return smallest;
+  if (ctx.hand.length <= 6 && lastSize <= 5) return random() < 0.8 ? smallest : null;
+  return random() < (isLandlord ? 0.25 : 0.3) ? smallest : null;
 }
 
 export function chooseMove(ctx: AiContext): Combo | null {
   const random = ctx.random ?? Math.random;
   const candidates = enumerateCombos(ctx.hand).filter((c) => beats(c, ctx.lastCombo));
   if (candidates.length === 0) return null;
+  const counts = rankCounts(ctx.hand);
 
+  // 能一把走完就直接走
   const finishing = candidates.filter((c) => c.cards.length === ctx.hand.length);
   if (finishing.length > 0) {
-    finishing.sort((a, b) => followScore(a, ctx.hand) - followScore(b, ctx.hand));
+    finishing.sort((a, b) => followScore(a, counts) - followScore(b, counts));
     return finishing[0];
   }
 
-  const isLandlord = ctx.seat === ctx.landlordSeat;
-  const teammate = ctx.lastPlayer !== null && !isLandlord && ctx.lastPlayer !== ctx.landlordSeat;
-  const minOpponent = Math.min(...ctx.opponentSizes);
-
-  // 队友（另一个农民）刚出的牌，一般不压；除非自己快走完
-  if (ctx.lastCombo && teammate && ctx.hand.length > 3) return null;
-
-  if (!ctx.lastCombo) {
-    const nonBomb = candidates.filter((c) => c.type !== "bomb" && c.type !== "rocket");
-    const pool = nonBomb.length > 0 ? nonBomb : candidates;
-    pool.sort((a, b) => leadScore(a, ctx.hand) - leadScore(b, ctx.hand));
-    // 手里只剩炸弹时忍一手是没意义的，直接出最小的
-    return pool[0];
-  }
-
-  const nonBomb = candidates.filter((c) => c.type !== "bomb" && c.type !== "rocket");
-  if (nonBomb.length > 0) {
-    nonBomb.sort((a, b) => followScore(a, ctx.hand) - followScore(b, ctx.hand));
-    const pick = nonBomb[0];
-    // 手里牌还多、又只是小牌去压大牌，留着（例如对方出 A，我只有 2 能压）
-    if (pick.rank >= 15 && ctx.hand.length > ctx.opponentSizes[0] && random() < 0.35) return null;
-    return pick;
-  }
-
-  // 只剩炸弹：对手快走完才炸，否则大概率过牌
-  const shouldBomb = minOpponent <= 2 || ctx.hand.length <= 6;
-  if (shouldBomb) {
-    candidates.sort((a, b) => followScore(a, ctx.hand) - followScore(b, ctx.hand));
-    return candidates[0];
-  }
-  return random() < 0.15 ? candidates[0] : null;
+  if (!ctx.lastCombo) return chooseLead(ctx, candidates, counts);
+  return chooseFollow(ctx, candidates, counts, random);
 }
 
-/** 叫分：按大牌数量与牌型质量给 0..3；压不过当前最高分时只能不叫。 */
-export function chooseBid(hand: Card[], random: () => number = Math.random, minBid = 0): number {
-  const counts = new Map<number, number>();
-  for (const card of hand) counts.set(card.rank, (counts.get(card.rank) ?? 0) + 1);
-
+/** 手牌强度评估：王、2、A、炸弹、三张和连牌潜力。 */
+export function handStrength(hand: Card[]): number {
+  const counts = rankCounts(hand);
   let score = 0;
-  if (counts.get(17)) score += 3;
-  if (counts.get(16)) score += 2;
+  const bigJoker = counts.get(17) ?? 0;
+  const smallJoker = counts.get(16) ?? 0;
+  if (bigJoker) score += 1.7;
+  if (smallJoker) score += 1.3;
+  if (bigJoker && smallJoker) score += 1.0;
+  score += (counts.get(15) ?? 0) * 0.85; // 2
+  score += (counts.get(14) ?? 0) * 0.45; // A
+  score += (counts.get(13) ?? 0) * 0.12; // K
   for (const [rank, n] of counts) {
-    if (n === 4) score += 3;
-    if (rank === 15) score += n; // 2 越多越强
-    if (rank === 14) score += n * 0.5;
+    if (n === 4) score += 2.0 + rank * 0.04;
+    else if (n === 3) score += 0.25;
   }
+  // 顺子 / 连对潜力
+  let singleRun = 0;
+  let pairRun = 0;
+  let bestSingle = 0;
+  let bestPair = 0;
+  for (let rank = 3; rank <= 14; rank += 1) {
+    const c = counts.get(rank) ?? 0;
+    singleRun = c >= 1 ? singleRun + 1 : 0;
+    pairRun = c >= 2 ? pairRun + 1 : 0;
+    bestSingle = Math.max(bestSingle, singleRun);
+    bestPair = Math.max(bestPair, pairRun);
+  }
+  if (bestSingle >= 5) score += (bestSingle - 4) * 0.22;
+  if (bestPair >= 3) score += (bestPair - 2) * 0.2;
+  return score;
+}
 
+/** 叫分阈值（由 handStrength 的分值决定想叫几分）。 */
+export const BID_THRESHOLDS = { one: 2.55, two: 4.0, three: 5.4 };
+
+/** 叫分：按手牌强度决定 0..3；压不过当前最高分时只能不叫。 */
+export function chooseBid(hand: Card[], random: () => number = Math.random, minBid = 0): number {
+  const score = handStrength(hand) + (random() - 0.5) * 0.8;
   let wanted = 0;
-  if (score >= 6) wanted = 3;
-  else if (score >= 4) wanted = random() < 0.75 ? 2 : 1;
-  else if (score >= 2) wanted = random() < 0.6 ? 1 : 0;
-
+  if (score >= BID_THRESHOLDS.three) wanted = 3;
+  else if (score >= BID_THRESHOLDS.two) wanted = 2;
+  else if (score >= BID_THRESHOLDS.one) wanted = 1;
   return wanted > minBid ? wanted : 0;
 }

@@ -4,140 +4,161 @@
 自动开火、拾取数据碎片、升级武器与模块，撕开一波比一波更密的机械兽潮。
 
 - **引擎/框架**：React 19 + React Three Fiber 9 + three.js r187 + zustand
-- **角色与怪物**：从网上下载的 **骨骼动画模型**（CC0 / MIT），全部带多套动作
-- **八向移动动画**：角色 8 个方向的跑动 clip + 全身 45° 分档朝向
-- **玩法**：WASD 移动 + 自动攻击，4 种武器 + 9 种被动，5 级上限，Boss 定时刷新，5 分钟通关
-
-![title](docs/screenshots/title.png)
-![gameplay](docs/screenshots/gameplay.png)
-![horde](docs/screenshots/horde.png)
+- **模型**：全部 8 个 GLB（主角 / 4 种敌人 / Boss / 水晶）由本地 ComfyUI 生成（概念图 → 图生 3D → 烘焙贴图），角色再经 Blender 绑骨与关键帧烘焙
+- **动画**：6 个角色带骨骼与动画片段（idle / run / dash / hurt / walk / fly / attack / cast / roar），运行时用 `SkeletonUtils.clone` + `AnimationMixer` 播放；水晶与程序化特效（受击闪白、精英描边、狂暴泛红、出场弹出）保持轻量
+- **玩法**：WASD 移动 + 自动攻击，4 种武器（6 级 + 超载进化）+ 9 种被动，连杀 / 狂暴系统，精英必掉升级宝箱，Boss 狂暴，5 分钟通关
+- **手感**：伤害飘字、暴击金字、顿帧、震屏、冲刺拖尾 + 镜头拉近、镜头移动前瞻
 
 ---
 
 ## 快速开始
 
 ```bash
-npm install       # 依赖已随仓库安装
-npm run dev       # http://127.0.0.1:5173
-npm run build     # tsc --noEmit && vite build
-npm test          # 无头模拟 + 升级池逻辑测试
+npm run dev        # 本地开发
+npm run build      # tsc --noEmit && vite build
+npm test           # 无头模拟 + 升级池逻辑测试
 ```
 
-> 需要 WebGL2 的现代浏览器；推荐桌面端（触屏设备会显示虚拟摇杆）。
-> 动画调试台：**http://127.0.0.1:5173/?lab**（见下文「八向动画」）。
+> 需要 WebGL2 的现代浏览器。手机 / 平板自动显示虚拟摇杆 + 冲刺按钮（冷却环），
+> 也可用 `?touch=1` / `?touch=0` 强制开关触控界面。
 
 ## 操作
 
 | 输入 | 行为 |
 | --- | --- |
 | `W A S D` / 方向键 | 移动（武器自动瞄准最近的敌人） |
-| `Space` / `Shift` | 冲刺（0.2s 无敌帧，冷却 2.2s） |
-| `1` / `2` / `3` | 升级时选择卡牌（也可直接点击） |
+| `Space` / `Shift` | 冲刺（0.18s 无敌帧 + 拖尾，冷却 1.5s） |
+| `1` / `2` / `3` | 底部装配坞出现时选择对应卡片（也可直接点击；8 秒倒计时结束自动装配第 1 项） |
 | `Esc` | 暂停 / 继续 |
 | `Enter` | 标题页 / 结算页开始新一局 |
+| 触屏 | 左下虚拟摇杆移动，右下冲刺按钮（外圈冷却环走满即可再次冲刺） |
+
+切到后台时自动暂停，避免手机切应用时被围殴。
 
 ## 玩法系统
 
-**目标**：存活 5:00。`1:40` 与 `3:20` 各刷新一只 Boss「吞噬者」，它有前摇砸地 + 冲击波。
+**目标**：存活 5:00。`1:40` 与 `3:20` 各刷新一只 Boss「吞噬者」，它有前摇砸地 + 冲击波；
+血量 ≤35% 时进入**狂暴**：移速 ×1.35，技能冷却大幅缩短（前摇 0.9s），屏幕提示「BOSS 狂暴」。
 
-**武器**（每种 5 级，最多同时持有 4 件）
+### 连杀与狂暴
 
-| 武器 | 机制 |
-| --- | --- |
-| 轨道刃 | 环绕身体旋转的能量刃，接触持续切割 |
-| 脉冲弩 | 自动锁定最近敌人，穿透能量弹 |
-| 冲击新星 | 周期性对周围造成高伤 + 击退 |
-| 电弧链 | 闪电在敌人间跳跃，最多 8 跳 |
+- 2.6s 内连续击杀累积连杀数；超时或受击会断连。HUD 右上角显示 `×N 连杀` 与倒计时条。
+- 每 10 连杀有一次强调 + 音效；连杀期间经验获取提升，最高 +40%（每连 +1%）。
+- **30 连杀进入狂暴**：攻速 ×1.28、移速 ×1.08，主角光环与武器配色变红，直到断连。
+- 结算会记录「最高连杀」，并单独持久化最高连杀纪录。
 
-**被动**：过载核心（伤害）、超频回路（攻速）、磁悬浮靴（移速）、装甲板（生命）、
+### 武器与超载进化
+
+每种武器 5 级满级，满足「对应被动 ≥ 3 级」时下一次升级会出现金色的 **超载进化** 卡（6 级，MAX）：
+
+| 武器 | 机制 | 超载进化（被动 ≥3） |
+| --- | --- | --- |
+| 轨道刃 | 环绕身体旋转的能量刃，接触持续切割 | **千刃风暴**：8 刃、半径 3.6、伤害 78、转得更快 |
+| 脉冲弩 | 自动锁定最近敌人，穿透能量弹 | **磁轨风暴**：冷却 0.28s、7 发扇形、穿透 5 |
+| 冲击新星 | 周期性对周围造成高伤 + 击退 | **奇点爆裂**：半径 10.5、伤害 130、强力击退 + 命中顿帧 |
+| 电弧链 | 闪电在敌人间跳跃 | **雷神之链**：12 跳、范围 10.5、伤害 105 |
+
+被动：过载核心（伤害）、超频回路（攻速）、磁悬浮靴（移速）、装甲板（生命）、
 引力场（拾取范围）、偏导护盾（减伤）、数据汲取（经验）、致命校准（暴击）、纳米修复（回复）。
+正在等待进化的同系被动在升级池里权重更高。
 
-**敌人**：骷髅兵（快、脆）、蝙蝠（飞行、极快）、史莱姆（厚血坦克）、守望者（紫色精英）、
-吞噬者（巨龙 Boss）。血量随 `timeScale = 1 + t/100 + (t/100)²·0.4` 成长，精英有 3.2× 血量与 4× 经验。
+### 敌人与奖励节奏
 
-**经验**：敌人死亡掉落数据碎片，进入拾取半径后自动吸附；另有绿色「修复十字」掉落回血。
-升级时暂停并生成 3 张不重复卡牌（满级物品不会出现在池中）。
+- 敌人：爬行兽（快、脆）、飞蝠（飞行、极快）、重装兽（厚血坦克）、虚空法师（远程精英）、
+  吞噬者（Boss）。血量随 `timeScale = 1 + t/100 + (t/100)²·0.4` 成长。
+- **精英**：除了随机精英外，每 22s（20s 起）强制刷一只精英；精英必掉「升级宝箱」——
+  直接 +1 次升级（底部装配坞立即出现选卡）+ 必掉一个修复十字，并伴随顿帧与金色粒子。
+- **Boss**：击杀直接 +2 次升级，并把全场数据碎片吸向主角。
+- 每 24s（15s 起）从四周环形包围刷新 8~10 只敌人，避免站桩。
+- 升级**不弹窗、不暂停**：参考 zombie 的种子栏，3 张不重复卡牌挂在屏幕底部居中的装配坞里
+  （满级且未满足进化的物品不会出现在池中），带 8 秒倒计时与进度动画——顶部读秒、进度条收短、
+  卡片底部暗色冷却遮罩随时间向上退去；可点击 / 按 `1` `2` `3` 立即装配，超时自动装配第 1 项，
+  连续升级时依次排队；暂停时倒计时与进度动画一起停住。
+  选完升级后全场结晶自动飞向主角，减少捡漏打断节奏。
+- 掉率：击杀 4% 掉落绿色「修复十字」回血。
 
-## 八向动画（重点）
+### 手感细节
 
-角色来自 RPG 动画包，自带 **8 个方向的跑步 / 侧移 clip**：
-`Run-Forward / ForwardRight / Right / BackwardRight / Backward / BackwardLeft / Left / ForwardLeft`。
-游戏里的规则是：
+- 命中飘字：普通白色、暴击金色放大，最多同屏 56 条；受击与击杀有顿帧、震屏、粒子。
+- 冲刺：骨骼片段「dash」前冲挥刃 + 残影拖尾，镜头瞬间拉近；移动时镜头前瞻最多 ±1.25。
+- 主角受击闪红 + 无敌闪烁 + 「hurt」后仰片段，狂暴时光环变红，武器进化后刃/弹道更大更亮。
 
-1. **身体朝向**：始终朝向瞄准目标（最近敌人），并量化到 **8 个 45° 扇区**；
-2. **腿部动作**：按「实际移动方向相对身体的方位」从 8 个 clip 里选对应 gait——
-   正对目标移动播 `RunForward`，侧移播 `RunRight/Left`，后撤播 `RunBackward`，斜向同理；
-3. 8 个方向之间用 0.14s 交叉淡入淡出，转身时身体按扇区平滑插值。
+## 模型与骨骼动画
 
-这样角色在俯视角下既能看见正面、背面和侧面，又能读出「前冲 / 侧移 / 后撤」的差异。
-怪物（骷髅/蝙蝠/史莱姆/巨龙）是单套 gait 的模型，统一按 8 扇区朝向 + 跑动循环；
-超出视野 30m 的个体暂停动画更新（mixer 冻结）以节省 CPU。
+8 个模型全部由本地 ComfyUI（`127.0.0.1:18188`）生成：
 
-`?lab` 动画调试台可以逐个模型查看全部 clip，并切换到「8 方向」模式：
-8 个角色并排、身体朝相机，分别播放 8 个 gait，地面箭头标出对应方向。
+| 文件 | 角色 | 概念图风格 | 骨骼 | 动画片段（24fps） |
+| --- | --- | --- | --- | --- |
+| `public/models/hero.glb` | 主角（蓝色霓虹骑士） | 青色能量铠甲 + 光刃 | 15 根（人形） | `idle` 48f · `run` 16f · `dash` 10f · `hurt` 8f |
+| `public/models/crawler.glb` | 爬行兽（快、脆） | 深红霓虹机械猎犬（四足爬行） | 12 根（四足 + 尾） | `idle` 40f · `run` 16f · `attack` 14f |
+| `public/models/swarmer.glb` | 飞蝠（飞行、极快） | 橙色飞翼虫 | 7 根（身 + 双翼两节） | `fly` 18f · `attack` 12f |
+| `public/models/brute.glb` | 重装兽（坦克） | 紫色重甲机甲 | 15 根（人形） | `idle` 48f · `walk` 24f · `attack` 20f |
+| `public/models/warden.glb` | 虚空法师（精英 / 远程） | 紫色虚空长袍法师 | 9 根（悬浮人形） | `idle` 60f · `move` 32f · `cast` 22f |
+| `public/models/boss.glb` | 吞噬者（Boss） | 黑红双翼巨龙 | 15 根（躯干 + 双翼 + 尾 + 双腿） | `idle` 48f · `walk` 28f · `roar` 26f |
+| `public/models/gem.glb` | 经验碎片 | 青色悬浮水晶 | 无（静态，场景内自转浮动） | — |
+| `public/models/shard.glb` | 场景碎晶 | 紫蓝晶簇 | 无（静态） | — |
 
-![8 directions](docs/screenshots/anim-lab-8dir.png)
-![skeleton](docs/screenshots/anim-lab-skeleton.png)
+生成管线：
+
+1. **ComfyUI**：`z_image_turbo`（8 步 1024² 概念图）→ BiRefNet 去背 → `Pixal3D` 图生 3D（MoGe 相机估计）→
+   `RemeshMesh` → `UnwrapMesh` → `BakeTextureFromVoxel` 烘焙贴图 + AO / 法线烘焙 → `DecimateMesh` → `Save3D`。
+   产物是约 1 单位高、Y-up、无骨骼的单 mesh 单材质 GLB（内嵌 3 张 1024² 烘焙 PNG，1.2~3.5MB）。
+2. **Blender 5.2 批处理**（`animlib` + 角色骨架/片段定义）：导入 GLB → 合并网格 → 归一化（身高 1、脚底 z=0、水平居中）→
+   生成骨架 → 按「解析胶囊距离权重」自动蒙皮 → 按片段定义逐帧摆姿势并烘焙关键帧 Action → 挂 NLA 轨道导出 GLB
+   （保留原 Pixal3D 贴图与法线/ORM，不重烘焙；导出后仍为 1 材质 3 贴图，体积 2.4~3.6MB）。
+   `roar` 前摇约 1.08s，正好对齐 Boss 的 0.9~1.05s 砸地前摇。
+
+运行时处理：
+
+- `src/scene/actors.ts`：加载 GLB 模板、调校材质（压低金属度 + `emissiveMap = map` 让亮色在 Bloom 下发霓虹光）；
+  `createActorInstance` 用 `SkeletonUtils.clone` 克隆独立骨架并单独克隆材质；`ActorAnimator` 维护「循环底片段 + 一次性片段」，
+  支持淡入淡出切换、片段结束自动回落、回池清空。
+- `src/scene/EnemyField.tsx`：按敌人对象池化骨骼单位（敌人 → 单位映射，阵亡 / 换局自动回收），
+  状态机：出生 / 移动播 `idle`·`run`·`walk`·`fly`·`move`，近身（或 Warden 远程）按冷却触发 `attack` / `cast`，
+  Boss `telegraph` 期间整段播放 `roar` 并与落地重砸同步，狂暴后全身与片段提速；
+  缩放用 `targetHeight`（hero 2.1、crawler 1.25、swarmer 0.85 + 悬浮 1.05、brute 1.7、warden 2.0、boss 3.1 + 悬浮 0.15）；
+  实例材质复刻受击闪白、精英暖金、Boss 狂暴泛红；假接触阴影仍为单个 InstancedMesh。
+- `src/scene/PlayerView.tsx`：速度驱动 `idle` / `run`（步频随移速），冲刺触发 `dash`，受击触发 `hurt`，
+  叠加轻微前倾侧倾、受击闪红闪烁、狂暴金色、无敌闪烁、光环变色。
 
 ## 架构
 
 ```
 src/
   game/                 纯逻辑，无 DOM / three 依赖，可在 node 里跑
-    config.ts           平衡数据：敌人、武器、被动、成长曲线
-    world.ts            世界模拟（实体池、空间哈希、刷怪导演、战斗、经验）
-    upgrades.ts         升级池与权重抽样
-    store.ts            zustand：phase / HUD 快照 / 最高分
+    config.ts           平衡数据：敌人、武器（含进化）、被动、成长曲线、连杀常量
+    world.ts            世界模拟（实体池、空间哈希、刷怪导演、连杀/狂暴、顿帧、飘字）
+    upgrades.ts         升级池、进化判定与权重抽样
+    store.ts            zustand：phase / HUD 快照 / 最高分 / 最高连杀
     instance.ts         当前 World 单例（resetWorld 后 ESM live binding 自动生效）
     input.ts / audio.ts / rng.ts
   scene/
-    animated.ts         GLB 骨骼动画：SkeletonUtils 克隆、Unit、8 扇区工具
-    actors.ts           角色/怪物定义、材质与缩放、实例池（ActorPool）
-    GameCanvas.tsx      Canvas + 光照 + 程序化 IBL + 敌人 actor 映射
-    EnemyField.tsx      每种敌人的实例池 + 伪接触阴影 + 动画裁剪
-    PlayerView.tsx      主角朝向 / gait 选择 / 8 向指示标记
-    Arena.tsx           自定义着色器地面（网格/同心环/边缘光）+ 场景碎晶
-    Bloom.tsx           EffectComposer + UnrealBloomPass + OutputPass
-    CameraRig.tsx       跟随 + 抖动
-    assets.ts           gem / shard 静态模型（保留的 Blender 程序化件）
-  lab/Lab.tsx           动画调试台（?lab）
-  ui/                   HUD、升级卡、标题/结算/暂停、触屏摇杆
+    actors.ts           ComfyUI + Blender GLB 加载、材质调校、骨骼实例克隆与片段播放器
+    GameCanvas.tsx      Canvas + 光照 + 程序化 IBL + 静态模型 / 角色映射
+    EnemyField.tsx      敌人骨骼单位池 + 动画状态机 + 假阴影
+    PlayerView.tsx      主角朝向、骨骼片段切换、受击/狂暴/冲刺表现
+    Floaters.tsx        伤害飘字 Sprite 池（CanvasTexture）
+    GemField.tsx        经验 / 治疗拾取物实例
+    BladeField.tsx / BoltField.tsx / Effects.tsx / Arena.tsx / Bloom.tsx / CameraRig.tsx
+    assets.ts           gem / shard 静态模型加载与材质
+  ui/                   HUD（含连杀条）、底部装配坞、标题/结算/暂停、触屏摇杆
 ```
 
 关键取舍：
 
-- **模拟与渲染解耦**：`World.step(dt)` 只改普通对象；渲染层每帧读取并驱动
-  `SkinnedMesh + AnimationMixer`，不触发 React 重渲染。HUD 只以 ~12Hz 同步快照。
-- **实例池**：每种敌人一个 `ActorPool`，按 entity id 复用骨骼克隆，死亡回收；
-  单位不重建、动画相位连续。
-- **动画裁剪**：离玩家 >30m 的敌人不更新 mixer；实测 188 个骨骼动画敌人同屏仍 ~60fps。
-- **确定性**：`Rng`（mulberry32）驱动刷怪/掉落/升级，测试可复现。
-- **无阴影贴图**：地面用假接触阴影（InstancedMesh 平面），省一大笔开销。
+- **模拟与渲染解耦**：`World.step(dt)` 只改普通对象；渲染层每帧读取状态驱动实例矩阵，
+  不触发 React 重渲染。HUD 只以 ~12Hz 同步快照。
+- **骨骼动画与渲染**：角色是带骨骼的 SkinnedMesh，敌人按对象池复用克隆单位与 `AnimationMixer`，
+  不触发 React 重渲染；受击闪白 / 精英 / 狂暴通过逐实例材质着色，影子仍用单个 InstancedMesh。
+  约 200 个骨骼单位同屏实测平均帧时间 ~17.8ms（空场 16.7ms，60fps 垂直同步下）。
+- **实测调校**：`window.__horde` 暴露 `{ store, world }`，方便 e2e 与数值调试。
 
 ## 素材来源与授权
 
 | 用途 | 素材 | 来源 | 许可 |
 | --- | --- | --- | --- |
-| 主角 + 64 套动作（含 8 向跑动/侧移） | RPG Character / RPG Animations GLB FREE | [Explosive LLC · Godot Asset Store](https://store.godotengine.org/asset/explosive-llc/rpg-character-animations-pack-free/) | MIT |
-| 骷髅 / 史莱姆 / 蝙蝠 / 巨龙 | LowPoly Animated Monsters | [Quaternius](https://quaternius.com/packs/animatedmonster.html)（镜像：[hydecogames](https://hydecogames.com/art/packs/quaternius-animated-monsters/)） | CC0 |
-| 经验碎片 / 场景碎晶 | 程序化生成（bpy/bmesh） | `tools/blender/build_models.py` | 自有 |
-
-转换流程：
-
-- `Unarmed.glb` 直接取自动画包（角色 + 64 clip + 32×32 调色板贴图 `hero.png`）。
-- 怪物是 FBX，用 `tools/blender/fbx_to_glb.py` 在 Blender 5.2 无头模式里
-  把每个 action 推成 NLA track 再导出 GLB（否则双骨架模型只会导出 1 个动作）。
-- 所有模型在 `src/scene/actors.ts` 里按目标身高归一化（`targetHeight / bbox.height`），
-  并修正了 FBX 导出常见的 `baseColorFactor.a = 0`（材质全透明）问题。
-
-重新导出怪物：
-
-```bash
-blender_run(action="submit", kind="headless", script_file="tools/blender/fbx_to_glb.py")
-```
-
-> `public/models/*.glb`（hero/crawler/brute/warden/boss…）是最初用 Blender 脚本
-> 程序化生成的那套静态模型，现已不被加载，保留作参考与备用。
+| 全部角色 / 怪物 / Boss / 水晶模型 | `public/models/*.glb` | 本地 ComfyUI（z_image_turbo + Pixal3D + Remesh/Unwrap/烘焙/Decimate）生成网格，Blender 脚本绑骨并烘焙关键帧动画 | 原创 |
+| 贴图 / 音效 / 地面 | 程序化生成（CanvasTexture / WebAudio / 着色器） | `src/` 内代码 | 原创 |
 
 ## 测试
 
@@ -146,13 +167,13 @@ npm test
 ```
 
 - `src/test/sim.test.ts` 用「风筝机器人」跑完整 5 分钟模拟：断言无异常、实体数量有界、
-  边界不越界、升级必定给出 3 张不重复卡牌、满级物品不再出现。
-- 数值平衡靠这条模拟快速回归（300s 内跑完，耗时 ~4s）。
+  边界不越界、升级必定给出 3 张不重复卡牌、满级物品不再出现、超载进化只在对应被动足够时出现、
+  机器人存活超过 90s。
+- 数值平衡靠这条模拟快速回归（耗时 ~4s）。
 
 ## 已知限制
 
-- 没有存档/局外成长，最高分仅存 `localStorage`。
+- 没有存档/局外成长，最高分与最高连杀仅存 `localStorage`。
 - 敌方 AI 为直接追击 + 空间哈希分离，没有寻路（开阔圆形场地不需要）。
-- 怪物是单套跑动动画 + 8 扇区朝向；只有主角拥有完整的 8 向 gait 集。
-- 触屏摇杆是简化版，主要面向桌面。
+- 角色为自动蒙皮 + 关键帧片段，没有死亡动画（击杀由粒子 / 顿帧 / 震屏表现）；高密度同屏（250 单位上限）在低端移动设备上可能需要降帧。
 - 浏览器控制台暴露了 `window.__horde`（`{ store, world }`）用于调试与 e2e，生产包里也在。

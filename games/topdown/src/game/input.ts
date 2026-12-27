@@ -48,6 +48,11 @@ export function sampleInput(): InputVector {
   return { x, z, dash };
 }
 
+/** 触屏 / 手柄的冲刺按钮：只排队一次冲刺，不清掉当前摇杆方向。 */
+export function queueDash(): void {
+  dashQueued = true;
+}
+
 /** Touch / gamepad style analogue stick support (also used by the test bot). */
 export function setExternalStick(x: number, z: number, dash = false): void {
   keys.delete("KeyW");

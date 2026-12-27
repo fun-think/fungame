@@ -544,16 +544,16 @@ export const GAMES: GameMeta[] = [
   },
   {
     id: "tps",
-    title: "NEON BREACH · 第三人称射击",
+    title: "DEAD ESTATE · 废弃别墅射击",
     subtitle: "3D 第三人称射击",
     categories: ["shooter"],
     tags: ["3D", "TPS", "射击", "波次"],
-    accent: "#38bdf8",
-    accent2: "#ec4899",
+    accent: "#d0a24a",
+    accent2: "#8a4b3a",
     cover: "covers/tps.jpg",
     screenshots: screenshots("tps"),
     description:
-      "霓虹都市第三人称射击：持枪与近战对抗一波波敌人，闪避、格挡、蹲伏与换枪，清剿所有波次。",
+      "废弃独立别墅第三人称射击：从门廊突入月夜老宅，穿过客厅、厨房、书房与荒草丛生的后院，持枪与近战对抗一波波敌人，闪避、格挡、蹲伏与换枪，清剿所有波次。",
     howToPlay:
       "WASD 移动，鼠标瞄准左键射击、右键格挡，F 近战，V 闪避，C 蹲伏，1 / 2 换枪，Shift 冲刺，空格跳跃，R 换弹，Esc 暂停。",
     input: ["keyboard", "mouse", "gamepad"],

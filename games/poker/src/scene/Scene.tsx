@@ -1,5 +1,5 @@
 import { OrbitControls, useGLTF } from "@react-three/drei";
-import { useLoader } from "@react-three/fiber";
+import { useLoader, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { createDeck } from "../game/cards";
@@ -76,14 +76,15 @@ function CardLayer({ layout, onSelect }: CardLayerProps) {
     [deck],
   );
   const loaded = useLoader(THREE.TextureLoader, urls) as THREE.Texture[];
+  const maxAnisotropy = useThree((state) => state.gl.capabilities.getMaxAnisotropy());
   const textures = useMemo(() => {
     for (const texture of loaded) {
       texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = 8;
+      texture.anisotropy = Math.min(8, maxAnisotropy);
       texture.needsUpdate = true;
     }
     return loaded;
-  }, [loaded]);
+  }, [loaded, maxAnisotropy]);
   const geometry = useMemo(() => buildGeometry(cardScene), [cardScene]);
   const backTexture = textures[textures.length - 1];
 

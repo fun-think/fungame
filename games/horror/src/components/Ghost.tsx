@@ -27,108 +27,31 @@ interface GhostAI {
   breathTimer: number;
 }
 
-interface BoneMap {
-  bone: THREE.Bone;
-  source: THREE.Object3D;
-  parent: BoneMap | null;
-  parentStatic: THREE.Quaternion | null;
-  world: THREE.Quaternion;
-}
-
 interface Rig {
   scene: THREE.Group;
-  source: THREE.Group;
-  bones: BoneMap[];
-  align: THREE.Quaternion;
   mixer: THREE.AnimationMixer;
   idle: THREE.AnimationAction;
   walk: THREE.AnimationAction;
   run: THREE.AnimationAction;
   weights: { idle: number; walk: number; run: number };
-  groundOffset: number;
-  scale: number;
 }
 
-const _matrix = new THREE.Matrix4();
-const _position = new THREE.Vector3();
-const _scale = new THREE.Vector3();
-const _pose = new THREE.Quaternion();
-const _world = new THREE.Quaternion();
-const _inverse = new THREE.Quaternion();
-const _local = new THREE.Quaternion();
+const ZOMBIE_URL = asset("/models/zombie/zombie.glb");
 
-function worldQuaternion(object: THREE.Object3D, out: THREE.Quaternion): THREE.Quaternion {
-  _matrix.copy(object.matrixWorld);
-  _matrix.decompose(_position, out, _scale);
-  return out;
+function findClip(animations: THREE.AnimationClip[], name: string): THREE.AnimationClip {
+  const lower = name.toLowerCase();
+  return (
+    THREE.AnimationClip.findByName(animations, name) ??
+    animations.find((clip) => clip.name.toLowerCase() === lower) ??
+    animations[0]
+  );
 }
 
-// 两套骨架的静止朝向相差约 180 度，直接照搬世界旋转会让手臂反向抬起。
-// 先用髋部静止姿态求出两套骨架之间的姿态差 align，再把源动画的世界旋转换算到目标朝向。
-function applyRetarget(rig: Pick<Rig, "source" | "bones" | "align">) {
-  rig.source.updateMatrixWorld(true);
-  for (const entry of rig.bones) {
-    worldQuaternion(entry.source, _pose);
-    _world.copy(rig.align).multiply(_pose);
-    const parentWorld = entry.parent ? entry.parent.world : entry.parentStatic;
-    if (parentWorld) {
-      _inverse.copy(parentWorld).invert();
-      _local.copy(_inverse).multiply(_world);
-    } else {
-      _local.copy(_world);
-    }
-    entry.bone.quaternion.copy(_local);
-    entry.world.copy(_world);
-  }
-}
-
-// 把人物贴图处理成腐坏尸体：去饱和、病态泛绿，再叠加血迹。
-function corpseTexture(source: THREE.Texture): THREE.Texture {
-  const image = source.image as CanvasImageSource | undefined;
-  if (!image || typeof document === "undefined") return source;
-  const width = 512;
-  const height = 512;
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return source;
-  ctx.drawImage(image, 0, 0, width, height);
-  ctx.globalCompositeOperation = "multiply";
-  ctx.fillStyle = "#6d755f";
-  ctx.fillRect(0, 0, width, height);
-  ctx.globalCompositeOperation = "source-over";
-  for (let i = 0; i < 26; i++) {
-    const x = Math.random() * width;
-    const y = Math.random() * height;
-    const radius = 4 + Math.random() * 26;
-    const splat = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    splat.addColorStop(0, "rgba(74,10,8,0.85)");
-    splat.addColorStop(0.6, "rgba(88,16,12,0.45)");
-    splat.addColorStop(1, "rgba(60,8,6,0)");
-    ctx.fillStyle = splat;
-    ctx.beginPath();
-    ctx.ellipse(x, y, radius, radius * (0.4 + Math.random() * 0.6), Math.random() * Math.PI, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(62,8,6,0.6)";
-    ctx.fillRect(x - 1.5, y, 3, 6 + Math.random() * 26);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.flipY = source.flipY;
-  texture.colorSpace = source.colorSpace;
-  texture.wrapS = source.wrapS;
-  texture.wrapT = source.wrapT;
-  texture.anisotropy = 8;
-  texture.needsUpdate = true;
-  return texture;
-}
-
+/** 僵尸模型自带骨骼与 Idle / Walk / Run 动画，身高 1.85 米、脚底贴地、面朝 +Z */
 function useZombieRig(): Rig {
-  const body = useGLTF(asset("/models/zombie/zombie_body.glb"));
-  const motion = useGLTF(asset("/models/zombie/zombie_motion.glb"));
+  const { scene, animations } = useGLTF(ZOMBIE_URL);
 
   return useMemo(() => {
-    const scene = body.scene as THREE.Group;
     scene.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
       child.castShadow = true;
@@ -137,104 +60,35 @@ function useZombieRig(): Rig {
       const materials = Array.isArray(child.material) ? child.material : [child.material];
       for (const item of materials) {
         if (!(item instanceof THREE.MeshStandardMaterial)) continue;
-        if (item.map) item.map = corpseTexture(item.map);
-        item.color.set("#6b7361");
         item.roughness = 0.97;
         item.metalness = 0;
         item.emissive.set("#120403");
-        item.emissiveIntensity = 0.35;
+        item.emissiveIntensity = 0.3;
         item.needsUpdate = true;
       }
     });
 
-    const source = motion.scene as THREE.Group;
-    const mixer = new THREE.AnimationMixer(source);
-    const findClip = (name: string) =>
-      THREE.AnimationClip.findByName(motion.animations, name) ?? motion.animations[0];
-    const idle = mixer.clipAction(findClip("Idle"));
-    const walk = mixer.clipAction(findClip("Walk"));
-    const run = mixer.clipAction(findClip("Run"));
+    const mixer = new THREE.AnimationMixer(scene);
+    const idle = mixer.clipAction(findClip(animations, "Idle"));
+    const walk = mixer.clipAction(findClip(animations, "Walk"));
+    const run = mixer.clipAction(findClip(animations, "Run"));
     for (const action of [idle, walk, run]) {
       action.play();
       action.setEffectiveWeight(0);
     }
     idle.setEffectiveWeight(1);
-    walk.timeScale = 0.72;
-    run.timeScale = 1.15;
-
-    scene.updateMatrixWorld(true);
-    source.updateMatrixWorld(true);
-
-    // 按骨骼名把两套 mixamorig 骨架配对，记录父子关系以便逐帧换算局部旋转。
-    const bones: BoneMap[] = [];
-    const mapped = new Map<THREE.Object3D, BoneMap>();
-    scene.traverse((child) => {
-      if (!(child as THREE.Bone).isBone) return;
-      const match = source.getObjectByName(child.name);
-      if (!match) return;
-      let ancestor: THREE.Object3D | null = child.parent;
-      let parent: BoneMap | null = null;
-      let staticAncestor: THREE.Object3D | null = null;
-      while (ancestor) {
-        const entry = mapped.get(ancestor);
-        if (entry) {
-          parent = entry;
-          break;
-        }
-        if (!(ancestor as THREE.Bone).isBone) {
-          staticAncestor = ancestor;
-          break;
-        }
-        ancestor = ancestor.parent;
-      }
-      let parentStatic: THREE.Quaternion | null = null;
-      if (!parent) {
-        parentStatic = new THREE.Quaternion();
-        if (staticAncestor) worldQuaternion(staticAncestor, parentStatic);
-      }
-      const entry: BoneMap = {
-        bone: child as THREE.Bone,
-        source: match,
-        parent,
-        parentStatic,
-        world: new THREE.Quaternion(),
-      };
-      bones.push(entry);
-      mapped.set(child, entry);
-    });
-
-    const align = new THREE.Quaternion();
-    const rootEntry = bones.find((entry) => !entry.parent) ?? bones[0];
-    if (rootEntry) {
-      const targetRest = new THREE.Quaternion();
-      const sourceRest = new THREE.Quaternion();
-      worldQuaternion(rootEntry.bone, targetRest);
-      worldQuaternion(rootEntry.source, sourceRest);
-      align.copy(targetRest).multiply(sourceRest.invert());
-    }
-
-    mixer.update(0);
-    applyRetarget({ source, bones, align });
-    scene.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(scene, true);
-    const height = box.max.y - box.min.y;
-    const scale = height > 0.2 ? 1.85 / height : 1;
-    const groundOffset = Number.isFinite(box.min.y) ? -box.min.y : 0;
+    walk.timeScale = 0.7;
+    run.timeScale = 0.95;
 
     return {
-      scene,
-      source,
-      bones,
-      align,
+      scene: scene as THREE.Group,
       mixer,
       idle,
       walk,
       run,
       weights: { idle: 1, walk: 0, run: 0 },
-      groundOffset,
-      scale,
     };
-  }, [body.scene, motion.scene, motion.animations]);
+  }, [scene, animations]);
 }
 
 export default function Ghost() {
@@ -418,9 +272,7 @@ export default function Ghost() {
     rig.idle.setEffectiveWeight(weights.idle);
     rig.walk.setEffectiveWeight(weights.walk);
     rig.run.setEffectiveWeight(weights.run);
-    rig.walk.timeScale = 0.72;
     rig.mixer.update(delta);
-    applyRetarget(rig);
 
     if (root.current) {
       const bob = moving ? Math.abs(Math.sin(t * 5.2)) * 0.045 : Math.sin(t * 1.1) * 0.012;
@@ -430,11 +282,7 @@ export default function Ghost() {
 
   return (
     <group ref={root} position={GHOST_SPAWN}>
-      <group
-        position={[0, rig.groundOffset * rig.scale, 0]}
-        rotation-y={Math.PI}
-        scale={rig.scale}
-      >
+      <group rotation-y={Math.PI}>
         <primitive object={rig.scene} />
       </group>
       <pointLight
@@ -449,5 +297,4 @@ export default function Ghost() {
   );
 }
 
-useGLTF.preload(asset("/models/zombie/zombie_body.glb"));
-useGLTF.preload(asset("/models/zombie/zombie_motion.glb"));
+useGLTF.preload(ZOMBIE_URL);

@@ -108,4 +108,35 @@ body {
   font-size: 12px;
   letter-spacing: 0.5px;
   color: #7d8fae;
+  text-align: center;
+}
+
+/* 移动端适配：面板不超出窄屏，底部提示文字换行居中；触屏设备隐藏键盘提示 */
+@media (max-width: 640px) {
+  .hud {
+    padding: 12px;
+  }
+  .panel {
+    width: calc(100% - 24px);
+    max-width: 380px;
+    padding: 22px 18px;
+  }
+  .panel h1 {
+    font-size: 24px;
+  }
+  .panel p {
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .hint {
+    max-width: 100%;
+    padding: 0 10px;
+    line-height: 1.5;
+  }
+}
+
+@media (pointer: coarse) {
+  .hint {
+    display: none;
+  }
 }

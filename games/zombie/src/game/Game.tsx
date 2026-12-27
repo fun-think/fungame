@@ -4,6 +4,7 @@ import * as THREE from "three";
 import {
   CARDS,
   COLS,
+  LAWN_RIGHT,
   LEVELS,
   MOWER_X,
   ROWS,
@@ -11,8 +12,10 @@ import {
   ZOMBIES,
   laneX,
   laneZ,
+  plantRadius,
+  zombieRadius,
 } from "./config";
-import { Effects } from "./Effects";
+import { Effects, EXPLOSION_LIFE } from "./Effects";
 import { CardThumbnails } from "./CardThumbnails";
 import { Lawn } from "./Lawn";
 import { Plants } from "./Plants";
@@ -112,19 +115,47 @@ export function Game() {
     rows.unshift(row);
     if (rows.length > 2) rows.pop();
 
-    useGameStore.getState().addZombie({
+    const store = useGameStore.getState();
+    const radius = zombieRadius(def.height);
+    // 落点避开同排已有的僵尸/植物，避免从天而降时直接叠在别人身上（落地后仍有碰撞兜底）
+    const isFree = (x: number) => {
+      for (const plant of store.plants) {
+        if (plant.row !== row || plant.hp <= 0) continue;
+        if (Math.abs(x - plant.x) < plantRadius(CARDS[plant.defId]) + radius + 0.08) return false;
+      }
+      for (const other of store.zombies) {
+        if (other.row !== row || other.state === "dead") continue;
+        const otherRadius = zombieRadius(ZOMBIES[other.defId]?.height ?? 1.6);
+        if (Math.abs(x - other.x) < otherRadius + radius + 0.08) return false;
+      }
+      return true;
+    };
+    const baseX = LAWN_RIGHT - Math.random() * 2; // 8.8 ~ 10.8
+    let dropX = THREE.MathUtils.clamp(baseX, 9.3, 11.4);
+    for (const offset of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4]) {
+      const candidate = THREE.MathUtils.clamp(baseX + offset, 9.3, 11.4);
+      if (isFree(candidate)) {
+        dropX = candidate;
+        break;
+      }
+    }
+
+    store.addZombie({
       id: newId(),
       defId: type,
       row,
-      x: SPAWN_X + Math.random() * 1.8,
+      // 从天而降：落点在草坪最右一列附近（相机视野内），能完整看到下落到落地的过程
+      x: dropX,
       z: laneZ(row),
       hp: def.hp,
       maxHp: def.hp,
-      state: "walk",
+      state: "fall",
       targetId: null,
       attackTimer: 0,
       deadTimer: 0,
       flash: 0,
+      fallY: 11 + Math.random() * 1.5,
+      fallSpeed: 0,
     });
   };
 
@@ -189,6 +220,7 @@ export function Game() {
     if (updateZombies(dt)) return;
     updateMowers(dt);
     updateSuns(dt);
+    updateExplosions(dt);
 
     const finalStore = useGameStore.getState();
     if (
@@ -230,13 +262,22 @@ export function Game() {
   );
 }
 
-/** 统一入口：扣血、闪白、进入死亡状态，避免几处各写一遍 */
+/** 在僵尸所在位置生成一团爆炸特效，体型越大爆炸越大 */
+function explodeZombie(zombie: ZombieEntity) {
+  const height = ZOMBIES[zombie.defId]?.height ?? 1.6;
+  useGameStore
+    .getState()
+    .spawnExplosion(zombie.x, height * 0.5, zombie.z, 0.75 + height * 0.4);
+}
+
+/** 统一入口：扣血、闪白，血量归零时直接炸掉 */
 function damageZombie(zombie: ZombieEntity, damage: number) {
   zombie.hp -= damage;
   zombie.flash = 0.15;
   if (zombie.hp <= 0 && zombie.state !== "dead") {
     zombie.state = "dead";
     zombie.deadTimer = 0;
+    explodeZombie(zombie);
   }
 }
 
@@ -263,15 +304,20 @@ function updatePlants(dt: number) {
     } else if (def.role === "turret") {
       plant.fireTimer = Math.max(0, plant.fireTimer - dt);
       if (plant.fireTimer <= 0) {
-        // 全能塔跨行索敌，其余炮塔只打自己这一行右侧的僵尸
+        // 全能塔跨行索敌，其余炮塔只打自己这一行右侧的僵尸；还在天上往下掉的打不到
         const target = def.allLanes
           ? store.zombies.reduce<ZombieEntity | undefined>((best, zombie) => {
-              if (zombie.state === "dead" || zombie.x <= plant.x) return best;
+              if (zombie.state === "dead" || zombie.state === "fall" || zombie.x <= plant.x) {
+                return best;
+              }
               return !best || zombie.x < best.x ? zombie : best;
             }, undefined)
           : store.zombies.find(
               (zombie) =>
-                zombie.row === plant.row && zombie.state !== "dead" && zombie.x > plant.x + 0.5
+                zombie.row === plant.row &&
+                zombie.state !== "dead" &&
+                zombie.state !== "fall" &&
+                zombie.x > plant.x + 0.5
             );
         if (target) {
           plant.fireTimer = def.fireRate ?? 1;
@@ -308,6 +354,7 @@ function updateProjectiles(dt: number) {
     const nearby = store.zombies.filter(
       (zombie) =>
         zombie.state !== "dead" &&
+        zombie.state !== "fall" &&
         zombie.row === shot.row &&
         Math.abs(zombie.x - shot.x) <= reach
     );
@@ -322,6 +369,7 @@ function updateProjectiles(dt: number) {
           ? store.zombies.filter(
               (zombie) =>
                 zombie.state !== "dead" &&
+                zombie.state !== "fall" &&
                 zombie.row === shot.row &&
                 Math.abs(zombie.x - hit.x) <= shot.splash
             )
@@ -343,28 +391,41 @@ function updateZombies(dt: number) {
 
   for (const zombie of store.zombies) {
     if (zombie.state === "dead") {
+      // 死亡瞬间已经由爆炸特效接管，实体很快移除
       zombie.deadTimer += dt;
-      if (zombie.deadTimer > 1.35) gone.push(zombie.id);
+      if (zombie.deadTimer > 0.08) gone.push(zombie.id);
+      continue;
+    }
+    if (zombie.state === "fall") {
+      // 从天而降：自由落体直到落地，期间不移动、不攻击、不可被选中
+      zombie.fallSpeed += 30 * dt;
+      zombie.fallY -= zombie.fallSpeed * dt;
+      if (zombie.fallY <= 0) {
+        zombie.fallY = 0;
+        zombie.fallSpeed = 0;
+        zombie.state = "walk";
+      }
       continue;
     }
     const def = ZOMBIES[zombie.defId];
     if (!def) continue;
     zombie.flash = Math.max(0, zombie.flash - dt);
 
+    // 与植物/炮塔的碰撞：找同排、在身前且已经接触（或重叠）的最近一株
+    const radius = zombieRadius(def.height);
     let target: PlantEntity | undefined;
     for (const plant of store.plants) {
-      if (
-        plant.hp > 0 &&
-        plant.row === zombie.row &&
-        zombie.x <= plant.x + 0.95 &&
-        zombie.x >= plant.x - 0.6
-      ) {
-        target = plant;
-        break;
+      if (plant.hp <= 0 || plant.row !== zombie.row) continue;
+      const pRadius = plantRadius(CARDS[plant.defId]);
+      if (zombie.x < plant.x - pRadius - radius) continue; // 已经越过的植物不再参与
+      if (zombie.x - radius <= plant.x + pRadius + 0.02) {
+        if (!target || plant.x > target.x) target = plant;
       }
     }
 
     if (target) {
+      // 顶到植物/炮塔后不允许再往里挤，贴着碰撞边界停下啃咬
+      zombie.x = Math.max(zombie.x, target.x + plantRadius(CARDS[target.defId]) + radius);
       if (zombie.state !== "attack") zombie.attackTimer = 0;
       zombie.state = "attack";
       zombie.targetId = target.id;
@@ -380,6 +441,14 @@ function updateZombies(dt: number) {
       zombie.targetId = null;
       zombie.attackTimer = 0;
       zombie.x -= def.speed * dt;
+
+      // 本帧移动后若挤进某株植物/炮塔，拉回它右侧的碰撞边界
+      for (const plant of store.plants) {
+        if (plant.hp <= 0 || plant.row !== zombie.row) continue;
+        const pRadius = plantRadius(CARDS[plant.defId]);
+        const stopX = plant.x + pRadius + radius;
+        if (zombie.x < stopX && zombie.x > plant.x - pRadius - radius) zombie.x = stopX;
+      }
 
       if (zombie.x <= MOWER_X + 0.75) {
         const mowers = useGameStore.getState().mowers;
@@ -397,6 +466,27 @@ function updateZombies(dt: number) {
     }
   }
 
+  // 僵尸之间的碰撞：同排按 x 从前往后排序，后面的僵尸被前面的挡住，不能穿模重叠
+  const lanes = new Map<number, ZombieEntity[]>();
+  for (const zombie of store.zombies) {
+    if (zombie.state === "dead" || !ZOMBIES[zombie.defId]) continue;
+    const list = lanes.get(zombie.row);
+    if (list) list.push(zombie);
+    else lanes.set(zombie.row, [zombie]);
+  }
+  for (const list of lanes.values()) {
+    list.sort((a, b) => a.x - b.x);
+    for (let i = 1; i < list.length; i += 1) {
+      const front = list[i - 1];
+      const back = list[i];
+      const minX =
+        front.x +
+        zombieRadius(ZOMBIES[front.defId]?.height ?? 1.6) +
+        zombieRadius(ZOMBIES[back.defId]?.height ?? 1.6);
+      if (back.x < minX) back.x = minX;
+    }
+  }
+
   store.removeZombies(gone);
   return false;
 }
@@ -406,16 +496,18 @@ function updateMowers(dt: number) {
   for (const mower of store.mowers) {
     if (mower.state !== "running") continue;
     mower.x += 16 * dt;
-    const kills = store.zombies
-      .filter(
-        (zombie) =>
-          zombie.row === mower.row &&
-          zombie.state !== "dead" &&
-          zombie.x > mower.x - 2.6 &&
-          zombie.x < mower.x + 1.4
-      )
-      .map((zombie) => zombie.id);
-    if (kills.length > 0) store.removeZombies(kills);
+    const victims = store.zombies.filter(
+      (zombie) =>
+        zombie.row === mower.row &&
+        zombie.state !== "dead" &&
+        zombie.state !== "fall" &&
+        zombie.x > mower.x - 2.6 &&
+        zombie.x < mower.x + 1.4
+    );
+    if (victims.length > 0) {
+      for (const zombie of victims) explodeZombie(zombie);
+      store.removeZombies(victims.map((zombie) => zombie.id));
+    }
     if (mower.x > SPAWN_X + 3) store.removeMower(mower.id);
   }
 }
@@ -435,7 +527,7 @@ function updateSuns(dt: number) {
       };
     }),
     ...store.zombies
-      .filter((zombie) => zombie.state !== "dead")
+      .filter((zombie) => zombie.state !== "dead" && zombie.state !== "fall")
       .map((zombie) => ({
         x: zombie.x,
         z: zombie.z,
@@ -471,4 +563,14 @@ function updateSuns(dt: number) {
     if (sun.life <= 0) expired.push(sun.id);
   }
   store.removeSuns(expired);
+}
+
+function updateExplosions(dt: number) {
+  const store = useGameStore.getState();
+  const gone: number[] = [];
+  for (const explosion of store.explosions) {
+    explosion.age += dt;
+    if (explosion.age >= EXPLOSION_LIFE) gone.push(explosion.id);
+  }
+  store.removeExplosions(gone);
 }

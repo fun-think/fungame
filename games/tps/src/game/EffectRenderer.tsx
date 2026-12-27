@@ -11,7 +11,7 @@ export function EffectRenderer() {
   useEffect(() => subscribeEffects(() => setTick((tick) => tick + 1)), []);
 
   return (
-    <group>
+    <group userData={{ camExcludeCollision: true }}>
       {getEffects().map((effect) =>
         effect.kind === "explosion" ? (
           <ExplosionBurst key={effect.id} effect={effect} />

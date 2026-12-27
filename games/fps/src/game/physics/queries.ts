@@ -34,7 +34,10 @@ export function castWeaponRay(
     undefined,
     undefined,
     undefined,
-    (collider) => collider.handle !== playerRuntime.colliderHandle,
+    (collider) =>
+      collider.handle !== playerRuntime.colliderHandle &&
+      // 已禁用碰撞体的敌人（死亡倒地 / 爆炸消失过程中）不再吸收子弹，避免在尸体位置生成悬空弹孔
+      collider.isEnabled(),
   );
   if (!hit) return null;
   const point = origin.clone().addScaledVector(direction, hit.timeOfImpact);
@@ -66,6 +69,7 @@ export function hasLineOfSight(
     undefined,
     undefined,
     (collider) =>
+      collider.isEnabled() &&
       collider.handle !== playerRuntime.colliderHandle &&
       collider.handle !== extraExcludedHandle &&
       !weaponHitTargets.has(collider.handle),

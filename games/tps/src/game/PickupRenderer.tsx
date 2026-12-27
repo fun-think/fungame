@@ -9,7 +9,7 @@ export function PickupRenderer() {
   useEffect(() => subscribePickups(() => setTick((tick) => tick + 1)), []);
 
   return (
-    <group>
+    <group userData={{ camExcludeCollision: true }}>
       {getPickups().map((pickup) => (
         <PickupMesh key={pickup.id} pickup={pickup} />
       ))}

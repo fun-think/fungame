@@ -7,6 +7,8 @@ import type { TetrisEngine } from "./game/engine";
  * 这里通过 engine.subscribe 订阅快照并转发给宿主。
  */
 export const bridge = createGameBridge("tetris");
+// 通知宿主已就绪（否则大厅会一直停留在加载遮罩）
+bridge.ready();
 
 let current: TetrisEngine | null = null;
 let lastState: PlayState | null = null;

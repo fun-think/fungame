@@ -1,9 +1,8 @@
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { SCENERY } from "./config";
+import { PROP_MODELS, SCENERY } from "./config";
 import { Model } from "./Model";
-import { createBucketProp, createConeProp } from "./procedural";
 
 const fencePosts = Array.from({ length: 12 }, (_, index) => -14.5 + index * 2.5);
 
@@ -32,8 +31,6 @@ function Balloon() {
 }
 
 export function Scenery() {
-  const cone = useMemo(() => createConeProp(), []);
-  const bucket = useMemo(() => createBucketProp(), []);
   return (
     <group>
       <Model url={SCENERY.house} height={5.6} position={[-15.7, 0, 0]} rotation={[0, Math.PI / 2, 0]} />
@@ -53,12 +50,8 @@ export function Scenery() {
       <Model url={SCENERY.rock2} height={0.8} position={[-13.9, 0, 7.8]} rotation={[0, 2.4, 0]} />
       <Model url={SCENERY.rock3} height={1.1} position={[11.6, 0, -8.9]} rotation={[0, 1.4, 0]} />
 
-      <group position={[-12.4, 0, -5.9]} rotation={[0, 0.3, 0]}>
-        <primitive object={cone} />
-      </group>
-      <group position={[13, 0, 5.2]} rotation={[0, -0.5, 0]}>
-        <primitive object={bucket} />
-      </group>
+      <Model url={PROP_MODELS.cone} position={[-12.4, 0, -5.9]} rotation={[0, 0.3, 0]} />
+      <Model url={PROP_MODELS.bucket} position={[13, 0, 5.2]} rotation={[0, -0.5, 0]} />
 
       {/* 院子里的几盆/几株植物，顺便把素材库剩下的模型用掉 */}
       <Model url={SCENERY.zzplantSmall} height={0.95} position={[-13.05, 0, 4.6]} rotation={[0, 0.7, 0]} />

@@ -2216,6 +2216,13 @@ kbd {
   }
 }
 
+/* 触屏小屏：底部球员卡片会与虚拟摇杆 / 动作按键重叠，直接隐藏，保留球场视野 */
+@media (pointer: coarse) and (max-width: 760px) {
+  .hud-bottom-left {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

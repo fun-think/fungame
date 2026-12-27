@@ -71,4 +71,38 @@ body {
   background: rgba(10, 22, 34, 0.6);
   color: #a9c6e2;
   font-size: 13px;
+  text-align: center;
+}
+
+/* 移动端适配：顶部数据卡片压缩到一屏内，触屏设备隐藏键盘操作提示（改用虚拟摇杆/按键） */
+@media (max-width: 640px) {
+  .hud {
+    padding: 12px;
+  }
+  .hud-panel {
+    gap: 8px;
+  }
+  .hud-item {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+  }
+  .hud-label {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+  .hud-value {
+    font-size: 18px;
+  }
+  .hud-tip {
+    max-width: 100%;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .hud-tip {
+    display: none;
+  }
 }

@@ -8,10 +8,11 @@ import { impactDamage } from "../game/impact";
 import { useGame } from "../game/store";
 import { useModel } from "./GltfModel";
 
-const MATERIALS: Record<BlockKind, { hp: number; density: number; glass?: boolean }> = {
-  wood: { hp: 60, density: 0.5 },
-  stone: { hp: 80, density: 1.1 },
-  glass: { hp: 30, density: 0.35, glass: true },
+const MATERIALS: Record<BlockKind, { hp: number; density: number; glass?: boolean; breakable?: boolean }> = {
+  // 木头和石头只作障碍物，被撞不会消失；只有玻璃会被撞碎
+  wood: { hp: 0, density: 0.5 },
+  stone: { hp: 0, density: 1.1 },
+  glass: { hp: 30, density: 0.35, glass: true, breakable: true },
 };
 
 const MODELS: Record<BlockKind, string> = {
@@ -45,7 +46,7 @@ export function Block({ def }: { def: BlockDef }) {
 
   const handleForce = useCallback(
     (payload: ContactForcePayload) => {
-      if (dead.current) return;
+      if (!meta.breakable || dead.current) return;
       const damage = impactDamage(payload);
       if (damage <= 0) return;
       hp.current -= damage;
