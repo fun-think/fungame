@@ -1,134 +1,83 @@
-import { asset } from "../asset";
-/**
- * GLB loading + geometry merging. Blender exports one mesh with N material
- * primitives per character, so each model becomes N merged geometries that can
- * be drawn as InstancedMeshes — one draw call per material for the whole horde.
- */
+/** 资源清单与 GLB 合并工具：把每个 GLB 合成单几何 + 单材质，供实例化渲染。 */
+import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-export const MODEL_NAMES = ["gem", "shard"] as const;
+const BASE = (import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
-export type ModelName = (typeof MODEL_NAMES)[number];
+export const ART = {
+  keyart: `${BASE}art/keyart.jpg`,
+};
 
-export interface ModelPart {
+export const TEX = {
+  ground: `${BASE}tex/ground.jpg`,
+  stone: `${BASE}tex/stone.jpg`,
+};
+
+export type ModelName = "hero" | "gloop" | "spikebug" | "gloomstone" | "spitter" | "boss";
+
+export const MODELS: Record<ModelName, string> = {
+  hero: `${BASE}models/hero.glb`,
+  gloop: `${BASE}models/gloop.glb`,
+  spikebug: `${BASE}models/spikebug.glb`,
+  gloomstone: `${BASE}models/gloomstone.glb`,
+  spitter: `${BASE}models/spitter.glb`,
+  boss: `${BASE}models/boss.glb`,
+};
+
+/** 模型正面朝向修正（弧度）：Trellis2 概念图均为面朝预览相机的 3/4 视角，统一回正约 30°。 */
+export const MODEL_YAW: Record<ModelName, number> = {
+  hero: -0.52,
+  gloop: -0.52,
+  spikebug: -0.52,
+  gloomstone: -0.52,
+  spitter: -0.52,
+  boss: -0.52,
+};
+
+export function preloadAll(): void {
+  (Object.values(MODELS) as string[]).forEach((url) => useGLTF.preload(url));
+  useTexture.preload(TEX.ground);
+  useTexture.preload(TEX.stone);
+}
+
+export interface MergedModel {
   geometry: THREE.BufferGeometry;
   material: THREE.MeshStandardMaterial;
 }
 
-export interface ModelAsset {
-  name: ModelName;
-  scene: THREE.Group;
-  parts: ModelPart[];
-  height: number;
-  radius: number;
-}
-
-export type AssetMap = Record<ModelName, ModelAsset>;
-
-const loader = new GLTFLoader();
-
-function extract(scene: THREE.Group): { parts: ModelPart[]; height: number; radius: number } {
+/** 合并 glTF 场景为单几何 + 单标准材质（不修改 drei 缓存的原始数据）。 */
+export function mergeScene(scene: THREE.Object3D): MergedModel {
   scene.updateMatrixWorld(true);
-  const byMaterial = new Map<
-    string,
-    { material: THREE.MeshStandardMaterial; geos: THREE.BufferGeometry[] }
-  >();
-
-  scene.traverse((obj) => {
-    const mesh = obj as THREE.Mesh;
-    if (!mesh.isMesh || !mesh.geometry) return;
-    let geo = mesh.geometry.clone();
-    geo.applyMatrix4(mesh.matrixWorld);
-    if (geo.index) {
-      const flat = geo.toNonIndexed();
-      geo.dispose();
-      geo = flat;
+  const geos: THREE.BufferGeometry[] = [];
+  const mats: THREE.MeshStandardMaterial[] = [];
+  scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!(mesh as unknown as { isMesh?: boolean }).isMesh) return;
+    const g = mesh.geometry.clone();
+    g.applyMatrix4(mesh.matrixWorld);
+    const ng = g.index ? g.toNonIndexed() : g;
+    for (const k of Object.keys(ng.attributes)) {
+      if (k !== "position" && k !== "normal" && k !== "uv") ng.deleteAttribute(k);
     }
-    for (const key of Object.keys(geo.attributes)) {
-      // 贴图模型需要保留 uv
-      if (key !== "position" && key !== "normal" && key !== "uv") geo.deleteAttribute(key);
-    }
-    if (!geo.attributes.normal) geo.computeVertexNormals();
-    geo.clearGroups();
-
-    const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as
-      | THREE.MeshStandardMaterial
-      | undefined;
-    if (!material) return;
-    const key = material.uuid;
-    let entry = byMaterial.get(key);
-    if (!entry) {
-      entry = { material, geos: [] };
-      byMaterial.set(key, entry);
-    }
-    entry.geos.push(geo);
-  });
-
-  const parts: ModelPart[] = [];
-  const box = new THREE.Box3();
-  for (const { material, geos } of byMaterial.values()) {
-    const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
-    if (!merged) continue;
-    merged.computeBoundingBox();
-    if (merged.boundingBox) box.union(merged.boundingBox);
-    merged.computeBoundingSphere();
-    parts.push({ geometry: merged, material });
-    if (geos.length > 1) geos.forEach((g) => g.dispose());
-  }
-
-  const size = new THREE.Vector3();
-  box.getSize(size);
-  return {
-    parts,
-    height: Math.max(size.y, box.max.y),
-    radius: Math.max(size.x, size.z) * 0.5,
-  };
-}
-
-async function loadOne(name: ModelName): Promise<ModelAsset> {
-  const gltf = await loader.loadAsync(asset(`/models/${name}.glb`));
-  const scene = gltf.scene as THREE.Group;
-  scene.traverse((obj) => {
-    const mesh = obj as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    mesh.castShadow = false;
-    mesh.receiveShadow = false;
-    const mat = mesh.material as THREE.MeshStandardMaterial;
-    if (mat) {
-      mat.envMapIntensity = 0.6;
-      mat.dithering = true;
-      // Blender exports KHR_materials_emissive_strength; clamp it so the bloom
-      // pass glows instead of clipping every accent to solid white.
-      mat.emissiveIntensity = Math.min(mat.emissiveIntensity ?? 1, 1.35);
-      // ComfyUI 烘焙贴图模型：压低金属度，并让亮色贴图自发光产生霓虹感
-      mat.metalness = Math.min(mat.metalness ?? 0, 0.18);
-      mat.roughness = Math.max(mat.roughness ?? 0.7, 0.55);
-      if (mat.map && !mat.emissiveMap) {
-        mat.emissiveMap = mat.map;
-        mat.emissive = new THREE.Color("#ffffff");
-        mat.emissiveIntensity = name === "gem" ? 0.6 : 0.28;
-        mat.needsUpdate = true;
-      }
+    if (!ng.attributes.normal) ng.computeVertexNormals();
+    if (!ng.attributes.uv) ng.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(ng.attributes.position.count * 2), 2));
+    geos.push(ng);
+    if (mats.length === 0) {
+      const m = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      if ((m as THREE.MeshStandardMaterial).isMeshStandardMaterial) mats.push(m as THREE.MeshStandardMaterial);
     }
   });
-  const { parts, height, radius } = extract(scene);
-  return { name, scene, parts, height, radius };
-}
-
-export async function loadAllAssets(
-  onProgress?: (done: number, total: number, name: string) => void,
-): Promise<AssetMap> {
-  const total = MODEL_NAMES.length;
-  let done = 0;
-  const entries = await Promise.all(
-    MODEL_NAMES.map(async (name) => {
-      const asset = await loadOne(name);
-      done++;
-      onProgress?.(done, total, name);
-      return [name, asset] as const;
-    }),
-  );
-  return Object.fromEntries(entries) as AssetMap;
+  if (geos.length === 0) throw new Error("empty glTF scene");
+  const geometry = geos.length > 1 ? mergeGeometries(geos, false) ?? geos[0] : geos[0];
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  const material: THREE.MeshStandardMaterial = mats.length > 0
+    ? (mats[0].clone() as THREE.MeshStandardMaterial)
+    : new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.55, metalness: 0.05 });
+  material.roughness = Math.max(0.36, Math.min(0.8, material.roughness ?? 0.6));
+  material.metalness = Math.min(0.25, material.metalness ?? 0);
+  material.envMapIntensity = 0.9;
+  material.side = THREE.FrontSide;
+  return { geometry, material };
 }

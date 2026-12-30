@@ -1,0 +1,122 @@
+{
+  "jade": {
+    "file": "models/v2/jade.glb",
+    "size": [
+      0.7095,
+      0.74,
+      0.2835
+    ],
+    "tris": 2600,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "lantern": {
+    "file": "models/v2/lantern.glb",
+    "size": [
+      0.4832,
+      0.8,
+      0.4216
+    ],
+    "tris": 2799,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "teapot": {
+    "file": "models/v2/teapot.glb",
+    "size": [
+      0.76,
+      0.4758,
+      0.4955
+    ],
+    "tris": 2399,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "ingot": {
+    "file": "models/v2/ingot.glb",
+    "size": [
+      0.78,
+      0.4148,
+      0.4769
+    ],
+    "tris": 2200,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "fan": {
+    "file": "models/v2/fan.glb",
+    "size": [
+      0.78,
+      0.7832,
+      0.1591
+    ],
+    "tris": 2799,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "gourd": {
+    "file": "models/v2/gourd.glb",
+    "size": [
+      0.4946,
+      0.8,
+      0.4623
+    ],
+    "tris": 2600,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "seal": {
+    "file": "models/v2/seal.glb",
+    "size": [
+      0.3623,
+      0.74,
+      0.3751
+    ],
+    "tris": 2600,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "coin": {
+    "file": "models/v2/coin.glb",
+    "size": [
+      0.629,
+      0.72,
+      0.2173
+    ],
+    "tris": 2400,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "abacus": {
+    "file": "models/v2/abacus.glb",
+    "size": [
+      0.4429,
+      0.74,
+      0.2248
+    ],
+    "tris": 2600,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "bell": {
+    "file": "models/v2/bell.glb",
+    "size": [
+      0.4841,
+      0.78,
+      0.4277
+    ],
+    "tris": 2600,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "bonsai": {
+    "file": "models/v2/bonsai.glb",
+    "size": [
+      1.5,
+      1.4675,
+      1.2008
+    ],
+    "tris": 4991,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "incense_burner": {
+    "file": "models/v2/incense_burner.glb",
+    "size": [
+      0.887,
+      1.05,
+      0.8001
+    ],
+    "tris": 4999,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  }
+}

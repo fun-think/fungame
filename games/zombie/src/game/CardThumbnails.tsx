@@ -8,16 +8,10 @@ import { useCardArt } from "./cardArt";
 const THUMB_SIZE = 224;
 const CARD_MODELS = CARD_ORDER.map((id) => CARDS[id].model ?? "");
 
-/**
- * 把一个模型渲成透明底缩略图。
- *
- * 用一个一次性的 WebGLRenderer + toDataURL 就够了：卡片是静态的，
- * 不需要每帧重绘，也就不必把它塞进主场景。渲完立刻丢掉上下文。
- */
+/** 把一个模型渲成透明底缩略图。 */
 function renderThumb(source: THREE.Object3D, renderer: THREE.WebGLRenderer, rotationY: number) {
   const object = normalizeModel(source, 1);
-  // 绕自身竖直轴转用一层 holder：normalizeModel 把模型「底边中心」对到了父节点原点，
-  // 直接转 object 会绕偏心的几何原点甩出去。
+  // 绕自身竖直轴转用一层 holder：normalizeModel 把模型「底边中心」对到了父节点原点，直接转 object 会绕偏心的几何原点甩出去。
   const holder = new THREE.Group();
   holder.rotation.y = rotationY;
   holder.add(object);
@@ -37,7 +31,6 @@ function renderThumb(source: THREE.Object3D, renderer: THREE.WebGLRenderer, rota
   scene.add(rim);
 
   // 按包围球自动取景，高的植物和扁的炮塔在卡里看起来大小一致。
-  // 0.9 是往里收一点：包围球对"扁而宽"的模型偏保守，照 1.0 取景会显得小。
   const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 200);
   const distance = (sphere.radius / Math.sin(THREE.MathUtils.degToRad(15))) * 0.9;
   camera.position

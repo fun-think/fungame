@@ -27,11 +27,7 @@ import type {
   Services,
 } from "./types";
 
-/**
- * HTTP 服务实现：与 apps/server（Rust axum + SQLite）的 /api/v1/* 接口对齐。
- * 默认走 Mock，设置 VITE_SERVICES_MODE=http 且 VITE_API_BASE=http://localhost:8787 后启用。
- * 令牌：以匿名 userId 作为 Bearer token（骨架服务端的简化鉴权，可平滑替换为 JWT）。
- */
+/** HTTP 服务实现：与 apps/server（Rust axum + SQLite）的 /api/v1/* 接口对齐。 */
 
 interface ProgressDoc {
   bests: Record<string, number>;

@@ -2,79 +2,14 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <meta name="theme-color" content="#04050c" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta
-      name="description"
-      content="NEON HORDE · 霓虹割草 — 一款用 React Three Fiber 打造、模型由 Blender 制作的俯视角割草肉鸽。"
-    />
-    <title>NEON HORDE · 霓虹割草</title>
-    <style>
-      html,
-      body {
-        margin: 0;
-        height: 100%;
-        background: #04050c;
-        overflow: hidden;
-      }
-      #boot {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        place-content: center;
-        gap: 18px;
-        text-align: center;
-        color: #8fd8ff;
-        font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
-        letter-spacing: 0.28em;
-        text-transform: uppercase;
-        font-size: 13px;
-        background: radial-gradient(circle at 50% 45%, #0a1430 0%, #04050c 65%);
-        z-index: 100;
-        transition: opacity 0.45s ease;
-      }
-      #boot.done {
-        opacity: 0;
-        pointer-events: none;
-      }
-      #boot .logo {
-        font-size: 30px;
-        letter-spacing: 0.34em;
-        color: #eaf7ff;
-        text-shadow: 0 0 24px rgba(63, 233, 255, 0.65);
-      }
-      #boot .bar {
-        width: 240px;
-        height: 2px;
-        margin: 0 auto;
-        background: rgba(120, 200, 255, 0.18);
-        overflow: hidden;
-      }
-      #boot .bar i {
-        display: block;
-        height: 100%;
-        width: 40%;
-        background: linear-gradient(90deg, transparent, #3fe9ff, transparent);
-        animation: boot-scan 1.1s ease-in-out infinite;
-      }
-      @keyframes boot-scan {
-        0% {
-          transform: translateX(-120%);
-        }
-        100% {
-          transform: translateX(320%);
-        }
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#120b2c" />
+    <meta name="description" content="星野大割草 · MOWSTAR 3D — 2.5D 俯视爽感割草：驾驶星割机自动旋刃与飞弹清场，冲刺穿梭虫潮，攒满星能一口气星爆清屏，升级三选一构筑流派，迎战吞星大王与星蚀形态，4 分钟解压无双。" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140b2e'/%3E%3Ccircle cx='32' cy='34' r='15' fill='%23a3e635'/%3E%3Ccircle cx='25' cy='31' r='4' fill='%2322d3ee'/%3E%3Ccircle cx='39' cy='31' r='4' fill='%2322d3ee'/%3E%3Cpath d='M32 6l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z' fill='%23ffd24a'/%3E%3C/svg%3E" />
+    <title>星野大割草 · MOWSTAR 3D</title>
   </head>
   <body>
     <div id="root"></div>
-    <div id="boot">
-      <div class="logo">NEON HORDE</div>
-      <div class="bar"><i></i></div>
-      <div id="boot-status">初始化中</div>
-    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

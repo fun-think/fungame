@@ -9,11 +9,7 @@ import type { ZombieEntity } from "./types";
 
 const ZOMBIE_FACING = -Math.PI / 2;
 
-/**
- * 僵尸模型来自 public/models/zombies/*.glb：自带骨骼与 walk / attack / death 三段动画。
- * 出场时从天上掉下来，落地下蹲回弹后进入 walk / attack 循环；
- * 被击杀时实体立即隐藏，由 Effects 里的爆炸特效接管消失过程。
- */
+/** 僵尸模型来自 public/models/zombies/*.glb：自带骨骼与 walk / attack / death 三段动画。 */
 function ZombieView({ entity }: { entity: ZombieEntity }) {
   const def = ZOMBIES[entity.defId];
   const { scene, animations } = useGLTF(def.model);
@@ -102,9 +98,7 @@ function ZombieView({ entity }: { entity: ZombieEntity }) {
         <primitive object={model.root} />
       </group>
       <Billboard ref={bar} position={[0, def.height + 0.3, 0]} visible={false}>
-        {/* 两层都是 transparent + depthWrite=false，靠 renderOrder 定死「底衬先画、填充后画」。
-            只给填充条设 z 偏移是不够的：不透明材质走 opaque pass，永远排在 transparent 的
-            底衬之前，结果深色底衬反过来把血条盖住，看着就是一条永远不变的黑条。 */}
+        {/* 两层都是 transparent + depthWrite=false，靠 renderOrder 定死「底衬先画、填充后画」。 */}
         <mesh renderOrder={1}>
           <planeGeometry args={[0.96, 0.14]} />
           <meshBasicMaterial

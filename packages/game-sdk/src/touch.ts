@@ -1,11 +1,4 @@
-/**
- * 移动端通用触控控件（虚拟摇杆 / 方向键 / 动作按键 / 拖动视角）。
- *
- * 设计目标：各游戏只需在入口调用一次 installTouchControls，就能在手机 / 平板等
- * 触屏设备上获得可用的虚拟手柄；桌面端（非触屏）默认不显示，也可用 ?touch=1 强制显示调试。
- * 按键默认通过合成 KeyboardEvent 派发给 window，与游戏现有键盘监听无缝衔接；
- * 需要直接写入内部输入状态（如第一人称视角）的游戏可通过 onLook / onAxis / dispatchKey 自定义。
- */
+/** 移动端通用触控控件（虚拟摇杆 / 方向键 / 动作按键 / 拖动视角）。 */
 
 export interface TouchButtonDef {
   /** 按钮显示文案（1~3 个字最佳，支持 emoji） */
@@ -289,10 +282,7 @@ const JOYSTICK_DEADZONE = 0.2;
 /** 摇杆方向键阈值：超过该值的轴参与触发方向键 */
 const JOYSTICK_KEY_THRESHOLD = 0.42;
 
-/**
- * 挂载一套触控控件。
- * 非触屏设备返回 null（不创建任何 DOM）；可用 options.enabled 或 ?touch=1 强制开启。
- */
+/** 挂载一套触控控件。 */
 export function installTouchControls(options: TouchControlsOptions): TouchControlsHandle | null {
   if (typeof window === "undefined" || typeof document === "undefined") return null;
   const enabled = options.enabled ?? isTouchDevice();

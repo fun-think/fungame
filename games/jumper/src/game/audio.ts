@@ -1,7 +1,4 @@
-/**
- * 全部音效都用 WebAudio 实时合成，不依赖任何外部音频文件。
- * 浏览器要求首次交互后才能出声，因此 startGame 时会先 unlock。
- */
+/** 全部音效都用 WebAudio 实时合成，不依赖任何外部音频文件。 */
 
 type OscillatorType = "sine" | "triangle" | "sawtooth" | "square";
 

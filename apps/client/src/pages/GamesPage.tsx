@@ -144,7 +144,7 @@ export function GamesPage() {
                   <Chip value="all" variant="light" color="violet" size="sm">
                     {t("games.filter.all", { count: games.length })}
                   </Chip>
-                  {GAME_CATEGORIES.map((c) => (
+                  {GAME_CATEGORIES.filter((c) => games.some((g) => g.categories.includes(c.id))).map((c) => (
                     <Chip key={c.id} value={c.id} variant="light" color="violet" size="sm">
                       {getCategoryName(c.id, locale)}
                     </Chip>

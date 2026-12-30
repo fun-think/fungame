@@ -3,12 +3,7 @@ import type { SceneRefs } from "./refs";
 const WHITE = "#ffffff";
 const INK = "#22232b";
 
-/**
- * 低多边形小鸟：全部由图元拼成，无外部模型。
- * 前进方向是 +X，因此「抬头」= 绕 Z 轴正方向旋转。
- * 翅膀是独立的 pivot group，绕 X 轴旋转即可让翼尖上下摆动
- * （+Z 侧的翅膀取负角、-Z 侧取正角，方向才对称）。
- */
+/** 低多边形小鸟：全部由图元拼成，无外部模型。 */
 export function Bird({ refs }: { refs: SceneRefs }) {
   return (
     <group ref={(el) => { refs.bird = el; }}>

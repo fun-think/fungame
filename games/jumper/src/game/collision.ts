@@ -25,10 +25,7 @@ export function isWithinPlatformBody(y: number, platform: Platform) {
   return y < 0.02 && y + PLAYER_COLLISION_HEIGHT > -platform.height - 0.04;
 }
 
-/**
- * 计算水平方向的侧面穿透。返回推离法线和穿透深度；
- * 方形平台沿最近的侧面推出，圆形平台沿半径推出。
- */
+/** 计算水平方向的侧面穿透。返回推离法线和穿透深度 */
 export function sideHit(
   platform: Platform,
   x: number,

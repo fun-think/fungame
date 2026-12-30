@@ -1,11 +1,5 @@
 import { asset } from "../asset";
-/**
- * 视差背景层的配置表（纯数据，不 import React / three，方便单测）。
- *
- * 素材：OpenGameArt "Hills Scenery Background, seamless"（CC0，作者 tigitalart），
- * 经 tools/make_layers.py 重新调色 / 裁带后落在 public/bg/。
- * 贴图宽度不写死：渲染时按当前相机与画幅反解需要覆盖多宽（见 Backdrop.tsx）。
- */
+/** 视差背景层的配置表（纯数据，不 import React / three，方便单测）。 */
 export interface LayerCfg {
   url: string;
   /** 平面所在 z（越负越远） */

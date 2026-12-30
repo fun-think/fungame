@@ -51,10 +51,7 @@ export function useClip(model: Object3D, url: string, clipName: string, speed = 
   return mixer;
 }
 
-/**
- * 预加载模型。文件短暂不可用（如正在重新构建）时开发服务器会回退成 index.html，
- * 这里吞掉失败，避免未捕获异常打断游戏，真正用到时会重新请求。
- */
+/** 预加载模型。文件短暂不可用（如正在重新构建）时开发服务器会回退成 index.html，这里吞掉失败，避免未捕获异常打断游戏，真正用到时会重新请求。 */
 function preload(url: string) {
   try {
     Promise.resolve(useGLTF.preload(url) as unknown).catch(() => {});

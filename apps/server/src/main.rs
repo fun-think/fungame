@@ -1,6 +1,4 @@
 //! 趣游盒子后端：axum + SQLite 骨架服务。
-//! 接口与前端 `packages/services/src/http.ts` 的 `/api/v1/*` 完全对齐。
-//! 鉴权：以匿名 userId 作为 Bearer token（骨架阶段的简化方案，可平滑替换为 JWT）。
 
 use axum::{
     extract::{Path, Query, State},
@@ -116,12 +114,12 @@ fn avatar_color(user_id: &str) -> String {
     format!("hsl({} 70% 58%)", fnv1a(user_id) % 360)
 }
 
-fn low_better(game_id: &str) -> bool {
-    matches!(game_id, "cube" | "racing")
+fn low_better(_game_id: &str) -> bool {
+    false
 }
 
 fn no_score(game_id: &str) -> bool {
-    matches!(game_id, "poker" | "snooker")
+    matches!(game_id, "xiangqi")
 }
 
 /// 排行榜统计窗口起点（毫秒时间戳）
@@ -268,11 +266,11 @@ async fn health() -> Json<Value> {
 
 async fn get_config() -> Json<Value> {
     Json(json!({
-        "featuredGameIds": ["topdown", "bird", "zombie"],
+        "featuredGameIds": ["splash", "bird", "zombie"],
         "announcements": [{
             "id": "welcome",
             "title": "趣游盒子 0.1.0 上线",
-            "body": "22 款 3D 游戏已全部接入，支持 Web、Windows 桌面与 Android。选一款开始吧！",
+            "body": "19 款 3D 游戏已全部接入，支持 Web、Windows 桌面与 Android。选一款开始吧！",
             "tone": "info"
         }],
         "adsEnabled": true,

@@ -5,10 +5,7 @@ export const HEAD_LEN = 1.3;
 export const HEAD_W = 0.92;
 export const HEAD_H = 0.6;
 
-/**
- * 蛇头几何:拿一个球体做变形 —— 整体压扁成横向椭圆,
- * 前半截横向和竖直都收窄,收出钝圆的吻部,于是看起来就是一条蛇的头。
- */
+/** 蛇头几何:拿一个球体做变形 —— 整体压扁成横向椭圆,前半截横向和竖直都收窄,收出钝圆的吻部,于是看起来就是一条蛇的头。 */
 export function createHeadGeometry(): THREE.BufferGeometry {
   const geo = new THREE.SphereGeometry(1, 64, 40);
   const pos = geo.attributes.position;

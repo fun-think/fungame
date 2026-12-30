@@ -41,8 +41,7 @@ canvas {
 }
 
 .topbar {
-  /* 弹层 .overlay 铺满全屏且 z-index 20，顶栏若不同样提升层级，
-     菜单/暂停/结算时「暂停」「重开」会看着能点、实际被弹层吃掉点击。 */
+  /* 弹层 .overlay 铺满全屏且 z-index 20，顶栏若不同样提升层级，菜单/暂停/结算时「暂停」「重开」会看着能点、实际被弹层吃掉点击。 */
   position: relative;
   z-index: 25;
   pointer-events: auto;

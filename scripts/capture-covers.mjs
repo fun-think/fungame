@@ -1,18 +1,5 @@
 #!/usr/bin/env node
-/**
- * 为 22 个游戏生成封面与截图（基于构建产物 apps/client/public/games/<id>/）：
- *   apps/client/public/covers/<id>.jpg          1280x720 封面（初始画面）
- *   apps/client/public/screenshots/<id>-1.jpg   菜单 / 初始画面
- *   apps/client/public/screenshots/<id>-2.jpg   进入游玩后的画面
- *
- * 用法：
- *   node scripts/capture-covers.mjs                       # 全部（已存在则跳过）
- *   node scripts/capture-covers.mjs --only bird,tetris
- *   node scripts/capture-covers.mjs --force               # 覆盖已存在
- *   node scripts/capture-covers.mjs --base http://127.0.0.1:4173
- *
- * 依赖：playwright-core + 本机 Edge（无需下载浏览器）。需先执行 pnpm build:games。
- */
+/** 为全部游戏生成封面与截图（基于构建产物 apps/client/public/games/<id>/）：apps/client/public/covers/<id>. */
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -38,19 +25,20 @@ const externalBase = getFlag("--base");
 
 // 每个游戏的等待时长（毫秒，初始画面）与进入游玩的动作
 const TUNING = {
-  horror: { wait: 9000 },
   zombie: { wait: 11000 },
-  fps: { wait: 9000 },
-  tps: { wait: 9000 },
-  topdown: { wait: 8000 },
-  platformer: { wait: 8000 },
   bird: { wait: 8000 },
-  racing: { wait: 8000 },
-  football: { wait: 8000 },
-  slide: { wait: 7000 },
   flappy: { wait: 8000, playWait: 1400 },
   fruit: { wait: 7000, playWait: 120 },
-  poker: { wait: 7000 },
+  match3: { wait: 5000, playWait: 1800 },
+  xiangqi: { wait: 7000, playWait: 1200 },
+  clover: { wait: 9000, playWait: 0 },
+  mole: { wait: 9000, playWait: 0 },
+  rhythm: { wait: 9000, playWait: 0 },
+  relic: { wait: 10000, playWait: 0, query: "debug=1" },
+  splash: { wait: 9000, playWait: 0, query: "debug=1" },
+  rift: { wait: 9000, playWait: 0, query: "debug=1" },
+  topdown: { wait: 9000, playWait: 3500, query: "debug=1&post=0" },
+  fighter: { wait: 9000, playWait: 250, query: "debug=1&post=0&low=1" },
 };
 
 const EDGE_CANDIDATES = [
@@ -135,10 +123,6 @@ async function defaultPlay(page) {
 }
 
 const ACTIONS = {
-  // 牌类：开局点在桌面中央，避免误触加注
-  poker: async (page) => {
-    await page.mouse.click(640, 420).catch(() => {});
-  },
   // 扑翼：只点一下画面起飞，截飞行中的画面而不是撞地后的结算
   flappy: async (page) => {
     await page.mouse.click(640, 360).catch(() => {});
@@ -161,6 +145,154 @@ const ACTIONS = {
     await page.mouse.down();
     await page.mouse.move(1000, 430, { steps: 18 });
     await page.mouse.up();
+  },
+  // 归位小屋：开始整理后按通关序列拿 5 件（先凑一组三消，再放 2 件同类在托盘里）
+  match3: async (page) => {
+    await page
+      .getByRole("button", { name: /开始整理/ })
+      .click()
+      .catch(() => {});
+    await page.waitForTimeout(900);
+    await page.evaluate(() => {
+      const m = window.__match3;
+      if (!m) return;
+      const sol = m.state().level.solution;
+      let picked = 0;
+      for (const id of sol) {
+        const out = m.pick(id);
+        if (out && out.ok) picked++;
+        if (picked >= 5) break;
+      }
+    });
+  },
+  // 四叶草奇旅：点「开始冒险」，等开场卡播完，按住 Shift+D 起跑并起跳，截下问号砖前的跃起瞬间
+  clover: async (page) => {
+    await page.locator(".cta").click().catch(() => {});
+    await page.waitForTimeout(2800);
+    await page.keyboard.down("KeyD");
+    await page.keyboard.down("ShiftLeft");
+    await page.waitForTimeout(420);
+    // 软件渲染只有 1–2 fps（单帧游戏时间上限 0.12 s）：按住跳键不放，让截图落在跃起途中
+    await page.keyboard.down("Space");
+    await page.waitForTimeout(1500);
+    await page.keyboard.up("KeyD");
+    await page.keyboard.up("ShiftLeft");
+  },
+  // 锤锤地鼠：点「开始敲地鼠」，软件渲染帧率极低（单帧游戏时间上限 0.12 s），多等一会儿让地鼠出洞再截图
+  mole: async (page) => {
+    await page.locator(".cta").click().catch(() => {});
+    await page.waitForTimeout(14000);
+  },
+  // 节奏星球：点「开始演出」，等 1.75 s 倒计时结束；按 120 BPM 晨星序曲（普通）开头的真实音符时刻 K/J/F/D/D 敲下四轨，截取连击与 PERFECT 画面
+  rhythm: async (page) => {
+    await page.locator(".cta").click().catch(() => {});
+    await page.waitForTimeout(1750);
+    const t0 = Date.now();
+    const sleepUntil = async (ms) => { const d = ms - (Date.now() - t0); if (d > 0) await page.waitForTimeout(d); };
+    // 谱面开头：4.0 s K(lane3) · 4.5 s J(lane2) · 5.0 s F(lane1) · 5.5 s D(lane0) · 6.0 s D(lane0)
+    for (const [t, k] of [[4000, "KeyK"], [4500, "KeyJ"], [5000, "KeyF"], [5500, "KeyD"], [6000, "KeyD"]]) {
+      await sleepUntil(t - 25);
+      await page.keyboard.down(k).catch(() => {});
+      await page.waitForTimeout(35);
+      await page.keyboard.up(k).catch(() => {});
+    }
+    await sleepUntil(6150);
+  },
+  // 琳琅宝阁：点「开始鉴宝」，等棋子落位后消除 3 对建立连击，再用一次提示让青蓝光带与两枚高亮珍宝同框
+  relic: async (page) => {
+    await page.locator(".cta").click().catch(() => {});
+    await page.waitForTimeout(5200);
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate(() => window.__relic?.solveOne?.()).catch(() => {});
+      await page.waitForTimeout(1500);
+    }
+    await page.evaluate(() => window.__relic?.hint?.()).catch(() => {});
+    await page.waitForTimeout(140);
+  },
+  // 浪花滑道：点「开始俯冲」，让调试机器人真实跑一段滑道（软件渲染帧率低，单帧游戏时间有上限），等海星连击起来、前方有障碍时截图
+  splash: async (page) => {
+    await page.locator(".cta").click().catch(() => {});
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.__splash?.start?.(20261229, true)).catch(() => {});
+    const t0 = Date.now();
+    while (Date.now() - t0 < 75000) {
+      const s = await page.evaluate(() => window.__splash?.info?.()).catch(() => null);
+      if (s && s.phase === "playing" && s.combo >= 3 && s.distance >= 45 && s.engine.obstacles.length > 0) break;
+      await page.waitForTimeout(350);
+    }
+    await page.waitForTimeout(250);
+  },
+  // 中国象棋：点「开始对弈」，按 H 呼出锦囊金箭，截取棋局与提示
+  xiangqi: async (page) => {
+    await page
+      .getByRole("button", { name: /开始对弈/ })
+      .click()
+      .catch(() => {});
+    await page.waitForTimeout(2000);
+    await page.keyboard.press("h").catch(() => {});
+    await page.waitForTimeout(900);
+  },
+  // 裂隙突袭：进战斗，把一只突袭者摆到准星前开火，截取第一人称交火画面
+  rift: async (page) => {
+    await page.waitForFunction(() => !!window.__rift, null, { timeout: 20000 }).catch(() => {});
+    await page.evaluate(() => window.__rift?.start?.()).catch(() => {});
+    await page
+      .waitForFunction(() => (window.__rift?.snapshot?.().enemies.length ?? 0) > 0, null, { timeout: 30000 })
+      .catch(() => {});
+    await page
+      .evaluate(() => {
+        const r = window.__rift;
+        if (!r) return;
+        r.engine.player.invuln = 999;
+        const e = r.engine.enemies.find((en) => !en.dead && en.type === "striker") ?? r.engine.enemies[0];
+        const p = r.engine.player;
+        const tx = e ? 0 : 0;
+        const tz = e ? 3.6 : 3.6;
+        if (e) {
+          e.x = tx;
+          e.z = tz;
+          e.vx = 0;
+          e.vz = 0;
+        }
+        const dx = tx - p.x;
+        const dz = tz - p.z;
+        r.setYaw(Math.atan2(-dx, -dz), Math.atan2(1.15 - (p.y + 1.62), Math.hypot(dx, dz)));
+      })
+      .catch(() => {});
+    await page.waitForTimeout(400);
+    await page.evaluate(() => window.__rift?.fire?.(true)).catch(() => {});
+    await page.waitForTimeout(350);
+    await page.evaluate(() => window.__rift?.fire?.(false)).catch(() => {});
+  },  // 星野大割草：点「开始割草」，调试快进 40 秒形成敌潮与特效，关掉自动弹出的升级卡后截图
+  topdown: async (page) => {
+    await page.locator(".cta").click().catch(() => {});
+    await page
+      .waitForFunction(() => window.__topdown?.store.getState().phase === "playing", null, { timeout: 30000 })
+      .catch(() => {});
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__topdown?.skip(40)).catch(() => {});
+    await page.waitForTimeout(250);
+    for (let i = 0; i < 6; i++) {
+      const open = await page.evaluate(() => window.__topdown?.store.getState().levelUpOpen).catch(() => false);
+      if (!open) break;
+      await page.locator(".pick-card").first().click().catch(() => {});
+      await page.waitForTimeout(220);
+    }
+  },  fighter: async (page) => {
+    await page.locator(".cta").first().click().catch(() => {});
+    await page.waitForFunction(() => window.__fighter?.phase() === "playing", null, { timeout: 30000 }).catch(() => {});
+    await page.evaluate(() => {
+      const f = window.__fighter;
+      if (!f) return;
+      f.skipIntro();
+      f.setAiPaused(true);
+      f.setPos(-0.55, 0.7);
+      f.meter(0, 100);
+      f.freeze(true);
+      f.store.getState().patch({ banner: null, flash: null });
+      f.startMove(0, "super");
+      f.step(22);
+    }).catch(() => {});
   },
   // 塔防：先点「开始游戏」，用数字键选卡并在草坪上放两张，再等僵尸走进画面
   zombie: async (page) => {
@@ -258,18 +390,18 @@ async function main() {
 
     const startedAt = Date.now();
     try {
-      const url = `${base}/games/${id}/index.html`;
+      const url = `${base}/games/${id}/index.html${tuning.query ? `?${tuning.query}` : ""}`;
       await page.goto(url, { waitUntil: "load", timeout: 60000 });
       await page.waitForSelector("canvas", { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(tuning.wait ?? 6000);
 
-      await page.screenshot({ path: coverPath, type: "jpeg", quality: 82 });
+      await page.screenshot({ path: coverPath, type: "jpeg", quality: 82, timeout: 90000 });
       fs.copyFileSync(coverPath, shot1Path);
 
       const play = ACTIONS[id] ?? defaultPlay;
       await play(page);
       await page.waitForTimeout(tuning.playWait ?? 4500);
-      await page.screenshot({ path: shot2Path, type: "jpeg", quality: 82 });
+      await page.screenshot({ path: shot2Path, type: "jpeg", quality: 82, timeout: 90000 });
 
       done.push(id);
       const ms = ((Date.now() - startedAt) / 1000).toFixed(1);

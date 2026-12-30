@@ -1,8 +1,5 @@
 #!/usr/bin/env node
-/**
- * 单独启动某个游戏的 Vite 开发服务器（调试游戏本身用）。
- * 用法：node scripts/dev-game.mjs <gameId> [--port 5180]
- */
+/** 单独启动某个游戏的 Vite 开发服务器（调试游戏本身用）。 */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

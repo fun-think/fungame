@@ -8,10 +8,7 @@ function isUiTarget(target: EventTarget | null) {
   );
 }
 
-/**
- * 全局输入：按住屏幕/鼠标蓄力，松手起跳；空格是等价键位。
- * 所有按钮和面板都标了 data-ui，不会误触发蓄力。
- */
+/** 全局输入：按住屏幕/鼠标蓄力，松手起跳；空格是等价键位。 */
 export function InputController() {
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {

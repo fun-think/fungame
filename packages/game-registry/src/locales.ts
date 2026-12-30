@@ -11,7 +11,7 @@ export interface GameTranslation {
   unit?: string;
 }
 
-/** 22 款游戏的英文元数据，键为 GameMeta.id */
+/** 18 款游戏的英文元数据，键为 GameMeta.id */
 export const GAME_EN: Record<string, GameTranslation> = {
   "3dball": {
     title: "3D Roll & Roll",
@@ -33,43 +33,22 @@ export const GAME_EN: Record<string, GameTranslation> = {
       "Hold a bird and drag back to set angle and power, then release to launch. Break blocks for +500, pop pigs for +5000, and each unused bird is worth +10000.",
     unit: "pts",
   },
-  cube: {
-    title: "CUBEFALL · 3D Cube",
-    subtitle: "3D twisty cube speedrun",
-    tags: ["3D", "Twisty Puzzle", "Timed"],
+  clover: {
+    title: "Clover Quest",
+    subtitle: "3D cartoon side-scrolling action adventure",
+    tags: ["3D", "Platformer", "Side-scroller", "Adventure", "Cartoon", "Touch"],
     description:
-      "Solve a scrambled 3×3 cube as fast as possible. Turn all six faces with the keyboard or on-screen buttons, and drag to orbit the camera.",
+      "Guide Pip, a little green-hooded adventurer, across three stages of Windbell Meadow — Clover Slope, Sunset Gully and Lantern Hill. Run, jump, stomp sproutlings and kick shellbugs, bump ? blocks, munch star apples to grow, shake the star bell for invincibility and raise the checkered flag.",
     howToPlay:
-      "U / D / L / R / F / B to turn faces (hold Shift to reverse), or tap the on-screen buttons. After the scramble, solve it as fast as you can — lower time ranks higher.",
-    unit: "s",
-  },
-  flappy: {
+      "A / D or arrows to move, Space / W / ↑ to jump (hold for a higher jump), Shift to run. Stomp enemies from above, bump a shellbug's shell to send it sliding through other enemies (never stomp a spiky), bump ? blocks for coins and power-ups and bounce on springs to reach high ledges. Esc / P pause, M mute; gamepad and touch supported.",
+    unit: "pts",
+  },  flappy: {
     title: "WINGDASH 3D",
     subtitle: "Low-poly flyer",
     tags: ["3D", "Arcade", "Reflex"],
     description:
       "Low-poly 3D flyer: flap through the pipes as the pace picks up — hit a pipe or the ground and the run is over.",
     howToPlay: "Click / tap / Space / Up to flap and score through pipe gaps. P / Esc to pause, R to restart.",
-    unit: "pts",
-  },
-  football: {
-    title: "NEON LEAGUE",
-    subtitle: "Top-down 3D 5-a-side football",
-    tags: ["3D", "Football", "Sports", "Competitive"],
-    description:
-      "Top-down 3D 5-a-side football: lead your squad against AI in two-minute neon league matches. Pass, charge shots and sprint into tackles.",
-    howToPlay:
-      "WASD / arrows to move, Space to charge a shot / tackle, E / J to pass, Shift to sprint, Esc to pause, Enter to kick off.",
-    unit: "Goals",
-  },
-  fps: {
-    title: "LAST SHIFT",
-    subtitle: "First-person shooter",
-    tags: ["3D", "FPS", "Waves", "Roguelike"],
-    description:
-      "First-person shooter in an industrial warehouse: use pistols, rifles and shotguns to hold off 10 waves of rogue machines, with bosses on waves 5 and 10. Keyboard, mouse and gamepad supported.",
-    howToPlay:
-      "WASD to move, mouse to aim and left-click to fire, right-click to aim down sights, R to reload, 1 / 2 / 3 to switch weapons, Shift to sprint, Space to jump, Esc to pause.",
     unit: "pts",
   },
   fruit: {
@@ -82,26 +61,6 @@ export const GAME_EN: Record<string, GameTranslation> = {
       "Hold and swipe with the mouse / finger to slash fruit. Missing fruit or hitting a bomb costs a life — three lives and you're out.",
     unit: "pts",
   },
-  game3: {
-    title: "CUBEFALL 3D Match-3",
-    subtitle: "3D gem matching",
-    tags: ["3D", "Match-3", "Levels", "Strategy"],
-    description:
-      "N×N×N 3D gem match-3: swap adjacent gems into a line to clear them and trigger cascades. 6 levels, move limits and star ratings.",
-    howToPlay:
-      "Drag or tap to swap gems; line up three or more of the same color to clear them. T to change depth, R to restart, Space for a hint — hit the target within the move limit.",
-    unit: "pts",
-  },
-  horror: {
-    title: "BLACKWOOD · B3 Quarantine",
-    subtitle: "First-person horror escape",
-    tags: ["3D", "Horror", "Puzzle", "First-Person"],
-    description:
-      "Abandoned underground facility B3: search the dark for 5 fuses to restore power, open the elevator and escape while dodging the creature roaming the corridors.",
-    howToPlay:
-      "WASD to move, mouse to look, Shift to sprint, C / Ctrl to crouch, F for flashlight, E to interact. Find all fuses, power up and ride the elevator out.",
-    unit: "Fuses",
-  },
   jumper: {
     title: "Jump Jump 3D",
     subtitle: "Hold, charge, leap",
@@ -113,62 +72,52 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   match3: {
-    title: "Push Blocks · 3D Match",
-    subtitle: "Physics block pushing",
-    tags: ["3D", "Physics", "Match", "Casual"],
+    title: "Tidy Home · 3D Triple Match",
+    subtitle: "3D room tidying match-3",
+    tags: ["3D", "Tidying", "Match 3", "Casual"],
     description:
-      "Guide a little character across a 5×5 platform, shoving colored blocks together. Squeeze three or more of the same color into a line to clear them while new blocks keep spawning.",
+      "The bedroom, kitchen and living room are a mess! Tap the topmost items to drop them into a 7-slot tray, and collect three of a kind to tidy them away. Stacked items must be uncovered before you can grab them. Tidy all three rooms to win.",
     howToPlay:
-      "WASD / arrows to move, Shift to speed up, Space to jump. Push blocks of the same color together to connect three or more and clear them for points.",
+      "Tap an uncovered item to drop it into the tray; three matching items clear automatically and score points. Chain clears within 5 seconds to raise the combo multiplier (up to ×5). A full 7-slot tray with no match ends the run. Clear the bedroom, kitchen and living room in order — Esc pauses, M mutes.",
     unit: "pts",
   },
-  platformer: {
-    title: "Cloud Ruins · Cubefall",
-    subtitle: "3D platform adventure",
-    tags: ["3D", "Platformer", "Adventure", "Gamepad"],
+  mole: {
+    title: "WHACK-A-MOLE 3D",
+    subtitle: "3D cartoon whack-a-mole",
+    tags: ["3D", "Whack-a-Mole", "Arcade", "Reflex", "Touch"],
     description:
-      "Third-person 3D platform adventure: run and leap through cloud ruins, collect gems, pull levers and push open the goal gate. Double jump, dash and gamepad supported.",
+      "Grab the star mallet and guard the nine-hole garden bed: bonk moles the moment they pop up, chase crown-wearing golden moles for bonus time, knock the steel helmet off armored moles and never touch a fuse-lit bomb. Chain bonks for ×2 / ×3 / ×4 multipliers, charge the Star Frenzy for six seconds of auto-bonking and post the highest score in 60 seconds.",
     howToPlay:
-      "WASD to move, Space to jump (double jump in the air), Shift to dash, drag mouse / wheel to adjust the camera, E to interact, Esc to pause.",
-    unit: "Gems",
-  },
-  poker: {
-    title: "3-Player Dou Dizhu · 3D Table",
-    subtitle: "3D card table Dou Dizhu",
-    tags: ["3D", "Poker", "AI", "Casual"],
-    description:
-      "Three-player Dou Dizhu on a top-down 3D table: bid for landlord, play your combos and count multipliers against two AI opponents. Blender-modeled table and cards rendered in real time.",
-    howToPlay:
-      "Click cards to select, Space to play, P / Esc to pass, H for a hint, R to restart. Beat two AI opponents — first to empty their hand wins.",
-  },
-  racing: {
-    title: "Turbo Ring · 3D Racing",
-    subtitle: "3-lap circuit racing",
-    tags: ["3D", "Racing", "Time Attack", "Gamepad"],
-    description:
-      "Third-person 3D racing: go three laps around the circuit against two AI rivals. Nitro boosts, handbrake drifts — set your fastest lap.",
-    howToPlay:
-      "W / Up to accelerate, S / Down to brake, A / D to steer, Space for handbrake drift, Shift for nitro, Enter to start, R to restart; gamepad supported.",
-    unit: "s",
-  },
-  runner: {
-    title: "Neon Runner",
-    subtitle: "Endless neon parkour",
-    tags: ["3D", "Runner", "Endless", "Touch"],
-    description:
-      "Three-lane 3D endless runner: dodge through a neon city with lane changes, jumps and rolls. The farther you run and the more coins you grab, the higher your score.",
-    howToPlay:
-      "Left / Right or A D to change lanes, Space / Up to jump, Down to roll, Enter to start; swipe on touch screens.",
+      "Move the mouse over a hole to aim and left-click to swing (tap a hole on touch). Q W E / A S D / Z X C or number keys 1–9 bonk a specific hole directly; arrow keys move the cursor and Space swings. Press F / right-click / the HUD button when the star meter is full to trigger Star Frenzy. Esc / P pause, M mute; gamepad supported (stick or d-pad aim, A swing, X frenzy, Start pause).",
     unit: "pts",
   },
-  slide: {
-    title: "SKYSLIDE",
-    subtitle: "Sky chute racing",
-    tags: ["3D", "Slide", "Racing", "Scenery"],
+  rhythm: {
+    title: "Rhythm Planet 3D",
+    subtitle: "3D cosmic concert rhythm game",
+    tags: ["3D", "Rhythm", "Music", "Arcade", "Touch", "Gamepad"],
     description:
-      "Ride a glass ball down candy-colored chutes from the clouds. Launch off broken ramp ends, steer mid-air and drop into the groove of the next chute. 12 tracks.",
+      "Lead a chibi animal band on a neon orbital stage in a 60-second space concert. Notes fall down four instrument lanes — tap, hold the long beams and sweep through diamond slide chains, and hit the Star accent on phrase downbeats. Build combo and energy to trigger an 8-second FEVER that doubles every point. Three original songs, six charts across Normal and Hard, ranks from S+ to D.",
     howToPlay:
-      "A / D to steer, Space to jump, W / S to dive or level out, Shift to tuck, C to switch camera, P to pause, R to restart; touch controls on mobile.",
+      "D F J K hit the four lanes (drums / bass / keytar / guitar); hold long notes until the beam ends; press each lane in order along diamond slide chains; press Space on Star accents. On touch or mouse, tap and drag across the lane zones or use the Star button. Esc / P pause, M mute; gamepad A B X Y lanes, LB / RB Star, Start pause. If energy drops to zero the show ends; results rank by accuracy from S+ to D.",
+    unit: "pts",
+  },  relic: {
+    title: "Relic Link 3D",
+    subtitle: "3D Chinese treasure link puzzle",
+    tags: ["3D", "Link Puzzle", "Onet", "Puzzle", "Casual", "Touch", "Gamepad"],
+    description:
+      "A moonlit treasure pavilion, a jade-inlaid rosewood board and ten 3D relics. Pick two identical relics and connect them with a glowing ribbon of at most two turns — the link may even run along the jade walkway outside the board. Clear three pavilions against the clock with combo multipliers, hints and shuffles, and chase the S-rank Grand Connoisseur title.",
+    howToPlay:
+      "Click or tap two matching relics; arrow keys or gamepad move the cursor and Enter / Space / A selects. H or the HUD button reveals a valid pair, S reshuffles the remaining relics, Esc / P pauses, M mutes. Links may turn at most twice and can travel around the outside jade walkway. Consecutive clears within 5 seconds raise the multiplier up to ×3. Clear all three pavilions before time runs out.",
+    unit: "pts",
+  },
+  rift: {
+    title: "Rift Raid 3D",
+    subtitle: "First/third-person roguelike shooter",
+    tags: ["3D", "Shooter", "Roguelike", "FPS", "TPS", "Sci-Fi", "Boss", "Build"],
+    description:
+      "A sci-fi roguelike shooter with instant first/third-person switching: fight through three floors of six branching rooms each — combat, elite, supply, shop, event, rest and a boss. Pick one of three chips after every fight to shape your build, buy weapons, chips and repairs with alloy, and collect weapons rolled with rarity (common / rare / epic / legendary) and affixes (rapid, piercing, explosive rounds, vampiric rounds and more). Five enemy types (six with their bosses) are skinned 19-bone skeletal rigs with Idle / Move / attack / Death animation clips, leading up to three two-phase bosses — the Sentinel mech, the Reaper and the Rift Core — with three difficulty tiers, permanent core upgrades and an ad revive.",
+    howToPlay:
+      "WASD to move, mouse to look, left click to fire, right click to aim, R to reload, Shift to dash (with i-frames), Space to jump, Q / wheel to switch weapons, E to pick up or buy at pedestals, V to switch FPS/TPS at any time, 1/2/3 to pick chips or event options, Enter to descend to the next floor, Esc / P pause, M mute. Gamepad: left stick move, right stick look, RT fire, LT aim, A jump, B dash, X reload, Y switch weapon, RB interact, LB toggle view, Start pause, D-pad to pick chips and events. On touch devices a virtual joystick and action buttons appear automatically. Headshots deal double damage and bonus score. Walk into a portal to choose the next room; spend alloy in shops; earn cores at the end of a run for permanent upgrades and higher difficulties. Defeat can be reversed once per run with a rewarded ad.",
     unit: "pts",
   },
   snake: {
@@ -181,14 +130,15 @@ export const GAME_EN: Record<string, GameTranslation> = {
       "Arrows / WASD to move, Space / Enter to start or pause, P / Esc to pause, drag the mouse to orbit the camera. Each fruit is worth 1 point and speeds you up.",
     unit: "pts",
   },
-  snooker: {
-    title: "8-Ball Pool",
-    subtitle: "3D pool duel",
-    tags: ["3D", "Pool", "AI", "2 Players"],
+  splash: {
+    title: "Splash Rush 3D",
+    subtitle: "3D tropical water-park slide runner",
+    tags: ["3D", "Runner", "Endless", "Water Park", "Touch", "Gamepad"],
     description:
-      "American 8-ball on a fixed top-down 9-foot table: aim with the mouse and drag to charge your cue. Play against three AI difficulty levels or a friend locally.",
+      "Ride a surfboard as a penguin down a rainbow water-park flume! Three-lane endless sliding down a winding, descending slide: gravity speeds you up on steep drops and slows you on gentle ramps. Switch lanes around red-and-white buoys, jump over spinning rings and striped barricades, grab golden starfish to stack combo multipliers and catch sunglass-wearing lucky ducks to restore a heart. Push past 18 / 22.5 / 28 m/s into the Rapids, Wild Waves and Maelstrom speed tiers.",
     howToPlay:
-      "Move the mouse to aim, hold the left button and drag to charge, release to shoot, Esc to cancel. After a foul, click to place the cue ball.",
+      "Left / Right or A / D switch lanes, Space / Up / W jumps (press in the air to buffer a landing jump). Mouse click or touch tap / up-swipe jumps, drag or swipe left / right changes lanes. Hitting a buoy, ring or barricade costs one heart; three hearts end the run, with 1.5 s of invulnerability after each hit. Starfish combo tiers at 3 / 6 / 10 / 15 raise the multiplier to ×1.5 / ×2 / ×2.5 / ×3 and drop after 2.8 s without a starfish. Esc / P pause, M mute; gamepad stick / d-pad lanes, A jump, Start pause.",
+    unit: "pts",
   },
   tetris: {
     title: "CUBEFALL · 3D Block Drop",
@@ -201,24 +151,33 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   topdown: {
-    title: "NEON HORDE",
-    subtitle: "Top-down 3D bullet heaven",
-    tags: ["3D", "Roguelike", "Bullet Heaven", "Touch"],
+    title: "Mowstar 3D",
+    subtitle: "2.5D top-down horde-slayer",
+    tags: ["3D", "Horde", "Roguelite", "Action", "Stress-relief", "Boss", "Gamepad", "Touch"],
     description:
-      "Roguelike horde survival on a neon wasteland: auto-fire, survive 5 minutes of ever-denser mechanical swarms, upgrade weapons and passive modules, and face timed bosses.",
+      "A 2.5D top-down horde-slayer set in a twilight meadow: pilot a star mower with four fully automatic weapons — orbiting saw blades, homing star bolts, a ground nova pulse and meteor rain. Dash through the swarm, charge and unleash a screen-clearing Star Burst, pick one of three upgrades every level to build your loadout, and face the crowned Glutton King and its Eclipse form across a four-minute run with up to a ×5 combo multiplier.",
     howToPlay:
-      "WASD / arrows to move, auto attack, Space / Shift to dash, press 1 / 2 / 3 to pick upgrades on level-up, Esc to pause; virtual joystick on touch.",
+      "WASD / arrow keys to move — all weapons fire automatically. Space / Shift / right click to dash (i-frames, damages and knocks back enemies), E / F / Q to unleash a fully charged Star Burst, 1 / 2 / 3 or click a card to pick an upgrade on level-up, Esc / P pause, M mute. Gamepad: left stick move, A Star Burst, B dash, Start pause. On touch devices a virtual joystick plus dash and Star Burst buttons appear automatically.",
     unit: "pts",
   },
-  tps: {
-    title: "DEAD ESTATE",
-    subtitle: "3D third-person shooter",
-    tags: ["3D", "TPS", "Shooter", "Waves"],
+  fighter: {
+    title: "Blaze & Thunder 3D",
+    subtitle: "3D arcade fighting",
+    tags: ["3D", "Fighting", "Arcade", "Versus", "Super Arts", "Local 2P", "AI", "Gamepad", "Touch"],
     description:
-      "Third-person shooter in an abandoned detached villa at night: push in from the front porch, fight through the living room, kitchen, study and overgrown backyard against wave after wave of enemies with gun and melee, dodge, block, crouch and swap weapons.",
+      "A 3D arcade fighter on a sunset harbor rooftop: Ling Yan the Blazing Fist faces Cang Lei the Thunder Step. Chain lights, heavies and kicks, cancel into specials — fireballs, invincible rising dragon uppercuts, sweeping lows and flying jump kicks — then spend a full gauge on a cinematic Super Art barrage. Lows must be crouch-blocked, jump-ins must be stand-blocked, and fireballs can clash; fight three AI tiers or a friend on one keyboard, gamepad or touch in a best-of-three showdown.",
     howToPlay:
-      "WASD to move, mouse to aim, left-click to fire, right-click to block, F for melee, V to dodge, C to crouch, 1 / 2 to swap weapons, Shift to sprint, Space to jump, R to reload, Esc to pause.",
+      "A / D move, W jump, S crouch, J / K / L light / heavy / kick (while crouching: low jab / rising launcher / sweep), Space fireball (25 meter), U dragon uppercut (25 meter, invincible startup), I Super Art (100 meter), Shift or hold back to guard (crouch-guard blocks lows). Double-tap a direction to dash. Light hits can be canceled into heavy / kick and then into specials or Super. Esc / P pause, M mute. Local 2P: arrows + Numpad 1 / 2 / 3 attacks, 5 fireball, 4 uppercut, 6 Super, 0 guard; gamepad and touch controls are supported.",
     unit: "pts",
+  },
+  xiangqi: {
+    title: "CHU HE HAN JIE · 3D Chinese Chess",
+    subtitle: "3D Chinese chess vs AI",
+    tags: ["3D", "Chinese Chess", "AI", "2P", "Touch"],
+    description:
+      "Chinese chess (xiangqi) in a moonlit pavilion: a rosewood table, huanghuali board and hand-carved wooden pieces. Play three AI strengths or share the screen with a friend — take red or black, undo, use three hints per game and enjoy full xiangqi rules.",
+    howToPlay:
+      "Tap one of your pieces, then a golden move marker (captures show a crimson beacon). Right-drag to orbit and wheel to zoom; U undo, H hint, C reset camera, Esc pause. Touch supported.",
   },
   zombie: {
     title: "Plant Defense",

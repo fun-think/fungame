@@ -7,12 +7,7 @@ export interface ScrollableLayer {
   factor: number;
 }
 
-/**
- * 让背景层按各自系数滚动。
- *
- * 贴图 offset 的单位是「一份贴图」，所以世界位移 dx 要除以 tileW。
- * offset.x 增加时图案朝 -X 移动（与地面、水管同向）。
- */
+/** 让背景层按各自系数滚动。 */
 export function scrollBackdrop(
   layers: readonly ScrollableLayer[],
   speed: number,

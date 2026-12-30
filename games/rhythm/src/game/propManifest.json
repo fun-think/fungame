@@ -1,0 +1,72 @@
+{
+  "drummer": {
+    "file": "models/v2/drummer.glb",
+    "size": [
+      1.0386,
+      1.32,
+      1.2928
+    ],
+    "tris": 8990,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "bassist": {
+    "file": "models/v2/bassist.glb",
+    "size": [
+      1.198,
+      1.36,
+      0.6528
+    ],
+    "tris": 8998,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "keytarist": {
+    "file": "models/v2/keytarist.glb",
+    "size": [
+      1.0194,
+      1.46,
+      0.673
+    ],
+    "tris": 8998,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "guitarist": {
+    "file": "models/v2/guitarist.glb",
+    "size": [
+      1.279,
+      1.36,
+      0.9187
+    ],
+    "tris": 8987,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "speaker": {
+    "file": "models/v2/speaker.glb",
+    "size": [
+      0.9399,
+      1.9,
+      0.8097
+    ],
+    "tris": 6000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "spotlight": {
+    "file": "models/v2/spotlight.glb",
+    "size": [
+      1.1338,
+      1.05,
+      1.0513
+    ],
+    "tris": 4992,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "neon_star": {
+    "file": "models/v2/neon_star.glb",
+    "size": [
+      1.825,
+      2.2,
+      1.8265
+    ],
+    "tris": 6000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  }
+}

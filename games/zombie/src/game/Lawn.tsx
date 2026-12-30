@@ -18,8 +18,7 @@ export function Lawn() {
   // 贴图生成一次就够；45 个格子共用几套材质，而不是每格一个材质实例
   const materials = useMemo(() => createGroundMaterials(), []);
 
-  // 远景草地：贴图只负责草叶细部，大范围的明暗交给顶点色，
-  // 这样整片地面不会因为贴图平铺而显得一模一样
+  // 远景草地：贴图只负责草叶细部，大范围的明暗交给顶点色，这样整片地面不会因为贴图平铺而显得一模一样
   const meadowGeometry = useMemo(() => {
     const geometry = new THREE.PlaneGeometry(90, 60, 36, 24);
     const position = geometry.getAttribute("position");

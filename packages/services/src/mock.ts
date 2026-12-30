@@ -39,12 +39,12 @@ import type {
 } from "./types";
 
 const DEFAULT_CONFIG: Omit<RemoteConfig, "serverMode"> = {
-  featuredGameIds: ["topdown", "bird", "zombie"],
+  featuredGameIds: ["splash", "bird", "zombie"],
   announcements: [
     {
       id: "welcome",
       title: "趣游盒子 0.1.0 上线",
-      body: "22 款 3D 游戏已全部接入，支持 Web、Windows 桌面与 Android。选一款开始吧！",
+      body: "18 款 3D 游戏已全部接入，支持 Web、Windows 桌面与 Android。选一款开始吧！",
       tone: "info",
     },
   ],
@@ -58,23 +58,19 @@ const DEFAULT_CONFIG: Omit<RemoteConfig, "serverMode"> = {
 const SCORE_RANGE: Record<string, [number, number]> = {
   "3dball": [4, 46],
   bird: [12000, 82000],
-  cube: [18000, 92000],
+  clover: [1200, 32000],
   flappy: [6, 64],
-  football: [0, 6],
-  fps: [3200, 42000],
   fruit: [80, 1600],
-  game3: [2600, 16800],
-  horror: [0, 5],
   jumper: [20, 420],
   match3: [60, 1400],
-  platformer: [1, 3],
-  racing: [63000, 96000],
-  runner: [300, 6800],
-  slide: [180, 2400],
+  mole: [800, 15000],
+  relic: [6000, 36000],
+  rhythm: [120000, 268000],
+  rift: [2500, 14000],
   snake: [6, 58],
+  splash: [400, 4200],
   tetris: [1500, 36000],
-  topdown: [600, 24000],
-  tps: [1800, 32000],
+  topdown: [3000, 36000],
   zombie: [1, 3],
 };
 
@@ -174,7 +170,7 @@ const DEFAULT_ANNOUNCEMENT_EN: RemoteConfig["announcements"] = [
   {
     id: "welcome",
     title: "FunGame 0.1.0 is live",
-    body: "All 22 3D games are ready to play on Web, Windows desktop and Android. Pick one and jump in!",
+    body: "All 18 3D games are ready to play on Web, Windows desktop and Android. Pick one and jump in!",
     tone: "info",
   },
 ];
@@ -235,8 +231,7 @@ export function createMockServices(platform: PlatformAdapter, options: MockServi
     },
   };
 
-  /* ---------------- 进度 / 最高分 ----------------
-   * 首次读取时兼容旧版各游戏散落在 localStorage 的最高分 key                     */
+  /* ---------------- 进度 / 最高分 ---------------- */
   let legacyChecked = false;
   async function readProgress(): Promise<ProgressData> {
     const stored = await platform.storage.get<ProgressData>("progress");

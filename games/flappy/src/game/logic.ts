@@ -35,11 +35,7 @@ export function gapBounds(gapH: number): readonly [number, number] {
   return [lo, hi] as const;
 }
 
-/**
- * 生成一根新水管。
- * 给出 prevGapY 时，间隙中心会被限制在上一根的 ±CFG.maxGapJump 之内
- * （再与合法范围求交），保证「下一根一定飞得到」。
- */
+/** 生成一根新水管。 */
 export function makePipe(x: number, score: number, rng: Rng, prevGapY?: number): PipeState {
   const gapH = gapFor(score);
   const [lo, hi] = gapBounds(gapH);
@@ -48,10 +44,7 @@ export function makePipe(x: number, score: number, rng: Rng, prevGapY?: number):
   return { x, gapY: range(rng, from, Math.max(from, to)), gapH, scored: false };
 }
 
-/**
- * 半隐式欧拉积分一步自由落体。
- * 返回 [新高度, 新竖直速度]。终端速度由 maxFall 截断。
- */
+/** 半隐式欧拉积分一步自由落体。 */
 export function stepBird(
   y: number,
   vy: number,

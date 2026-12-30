@@ -18,12 +18,7 @@ let sunGlowTexture: THREE.Texture | undefined;
 let sunCoreTexture: THREE.Texture | undefined;
 let smokeTexture: THREE.Texture | undefined;
 
-/**
- * 贴在太阳球外面的暖黄柔光。
- *
- * 用普通混合而不是叠加混合：叠加的暖黄压在绿草坪上会一路冲到黄绿；
- * 这里从中心到边缘单调衰减，中间不出现先变暗再透明的色带，所以不会看出一个环。
- */
+/** 贴在太阳球外面的暖黄柔光。 */
 function createSunGlowTexture() {
   const size = 256;
   const canvas = document.createElement("canvas");
@@ -48,10 +43,7 @@ function createSunGlowTexture() {
   return texture;
 }
 
-/**
- * 太阳本体贴图：和 HUD 里 .sun-orb / .sun-fly 的径向渐变一致（左上高光、暖黄到金橙），
- * 这样草地上空下落的、被点击后飞向顶栏的阳光看起来是同一种发光球。
- */
+/** 太阳本体贴图：和 HUD 里 .sun-orb / .sun-fly 的径向渐变一致（左上高光、暖黄到金橙），这样草地上空下落的、被点击后飞向顶栏的阳光看起来是同一种发光球。 */
 function createSunCoreTexture() {
   const size = 256;
   const canvas = document.createElement("canvas");
@@ -241,10 +233,7 @@ function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-/**
- * 一团卡通烟雾爆炸：只有黑灰色烟雾团（中心浓烟 + 四散烟块 + 灰云 + 贴地尘烟），
- * 不含任何红黄火焰或闪光；全部用 Sprite，避免为一次性特效再加载外部模型。
- */
+/** 一团卡通烟雾爆炸：只有黑灰色烟雾团（中心浓烟 + 四散烟块 + 灰云 + 贴地尘烟），不含任何红黄火焰或闪光；全部用 Sprite，避免为一次性特效再加载外部模型。 */
 function createExplosionVisual(seed: number, size: number): ExplosionVisual {
   const texture = getSmokeTexture();
   const rand = seededRandom(seed);

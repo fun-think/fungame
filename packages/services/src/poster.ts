@@ -395,7 +395,7 @@ export async function renderPoster(data: PosterData): Promise<Blob> {
   ctx.fillStyle = "rgba(255,255,255,0.32)";
   ctx.font = `500 20px ${FONT}`;
   ctx.textAlign = "center";
-  ctx.fillText(tr("FUN GAME · 22 款 3D 游戏合集", "FUN GAME · 22 3D GAMES COLLECTION"), W / 2, H - 24);
+  ctx.fillText(tr("FUN GAME · 18 款 3D 游戏合集", "FUN GAME · 18 3D GAMES COLLECTION"), W / 2, H - 24);
   ctx.textAlign = "left";
 
   return new Promise<Blob>((resolve, reject) => {

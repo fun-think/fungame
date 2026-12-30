@@ -1,0 +1,72 @@
+{
+  "general": {
+    "file": "models/pieces/general.glb",
+    "diameter": 0.96,
+    "height": 0.54,
+    "radius": 0.48,
+    "decalRadius": 0.3648,
+    "topY": 0.536,
+    "tris": 6998,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "advisor": {
+    "file": "models/pieces/advisor.glb",
+    "diameter": 0.88,
+    "height": 0.3,
+    "radius": 0.44,
+    "decalRadius": 0.3344,
+    "topY": 0.295,
+    "tris": 4998,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "elephant": {
+    "file": "models/pieces/elephant.glb",
+    "diameter": 0.92,
+    "height": 0.28,
+    "radius": 0.46,
+    "decalRadius": 0.3496,
+    "topY": 0.2709,
+    "tris": 5000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "horse": {
+    "file": "models/pieces/horse.glb",
+    "diameter": 0.9,
+    "height": 0.31,
+    "radius": 0.45,
+    "decalRadius": 0.342,
+    "topY": 0.3024,
+    "tris": 4998,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "chariot": {
+    "file": "models/pieces/chariot.glb",
+    "diameter": 0.92,
+    "height": 0.3,
+    "radius": 0.46,
+    "decalRadius": 0.3496,
+    "topY": 0.2812,
+    "tris": 5500,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "cannon": {
+    "file": "models/pieces/cannon.glb",
+    "diameter": 0.9,
+    "height": 0.32,
+    "radius": 0.45,
+    "decalRadius": 0.342,
+    "topY": 0.3093,
+    "tris": 5000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "soldier": {
+    "file": "models/pieces/soldier.glb",
+    "diameter": 0.84,
+    "height": 0.26,
+    "radius": 0.42,
+    "decalRadius": 0.3192,
+    "topY": 0.2511,
+    "tris": 4000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  }
+}

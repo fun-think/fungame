@@ -9,14 +9,10 @@ import react from "@vitejs/plugin-react";
 const clientDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(clientDir, "../..");
 
-/**
- * 开发模式游戏直连：
- * 大厅 dev server 把 /__dev/<gameId>/ 代理到对应游戏的 Vite 开发服务器（按需懒启动），
- * 这样改完游戏代码直接刷新即可预览，无需每次执行 build:games 重新编译产物。
- */
+/** 开发模式游戏直连：大厅 dev server 把 /__dev/<gameId>/ 代理到对应游戏的 Vite 开发服务器（按需懒启动），这样改完游戏代码直接刷新即可预览，无需每次执行 bui… */
 const GAME_DEV_PORT_BASE = 5300;
 
-/** 从游戏注册表解析「游戏 id → games 目录名」映射（部分游戏 id 与目录名不同，如 game3 → cube3d） */
+/** 从游戏注册表解析「游戏 id → games 目录名」映射（兼容个别游戏 id 与目录名不同的情况） */
 function resolveGameEntries(): Array<{ id: string; dir: string }> {
   const gamesRoot = path.join(repoRoot, "games");
   const fallback = fs

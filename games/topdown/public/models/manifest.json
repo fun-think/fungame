@@ -1,0 +1,74 @@
+{
+  "hero": {
+    "file": "models/hero.glb",
+    "size": [
+      1.059,
+      1.3,
+      1.244
+    ],
+    "tris": 6998,
+    "glb_kb": 657.7,
+    "yaw_fix_deg": 0.0,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender 5.2"
+  },
+  "gloop": {
+    "file": "models/gloop.glb",
+    "size": [
+      0.78,
+      0.733,
+      0.694
+    ],
+    "tris": 6000,
+    "glb_kb": 385.6,
+    "yaw_fix_deg": 0.0,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender 5.2"
+  },
+  "spikebug": {
+    "file": "models/spikebug.glb",
+    "size": [
+      0.708,
+      0.677,
+      0.72
+    ],
+    "tris": 6000,
+    "glb_kb": 474.3,
+    "yaw_fix_deg": 0.0,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender 5.2"
+  },
+  "gloomstone": {
+    "file": "models/gloomstone.glb",
+    "size": [
+      1.15,
+      1.094,
+      0.545
+    ],
+    "tris": 6500,
+    "glb_kb": 674.8,
+    "yaw_fix_deg": 0.0,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender 5.2"
+  },
+  "spitter": {
+    "file": "models/spitter.glb",
+    "size": [
+      0.711,
+      0.86,
+      0.715
+    ],
+    "tris": 6000,
+    "glb_kb": 486.9,
+    "yaw_fix_deg": 0.0,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender 5.2"
+  },
+  "boss": {
+    "file": "models/boss.glb",
+    "size": [
+      2.428,
+      2.394,
+      2.7
+    ],
+    "tris": 9000,
+    "glb_kb": 644.9,
+    "yaw_fix_deg": 0.0,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender 5.2"
+  }
+}

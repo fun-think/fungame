@@ -1,28 +1,32 @@
-/** Deterministic RNG (mulberry32) so runs and tests are reproducible. */
-export class Rng {
-  private s: number;
+/** 确定性伪随机（mulberry32）—— 所有玩法随机都走这里，保证同 seed 回放一致。 */
+export type Rng = () => number;
 
-  constructor(seed = (Math.random() * 0xffffffff) >>> 0) {
-    this.s = seed >>> 0;
-  }
-
-  next(): number {
-    this.s = (this.s + 0x6d2b79f5) >>> 0;
-    let t = this.s;
+export function makeRng(seed: number): Rng {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  }
+  };
+}
 
-  range(min: number, max: number): number {
-    return min + this.next() * (max - min);
-  }
+export function range(rng: Rng, lo: number, hi: number): number {
+  return lo + (hi - lo) * rng();
+}
 
-  int(min: number, maxInclusive: number): number {
-    return Math.floor(this.range(min, maxInclusive + 1));
-  }
+export function pick<T>(rng: Rng, arr: readonly T[]): T {
+  return arr[Math.floor(rng() * arr.length) % arr.length];
+}
 
-  pick<T>(arr: readonly T[]): T {
-    return arr[Math.min(arr.length - 1, Math.floor(this.next() * arr.length))];
+export function weighted(rng: Rng, entries: readonly [string, number][]): string {
+  let total = 0;
+  for (const [, w] of entries) total += w;
+  let r = rng() * total;
+  for (const [key, w] of entries) {
+    r -= w;
+    if (r <= 0) return key;
   }
+  return entries[entries.length - 1][0];
 }

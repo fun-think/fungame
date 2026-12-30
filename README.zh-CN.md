@@ -1,7 +1,7 @@
 # FunGame · 趣游盒子
 
 <p align="center">
-  <b>22 款可直接游玩的 3D 游戏合集 — React 19 + Three.js + Tauri 2 打造的开源游戏大厅。</b>
+  <b>18 款可直接游玩的 3D 游戏合集 — React 19 + Three.js + Tauri 2 打造的开源游戏大厅。</b>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
 
 ## 为什么是 FunGame？
 
-- **22 款完整可玩的 3D 游戏，而不是演示 Demo。** 射击、恐怖逃生、割草肉鸽、塔防、竞速、解谜、棋牌应有尽有，每款游戏都是独立的 Vite + Three.js 应用，并接入同一套大厅。
+- **18 款完整可玩的 3D 游戏，而不是演示 Demo。** 街机、益智解谜、塔防、横版平台、音游、棋牌、水上乐园滑道跑酷、第一/三人称科幻射击、3D 街机格斗与 2.5D 俯视割草应有尽有，每款游戏都是独立的 Vite + Three.js 应用，并接入同一套大厅。
 - **一套代码，多端运行。** 同一份代码可以作为 **Web 页面**、**Windows 桌面应用**（Tauri 2）与 **移动端友好的响应式网页** 运行，支持键盘、鼠标、触屏与手柄。
 - **真正的游戏平台能力。** 账号身份、金币钱包、日/周/总排行榜、云存档、激励广告（可插拔 Provider）、邀请分享奖励、成绩海报、收藏与单游戏最高分，全部已经实现。
 - **开箱即用的中英双语。** 界面文案、游戏元数据、海报与分享文案全部支持简体中文 / English，可在顶部栏或设置页实时切换。
@@ -35,15 +35,15 @@
 
 ## 游戏画面
 
-全部为实机截图 —— 22 款游戏中的 15 款，游戏大厅主图在最上方。
+全部为实机截图 —— 18 款游戏中的 14 款，游戏大厅主图在最上方。
 
 | | | |
 | :---: | :---: | :---: |
-| <img src="docs/images/neon-horde.jpg" alt="NEON HORDE 游戏画面" width="260" /><br/><sub><b>NEON HORDE</b> · 霓虹割草</sub> | <img src="docs/images/last-shift.jpg" alt="LAST SHIFT 游戏画面" width="260" /><br/><sub><b>LAST SHIFT</b> · 最后一班</sub> | <img src="docs/images/neon-breach.jpg" alt="NEON BREACH 游戏画面" width="260" /><br/><sub><b>NEON BREACH</b> · 第三人称射击</sub> |
-| <img src="docs/images/skyslide.jpg" alt="SKYSLIDE 游戏画面" width="260" /><br/><sub><b>SKYSLIDE</b> · 云端滑梯</sub> | <img src="docs/images/turbo-ring.jpg" alt="极速环道游戏画面" width="260" /><br/><sub><b>极速环道</b> · 3D 赛车</sub> | <img src="docs/images/blackwood.jpg" alt="BLACKWOOD 游戏画面" width="260" /><br/><sub><b>BLACKWOOD</b> · B3 封锁区</sub> |
-| <img src="docs/images/plant-defense.jpg" alt="植物守卫战游戏画面" width="260" /><br/><sub><b>植物守卫战</b> · 草坪塔防</sub> | <img src="docs/images/cubefall-3d.jpg" alt="CUBEFALL 3D 三消游戏画面" width="260" /><br/><sub><b>CUBEFALL 3D 三消</b> · 立体宝石消除</sub> | <img src="docs/images/neon-league.jpg" alt="NEON LEAGUE 游戏画面" width="260" /><br/><sub><b>NEON LEAGUE</b> · 霓虹足球</sub> |
-| <img src="docs/images/cloud-ruins.jpg" alt="云端遗迹游戏画面" width="260" /><br/><sub><b>云端遗迹</b> · 3D 平台冒险</sub> | <img src="docs/images/slingshot-birds.jpg" alt="弹弓小鸟 3D 游戏画面" width="260" /><br/><sub><b>弹弓小鸟 3D</b> · 弹弓物理</sub> | <img src="docs/images/fruit-slice.jpg" alt="水果切切乐 3D 游戏画面" width="260" /><br/><sub><b>水果切切乐 3D</b> · 切水果连击</sub> |
-| <img src="docs/images/neon-runner.jpg" alt="霓虹跑酷游戏画面" width="260" /><br/><sub><b>霓虹跑酷</b> · 三车道无尽跑酷</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D 滚球闯关游戏画面" width="260" /><br/><sub><b>3D 滚球闯关</b> · 滚球平台跳跃</sub> | <img src="docs/images/wingdash-3d.jpg" alt="WINGDASH · 扑翼飞行游戏画面" width="260" /><br/><sub><b>WINGDASH · 扑翼飞行</b> · 低多边形飞跃</sub> |
+| <img src="docs/images/plant-defense.jpg" alt="植物守卫战游戏画面" width="260" /><br/><sub><b>植物守卫战</b> · 草坪塔防</sub> | <img src="docs/images/xiangqi.jpg" alt="楚河汉界 · 3D 中国象棋游戏画面" width="260" /><br/><sub><b>楚河汉界</b> · 3D 中国象棋</sub> | <img src="docs/images/slingshot-birds.jpg" alt="弹弓小鸟 3D 游戏画面" width="260" /><br/><sub><b>弹弓小鸟 3D</b> · 弹弓物理</sub> |
+| <img src="docs/images/fruit-slice.jpg" alt="水果切切乐 3D 游戏画面" width="260" /><br/><sub><b>水果切切乐 3D</b> · 切水果连击</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D 滚球闯关游戏画面" width="260" /><br/><sub><b>3D 滚球闯关</b> · 滚球平台跳跃</sub> | <img src="docs/images/wingdash-3d.jpg" alt="WINGDASH · 扑翼飞行游戏画面" width="260" /><br/><sub><b>WINGDASH · 扑翼飞行</b> · 低多边形飞跃</sub> |
+| <img src="docs/images/clover.jpg" alt="四叶草奇旅游戏画面" width="260" /><br/><sub><b>四叶草奇旅</b> · 3D 卡通横版平台</sub> | <img src="docs/images/mole.jpg" alt="锤锤地鼠 · WHACK-A-MOLE 3D 游戏画面" width="260" /><br/><sub><b>锤锤地鼠</b> · 3D 卡通打地鼠</sub> | <img src="docs/images/rhythm.jpg" alt="节奏星球 · RHYTHM PLANET 3D 游戏画面" width="260" /><br/><sub><b>节奏星球</b> · 3D 太空演唱会音游</sub> |
+| <img src="docs/images/relic.jpg" alt="琳琅宝阁 · RELIC LINK 3D 游戏画面" width="260" /><br/><sub><b>琳琅宝阁</b> · 3D 国风珍宝连连看</sub> | <img src="docs/images/splash.jpg" alt="浪花滑道 · SPLASH RUSH 3D 游戏画面" width="260" /><br/><sub><b>浪花滑道</b> · 3D 水上乐园滑道跑酷</sub> | <img src="docs/images/rift.jpg" alt="裂隙突袭 · RIFT RAID 3D 游戏画面" width="260" /><br/><sub><b>裂隙突袭</b> · 第一/三人称科幻射击</sub> |
+| <img src="docs/images/topdown.jpg" alt="星野大割草 · MOWSTAR 3D 游戏画面" width="260" /><br/><sub><b>星野大割草</b> · 2.5D 俯视爽感割草</sub> | <img src="docs/images/fighter.jpg" alt="焰雷对决 · BLAZE &amp; THUNDER 3D 游戏画面" width="260" /><br/><sub><b>焰雷对决</b> · 3D 街机格斗</sub> | |
 
 ## 游戏列表
 
@@ -51,26 +51,22 @@
 | - | ---- | ---- | ---- | ---- |
 | 1 | **3D 滚球闯关** — 物理滚球平台跳跃 | 街机休闲 | 键盘 / 鼠标 / 手柄 | 金币 |
 | 2 | **弹弓小鸟 3D** — 弹弓物理破坏 | 街机休闲 | 鼠标 / 触屏 | 分数越高越好 |
-| 3 | **CUBEFALL · 3D 魔方** — 三阶魔方速拧 | 益智解谜 | 键盘 / 鼠标 | 用时越短越好 |
-| 4 | **WINGDASH · 扑翼飞行** — 低多边形一键飞行 | 街机休闲 | 键盘 / 鼠标 / 触屏 | 分数越高越好 |
-| 5 | **NEON LEAGUE 霓虹足球** — 俯视 3D 五人制足球 | 竞速运动 | 键盘 / 鼠标 | 进球数 |
-| 6 | **LAST SHIFT · 最后一班** — 仓库波次第一人称射击 | 射击对抗 | 键盘 / 鼠标 / 手柄 | 分数越高越好 |
-| 7 | **水果切切乐 3D** — 3D 切水果连击 | 街机休闲 | 鼠标 / 触屏 | 分数越高越好 |
-| 8 | **CUBEFALL 3D 三消** — N×N×N 立体宝石三消 | 益智解谜 | 键盘 / 鼠标 | 分数越高越好 |
-| 9 | **BLACKWOOD · B3 封锁区** — 第一人称恐怖逃生 | 惊悚生存 | 键盘 / 鼠标 | 进度（5 枚保险丝） |
-| 10 | **跳一跳 3D** — 蓄力跳跃与完美连击 | 街机休闲 | 键盘 / 鼠标 / 触屏 | 分数越高越好 |
-| 11 | **推推方块 · 3D 消除** — 物理推块消除 | 益智解谜 | 键盘 | 分数越高越好 |
-| 12 | **云端遗迹 · Cubefall** — 第三人称 3D 平台冒险 | 动作冒险 | 键盘 / 鼠标 / 手柄 | 宝石数 |
-| 13 | **三人斗地主 · 3D 牌桌** — 对战两位 AI | 棋牌对弈 | 键盘 / 鼠标 | 休闲（不计分） |
-| 14 | **极速环道 · 3D 赛车** — 3 圈环道竞速 | 竞速运动 | 键盘 / 鼠标 / 手柄 | 用时越短越好 |
-| 15 | **霓虹跑酷** — 三车道无尽跑酷 | 街机休闲 | 键盘 / 触屏 | 分数越高越好 |
-| 16 | **SKYSLIDE · 云端滑梯** — 玻璃球空中滑道竞速（12 张地图） | 竞速运动 | 键盘 / 鼠标 / 触屏 | 分数越高越好 |
-| 17 | **3D 贪吃蛇** — 经典重生 | 街机休闲 | 键盘 / 鼠标 | 分数越高越好 |
-| 18 | **8 球台球** — 对战 AI 或本地双人 | 竞速运动 | 键盘 / 鼠标 | 休闲（不计分） |
-| 19 | **CUBEFALL · 3D 方块坠落** — 固定视角 3D 方块堆叠 | 益智解谜 | 键盘 / 触屏 | 分数越高越好 |
-| 20 | **NEON HORDE · 霓虹割草** — 俯视 3D 割草肉鸽 | 动作冒险 | 键盘 / 触屏 | 分数越高越好 |
-| 21 | **NEON BREACH · 第三人称射击** — 波次射击 | 射击对抗 | 键盘 / 鼠标 / 手柄 | 分数越高越好 |
-| 22 | **植物守卫战** — 9×5 草坪塔防，4 个关卡 | 动作冒险 | 鼠标 / 键盘 | 通关关卡数 |
+| 3 | **WINGDASH · 扑翼飞行** — 低多边形一键飞行 | 街机休闲 | 键盘 / 鼠标 / 触屏 | 分数越高越好 |
+| 4 | **水果切切乐 3D** — 3D 切水果连击 | 街机休闲 | 鼠标 / 触屏 | 分数越高越好 |
+| 5 | **跳一跳 3D** — 蓄力跳跃与完美连击 | 街机休闲 | 键盘 / 鼠标 / 触屏 | 分数越高越好 |
+| 6 | **归位小屋 · 3D 收纳三消** — 分层堆叠的 3D 房间整理三消 | 益智解谜 | 鼠标 / 触屏 | 分数越高越好 |
+| 7 | **3D 贪吃蛇** — 经典重生 | 街机休闲 | 键盘 / 鼠标 | 分数越高越好 |
+| 8 | **CUBEFALL · 3D 方块坠落** — 固定视角 3D 方块堆叠 | 益智解谜 | 键盘 / 触屏 | 分数越高越好 |
+| 9 | **植物守卫战** — 9×5 草坪塔防，4 个关卡 | 动作冒险 | 鼠标 / 键盘 | 通关关卡数 |
+| 10 | **楚河汉界 · 3D 中国象棋** — 月夜棋轩 3D 对弈，三档棋力 AI / 双人 | 棋牌对弈 | 键盘 / 鼠标 / 触屏 | 休闲（不计分） |
+| 11 | **四叶草奇旅 · CLOVER QUEST** — 3D 卡通横版动作冒险，青草坡 / 落日溪谷 / 星灯山丘三座舞台 | 动作冒险 | 键盘 / 手柄 / 触屏 | 分数越高越好 |
+| 12 | **锤锤地鼠 · WHACK-A-MOLE 3D** — 3D 卡通打地鼠：九宫格花圃 60 秒冲刺，金冠地鼠 / 铁盔地鼠 / 炸弹与星锤狂热 | 街机休闲 | 鼠标 / 键盘 / 手柄 / 触屏 | 分数越高越好 |
+| 13 | **节奏星球 · RHYTHM PLANET 3D** — 3D 太空演唱会音乐节奏：四轨点击 / 长按 / 滑动链与星拍重音，三首原创曲目六张谱面，FEVER 双倍得分冲刺 S+ | 街机休闲 | 键盘 / 鼠标 / 手柄 / 触屏 | 分数越高越好 |
+| 14 | **琳琅宝阁 · RELIC LINK 3D** — 3D 国风珍宝连连看：三座阁楼限时闯关，≤ 2 次转弯的流光连线可绕青玉外圈，5 秒连击倍率最高 ×3，十种 3D 奇珍与锦囊提示 / 重排 | 益智解谜 | 鼠标 / 键盘 / 手柄 / 触屏 | 分数越高越好 |
+| 15 | **浪花滑道 · SPLASH RUSH 3D** — 3D 水上乐园滑道跑酷：蜿蜒下坡的弯道大滑梯靠重力加速，三车道变道绕浮标、起跳越圆环与路障，金海星连击倍率最高 ×3，幸运金鸭回心 | 街机休闲 | 键盘 / 鼠标 / 手柄 / 触屏 | 分数越高越好 |
+| 16 | **裂隙突袭 · RIFT RAID 3D** — 第一/三人称 Roguelike 射击：三层 × 6 个分支房间（战斗 / 精英 / 补给 / 商店 / 事件 / 休整 / 首领），三选一芯片构筑与稀有度 + 词缀武器，合金商店，哨兵 / 收割者 / 裂隙主脑三位二阶段首领，3 档难度、核心永久强化与广告复活 | 射击对抗 | 键盘 / 鼠标 / 手柄 / 触屏 | 分数越高越好 |
+| 17 | **星野大割草 · MOWSTAR 3D** — 2.5D 俯视爽感割草：驾驶星割机，四件武器全自动开火（回旋月刃 / 星能飞弹 / 震地新星 / 流星火雨），冲刺穿潮、攒满星能星爆清屏、升级三选一，4 分钟迎战吞星大王与星蚀形态，连击倍率最高 ×5 | 动作冒险 | 键盘 / 鼠标 / 手柄 / 触屏 | 分数越高越好 |
+| 18 | **焰雷对决 · BLAZE & THUNDER 3D** — 3D 街机格斗：烈焰拳豪「凌焰」对决惊雷腿姬「苍雷」，轻拳 / 重拳 / 腿法自由连段并取消成烈焰掌 / 苍雷破气功波、无敌升龙、下段扫堂腿与跳踢，攒满气槽释放带切入特写的超必杀连打，三档 AI 或本地双人、手柄与触屏三局两胜 | 动作冒险 | 键盘 / 鼠标 / 手柄 / 触屏 | 分数越高越好 |
 
 每款游戏在大厅内都配有封面、两张截图与操作说明卡片。
 
@@ -108,7 +104,7 @@
 # 1. 安装工作区依赖
 pnpm install
 
-# 2. 将 22 款游戏构建到宿主 public/games 目录
+# 2. 将 18 款游戏构建到宿主 public/games 目录
 pnpm build:games
 
 # 3. 启动 Web 宿主（http://localhost:1420）
@@ -173,7 +169,7 @@ fungame/
 │  │  ├─ public/            # 封面、截图、构建后的游戏（已 gitignore）
 │  │  └─ src-tauri/         # Tauri 2 Rust 壳
 │  └─ server/               # 可选 axum + SQLite 后端
-├─ games/                   # 22 款独立的 Three.js 游戏（各为一个 Vite 应用）
+├─ games/                   # 18 款独立的 Three.js 游戏（各为一个 Vite 应用）
 ├─ packages/
 │  ├─ game-registry/        # 游戏元数据、分类、计分、英文文案与工具函数
 │  ├─ game-sdk/             # 宿主 ↔ 游戏 postMessage 桥（init、暂停、静音、分数、结算、存档、广告、分享）

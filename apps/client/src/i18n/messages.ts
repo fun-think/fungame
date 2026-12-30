@@ -1,8 +1,4 @@
-/**
- * 宿主界面文案词典（简体中文 / English）
- * 约定：键名使用「模块.语义」的扁平命名；插值占位符写作 {name}。
- * 新增文案时先写 zh，再补充 en（类型会强制两侧键一致）。
- */
+/** 宿主界面文案词典（简体中文 / English） */
 export const zh = {
   "common.player": "玩家",
   "common.cancel": "取消",
@@ -239,7 +235,7 @@ export const zh = {
   "profile.tab.saves": "云端存档 ({n})",
   "profile.tab.invites": "邀请记录 ({n})",
   "profile.tx.empty": "暂无金币记录，玩一局游戏或看广告即可获得金币。",
-  "profile.saves.empty": "还没有云存档。支持存档的游戏（如 FPS 生存、恐怖洋馆等）会在游玩过程中自动保存。",
+  "profile.saves.empty": "还没有云存档。支持存档的游戏（如《植物守卫战》《四叶草奇旅》等）会在游玩过程中自动保存。",
   "profile.save.meta": "版本 v{rev} · 更新于 {updated}{synced}",
   "profile.save.synced": " · 上次同步 {time}",
   "profile.save.syncedBadge": "已同步",
@@ -314,7 +310,7 @@ export const zh = {
   "settings.quality.mid": "均衡 / 中",
   "settings.quality.high": "高清 / 高",
   "settings.qualityDesc":
-    "画质档位会通过 SDK 桥（init 命令）传递给游戏，作为渲染分辨率与特效强弱的建议值。重型 3D 游戏（FPS 生存、恐怖洋馆、霓虹足球等）在低端设备上建议选择省电档。",
+    "画质档位会通过 SDK 桥（init 命令）传递给游戏，作为渲染分辨率与特效强弱的建议值。重型 3D 游戏（如《浪花滑道》《琳琅宝阁》《节奏星球》等）在低端设备上建议选择省电档。",
   "settings.platform": "平台与运行信息",
   "settings.platformLabel": "运行平台",
   "settings.version": "应用版本",
@@ -584,7 +580,7 @@ export const en: Record<MessageKey, string> = {
   "profile.tab.invites": "Invites ({n})",
   "profile.tx.empty": "No coin history yet — play a game or watch an ad to earn coins.",
   "profile.saves.empty":
-    "No cloud saves yet. Games with save support (FPS, horror mansion, etc.) save automatically as you play.",
+    "No cloud saves yet. Games with save support (Plant Defense, Clover Quest, etc.) save automatically as you play.",
   "profile.save.meta": "v{rev} · Updated {updated}{synced}",
   "profile.save.synced": " · Last synced {time}",
   "profile.save.syncedBadge": "Synced",
@@ -660,7 +656,7 @@ export const en: Record<MessageKey, string> = {
   "settings.quality.mid": "Balanced / Mid",
   "settings.quality.high": "HD / High",
   "settings.qualityDesc":
-    "The quality tier is passed to games over the SDK bridge (init command) as a hint for render resolution and effects. For heavy 3D games (FPS, horror mansion, neon football, etc.), power saver is recommended on low-end devices.",
+    "The quality tier is passed to games over the SDK bridge (init command) as a hint for render resolution and effects. For heavy 3D games (Splash Rush, Relic Link, Rhythm Planet, etc.), power saver is recommended on low-end devices.",
   "settings.platform": "Platform & runtime",
   "settings.platformLabel": "Platform",
   "settings.version": "App version",

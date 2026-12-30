@@ -359,8 +359,7 @@ function updateProjectiles(dt: number) {
         Math.abs(zombie.x - shot.x) <= reach
     );
     if (nearby.length > 0) {
-      // 爆点取「最先命中的那只」而不是子弹当前坐标：子弹是在 reach 距离外判定命中的，
-      // 若拿 shot.x 当圆心，配置的 splash 会白扔一个 reach，实测间距 0.9 的两只僵尸都炸不到。
+      // 爆点取「最先命中的那只」而不是子弹当前坐标：子弹是在 reach 距离外判定命中的，若拿 shot.x 当圆心，配置的 splash 会白扔一个 reach，实测间距 0.
       const hit = nearby.reduce((best, zombie) =>
         Math.abs(zombie.x - shot.x) < Math.abs(best.x - shot.x) ? zombie : best
       );

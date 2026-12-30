@@ -16,10 +16,7 @@ const easeOutBack = (t: number) => {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 };
 
-/**
- * 一块浮空跳台。顶面固定在世界 y=0，生长动画以顶面为锚点，
- * 因此新平台出现时不会把玩家“顶”起来。
- */
+/** 一块浮空跳台。顶面固定在世界 y=0，生长动画以顶面为锚点，因此新平台出现时不会把玩家“顶”起来。 */
 export function Platform({ platform, isNext }: PlatformProps) {
   const group = useRef<Group>(null);
   const growth = useRef(0);

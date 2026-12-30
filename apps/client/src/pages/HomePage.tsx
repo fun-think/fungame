@@ -344,6 +344,7 @@ export function HomePage() {
           <SimpleGrid cols={{ base: 2, sm: 4, md: 7 }} spacing="sm">
             {GAME_CATEGORIES.map((category) => {
               const count = games.filter((g) => g.categories.includes(category.id)).length;
+              if (count === 0) return null;
               return (
                 <UnstyledButton
                   key={category.id}

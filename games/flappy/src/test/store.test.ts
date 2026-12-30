@@ -16,10 +16,7 @@ function uninstallStorage() {
   delete (globalThis as { localStorage?: unknown }).localStorage;
 }
 
-/**
- * store 是 world 事件与 DOM 之间的胶水，最容易出「看起来没事、其实数据被冲掉」的错。
- * 节点环境下没有 localStorage，读写都走 try/catch，因此这里只断言内存态。
- */
+/** store 是 world 事件与 DOM 之间的胶水，最容易出「看起来没事、其实数据被冲掉」的错。 */
 describe("useGame.setSettled", () => {
   beforeEach(() => {
     useGame.setState({ best: 5, newBest: false, settled: false, score: 0 });

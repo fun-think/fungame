@@ -50,11 +50,7 @@ export interface SkyDomeProps {
   sunColor: string;
 }
 
-/**
- * 渐变天穹：几十行着色器换来完全可控的天空配色，
- * 也避免「天空球比 far 还大被裁掉」这类隐蔽问题。
- * 不参与雾与色调映射，颜色所见即所得。
- */
+/** 渐变天穹：几十行着色器换来完全可控的天空配色，也避免「天空球比 far 还大被裁掉」这类隐蔽问题。 */
 export function SkyDome({ top, horizon, below, sunDir, sunColor }: SkyDomeProps) {
   const material = useMemo(
     () =>

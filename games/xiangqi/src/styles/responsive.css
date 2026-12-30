@@ -1,0 +1,642 @@
+/* ================= 响应式与移动端适配 ================= */
+
+/* 较窄的桌面 / 小笔记本 */
+@media (max-width: 1240px) {
+  .menu-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(336px, 390px);
+    gap: 28px;
+    padding-left: clamp(24px, 4vw, 56px);
+    padding-right: clamp(24px, 4vw, 56px);
+  }
+  .hero-features {
+    gap: 18px;
+  }
+  .hero-desc {
+    font-size: 13px;
+  }
+  .hud-users {
+    grid-template-columns: minmax(0, 224px) auto minmax(0, 224px);
+    gap: 10px;
+  }
+  .player-role {
+    max-width: 108px;
+  }
+}
+
+/* 无侧栏设备：窄横屏 / 平板 / 手机 → 显示底部操作栏 */
+@media (max-width: 1120px), (max-height: 620px) and (orientation: landscape) {
+  .side-panel,
+  .hud-tip {
+    display: none;
+  }
+  .mobile-dock {
+    position: absolute;
+    left: 50%;
+    bottom: calc(12px + var(--safe-b));
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 18px;
+    border: 1px solid rgba(214, 173, 104, 0.22);
+    background: rgba(12, 8, 6, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    pointer-events: auto;
+    z-index: 12;
+  }
+  .dock-btn {
+    min-width: 58px;
+  }
+  .hud-users {
+    grid-template-columns: minmax(0, 236px) auto minmax(0, 236px);
+  }
+}
+
+/* 平板竖屏 / 手机竖屏：菜单改为单列 */
+@media (max-width: 860px) {
+  .menu-screen {
+    overflow-y: auto;
+    background-position: 46% 30%;
+  }
+  .menu-shade {
+    background:
+      linear-gradient(180deg, rgba(5, 4, 3, 0.42) 0%, rgba(5, 4, 3, 0.58) 22%, rgba(5, 4, 3, 0.88) 52%, rgba(5, 4, 3, 0.97) 100%);
+  }
+  .menu-inner {
+    flex: 0 0 auto;
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+    max-width: 500px;
+    padding: calc(20px + var(--safe-t)) 16px calc(20px + var(--safe-b));
+  }
+  .menu-hero {
+    width: 100%;
+  }
+  .hero-eyebrow {
+    margin-bottom: 8px;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+  }
+  .hero-title {
+    font-size: clamp(52px, 15vw, 78px);
+    gap: 0.16em;
+  }
+  .hero-sub {
+    margin-top: 14px;
+    gap: 12px;
+  }
+  .hero-seal {
+    width: 42px;
+    height: 42px;
+    font-size: 26px;
+  }
+  .hero-poem {
+    margin-bottom: 5px;
+    font-size: 18px;
+  }
+  .hero-desc {
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .hero-features {
+    display: none;
+  }
+  .menu-panel {
+    width: 100%;
+    padding: 18px 16px 14px;
+    border-radius: 16px;
+  }
+  .panel-head {
+    margin-bottom: 12px;
+  }
+  .panel-head h2 {
+    font-size: 24px;
+  }
+  .field {
+    margin-bottom: 12px;
+  }
+  .field-label {
+    margin-bottom: 6px;
+  }
+  .mode-card {
+    padding: 8px 10px;
+  }
+  .diff-card {
+    padding: 8px 4px 7px;
+  }
+  .start-btn {
+    padding: 12px 14px 10px;
+  }
+  .start-btn-main {
+    font-size: 22px;
+  }
+  .panel-foot {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .panel-tip {
+    display: none;
+  }
+  .menu-footnote {
+    display: none;
+  }
+  .vertical-poem {
+    display: none;
+  }
+}
+
+/* 手机 / 窄平板：HUD 顶部改为两行（899px 以下避免工具按钮与黑方手札重叠） */
+@media (max-width: 899px) {
+  .hud {
+    padding: calc(10px + var(--safe-t)) calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l));
+  }
+  .hud-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "head utils"
+      "users users";
+    align-items: center;
+    gap: 8px;
+  }
+  .top-center {
+    display: none;
+  }
+  .mobile-head {
+    grid-area: head;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .hud-utils {
+    grid-area: utils;
+    position: static;
+    gap: 6px;
+  }
+  .hud-utils .util-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .hud-users {
+    grid-area: users;
+  }
+  .brand-seal {
+    width: 24px;
+    height: 24px;
+    font-size: 15px;
+    border-radius: 6px;
+  }
+  .brand-name {
+    font-size: 17px;
+  }
+  .turn-pill {
+    padding: 5px 10px;
+    font-size: 11.5px;
+    gap: 6px;
+  }
+  .turn-pill b {
+    font-size: 13px;
+  }
+  .hud-users {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 7px;
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+  .player-card {
+    padding: 7px 8px 7px 7px;
+    gap: 7px;
+    border-radius: 12px;
+  }
+  .player-seal {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+  }
+  .player-body {
+    gap: 2px;
+  }
+  .player-head {
+    gap: 5px;
+  }
+  .player-side {
+    font-size: 14px;
+  }
+  .player-role {
+    max-width: 92px;
+    padding: 1px 5px;
+    font-size: 10px;
+  }
+  .player-state {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .cap-label {
+    font-size: 10px;
+  }
+  .player-captured {
+    min-height: 16px;
+  }
+  .cap-chip {
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+  }
+  .captured-empty {
+    font-size: 10px;
+  }
+  .cap-more {
+    font-size: 9.5px;
+  }
+
+  .mobile-dock {
+    width: calc(100% - 20px);
+    max-width: 430px;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 5px 6px;
+    border-radius: 16px;
+  }
+  .dock-btn {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 2px 5px;
+    font-size: 10.5px;
+  }
+
+  .check-stamp {
+    top: 46%;
+  }
+  .check-stamp span {
+    padding: 8px 16px 6px;
+    font-size: clamp(38px, 13vw, 58px);
+    border-width: 2px;
+  }
+  .toast {
+    top: calc(104px + var(--safe-t));
+    font-size: 12px;
+    padding: 7px 12px;
+  }
+
+  .modal {
+    padding: 22px 16px 16px;
+    border-radius: 16px;
+  }
+  .over-modal {
+    padding-top: 20px;
+  }
+  .over-head {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+  .over-title-wrap {
+    text-align: center;
+  }
+  .over-title-wrap .modal-lead {
+    text-align: center;
+  }
+  .over-seal {
+    width: 76px;
+    height: 76px;
+    font-size: 44px;
+    border-radius: 15px;
+  }
+  .over-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .modal-actions {
+    gap: 8px;
+  }
+  .modal-actions .btn {
+    flex: 1 1 40%;
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+}
+
+/* 手机横屏（高度很矮）：菜单改回紧凑双列，压缩所有间距 */
+@media (max-height: 540px) and (orientation: landscape) {
+  .menu-screen {
+    overflow-y: auto;
+    background-position: center 42%;
+  }
+  .menu-shade {
+    background:
+      linear-gradient(90deg, rgba(5, 4, 3, 0.9) 0%, rgba(5, 4, 3, 0.62) 38%, rgba(5, 4, 3, 0.3) 62%, rgba(5, 4, 3, 0.8) 100%);
+  }
+  .menu-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 372px);
+    align-items: center;
+    gap: 18px;
+    max-width: 900px;
+    margin: auto 0;
+    padding: calc(8px + var(--safe-t)) 22px calc(8px + var(--safe-b));
+  }
+  .menu-hero {
+    width: auto;
+  }
+  .hero-eyebrow {
+    margin-bottom: 4px;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+  }
+  .hero-title {
+    font-size: clamp(40px, 7.2vw, 56px);
+    gap: 0.14em;
+  }
+  .hero-sub {
+    margin-top: 8px;
+    gap: 10px;
+  }
+  .hero-seal {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+    border-radius: 7px;
+  }
+  .hero-poem {
+    margin: 0;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+  }
+  .hero-desc,
+  .hero-features {
+    display: none;
+  }
+  .menu-panel {
+    padding: 9px 12px 8px;
+    border-radius: 14px;
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+  }
+  .panel-head {
+    margin-bottom: 5px;
+  }
+  .panel-kicker {
+    display: none;
+  }
+  .panel-head h2 {
+    margin-top: 0;
+    font-size: 17px;
+  }
+  .panel-stamp {
+    display: none;
+  }
+  .field {
+    margin-bottom: 6px;
+  }
+  .field-label {
+    margin-bottom: 3px;
+    font-size: 11.5px;
+  }
+  .field-label small {
+    font-size: 10.5px;
+  }
+  .mode-card {
+    padding: 6px 8px;
+    gap: 8px;
+    border-radius: 10px;
+  }
+  .mode-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .mode-text b {
+    font-size: 13px;
+  }
+  .mode-text small {
+    font-size: 10px;
+  }
+  .diff-grid {
+    gap: 6px;
+  }
+  .diff-card {
+    padding: 5px 3px 4px;
+    gap: 1px;
+    border-radius: 10px;
+  }
+  .diff-pips {
+    display: none;
+  }
+  .diff-card b {
+    font-size: 13px;
+  }
+  .side-card {
+    padding: 5px 8px;
+    gap: 8px;
+    border-radius: 10px;
+  }
+  .side-seal {
+    width: 26px;
+    height: 26px;
+    font-size: 15px;
+  }
+  .local-note {
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .start-btn {
+    margin-top: 1px;
+    padding: 6px 12px 5px;
+    border-radius: 11px;
+  }
+  .start-btn-main {
+    font-size: 18px;
+  }
+  .start-btn-sub {
+    font-size: 10px;
+  }
+  .panel-foot {
+    margin-top: 5px;
+    padding-top: 5px;
+    font-size: 10.5px;
+  }
+  .sound-toggle {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+  .panel-tip {
+    display: none;
+  }
+  .menu-footnote,
+  .vertical-poem {
+    display: none;
+  }
+}
+
+/* 极窄竖屏（小手机） */
+@media (max-width: 370px) {
+  .hero-title {
+    font-size: 50px;
+  }
+  .player-role {
+    max-width: 70px;
+  }
+  .brand-name {
+    font-size: 15px;
+  }
+  .dock-btn {
+    font-size: 10px;
+  }
+}
+
+/* 低高度横屏的 HUD 压缩 */
+@media (max-height: 540px) and (orientation: landscape) {
+  .hud {
+    padding: calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) calc(8px + var(--safe-b)) calc(12px + var(--safe-l));
+  }
+  .hud-users {
+    grid-template-columns: minmax(0, 200px) auto minmax(0, 200px);
+    gap: 8px;
+  }
+  .player-card {
+    padding: 6px 9px 6px 7px;
+    gap: 7px;
+    border-radius: 11px;
+  }
+  .player-seal {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+  .player-role {
+    max-width: 92px;
+    font-size: 10px;
+  }
+  .player-state {
+    font-size: 11px;
+  }
+  .player-captured {
+    min-height: 14px;
+  }
+  .cap-chip {
+    width: 15px;
+    height: 15px;
+    font-size: 9.5px;
+  }
+  .brand-name {
+    font-size: 16px;
+  }
+  .brand-seal {
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+  }
+  .turn-pill {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+  .util-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .mobile-dock {
+    bottom: calc(8px + var(--safe-b));
+    padding: 4px 7px;
+    border-radius: 15px;
+  }
+  .dock-btn {
+    flex-direction: row;
+    gap: 4px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+    min-width: 0;
+  }
+  .dock-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  .dock-badge {
+    top: -2px;
+    right: 0;
+    min-width: 14px;
+    height: 14px;
+    line-height: 14px;
+    font-size: 9px;
+  }
+  .toast {
+    top: calc(64px + var(--safe-t));
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .check-stamp {
+    top: 30%;
+  }
+  .check-stamp span {
+    font-size: 46px;
+    padding: 6px 16px 5px;
+  }
+}
+
+/* 很矮的横屏：隐藏对局手札里的吃子小圆片，给棋盘让位 */
+@media (max-height: 430px) and (orientation: landscape) {
+  .player-captured {
+    display: none;
+  }
+  .player-card {
+    padding: 5px 9px 5px 7px;
+  }
+  .hud-users {
+    grid-template-columns: minmax(0, 190px) auto minmax(0, 190px);
+  }
+  .top-center {
+    flex-direction: row;
+    gap: 8px;
+    padding-top: 0;
+  }
+  .top-center .brand-mini {
+    display: none;
+  }
+  .over-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .over-modal {
+    padding-top: 12px;
+  }
+  .over-head {
+    flex-direction: row;
+    text-align: left;
+    margin-bottom: 10px;
+    gap: 14px;
+  }
+  .over-seal {
+    width: 62px;
+    height: 62px;
+    font-size: 36px;
+    border-radius: 12px;
+  }
+  .modal {
+    padding: 14px 18px 12px;
+  }
+  .modal h2 {
+    font-size: 26px;
+  }
+  .modal-lead {
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .over-title-wrap .modal-lead {
+    text-align: left;
+  }
+  .over-stats .stat {
+    padding: 7px 4px 6px;
+  }
+  .modal-actions {
+    margin-top: 10px;
+  }
+  .modal-tip {
+    display: none;
+  }
+}

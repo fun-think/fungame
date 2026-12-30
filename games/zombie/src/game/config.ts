@@ -16,10 +16,7 @@ export const PROP_MODELS = {
   bucket: asset("/models/props/bucket.glb"),
 } as const;
 
-/**
- * 割草机与炮塔的 GLB 导出时正面朝向本地 +X/+Z 斜向（约 50°），
- * 绕 Y 轴转这个角度后正对世界 +X，也就是僵尸来的方向。
- */
+/** 割草机与炮塔的 GLB 导出时正面朝向本地 +X/+Z 斜向（约 50°），绕 Y 轴转这个角度后正对世界 +X，也就是僵尸来的方向。 */
 export const MODEL_FRONT_YAW = 0.88;
 
 export const COLS = 9;
@@ -375,10 +372,7 @@ export const WAVES: WaveDef[] = [
   },
 ];
 
-/**
- * 关卡：和原版一样「先解锁少量卡，再逐关放开」。
- * cards 是累计解锁的卡池，HUD 再按 CARD_ORDER 过滤成固定顺序。
- */
+/** 关卡：和原版一样「先解锁少量卡，再逐关放开」。 */
 export const LEVELS: LevelDef[] = [
   {
     name: "前院巡逻",

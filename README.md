@@ -1,8 +1,8 @@
 # FunGame
 
 <p align="center">
-  <b>A collection of 22 playable 3D games in one arcade shell — built with React 19, Three.js and Tauri 2.</b><br/>
-  22 款可直接游玩的 3D 游戏合集，一套开源的游戏大厅壳子。
+  <b>A collection of 18 playable 3D games in one arcade shell — built with React 19, Three.js and Tauri 2.</b><br/>
+  18 款可直接游玩的 3D 游戏合集，一套开源的游戏大厅壳子。
 </p>
 
 <p align="center">
@@ -20,14 +20,14 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/lobby.jpg" alt="FunGame lobby — 22 playable 3D games in one arcade shell" width="100%" />
+  <img src="docs/images/lobby.jpg" alt="FunGame lobby — 18 playable 3D games in one arcade shell" width="100%" />
 </p>
 
 ---
 
 ## Why FunGame?
 
-- **22 finished 3D games, not demos.** Shooters, horror escape, bullet-heaven, tower defense, racing, puzzle, board games — each is a self-contained Vite + Three.js app wired into one shell.
+- **18 finished 3D games, not demos.** Arcade, puzzle, tower defense, platformers, rhythm, board games, water-park runner, a first/third-person sci-fi shooter, a 3D arcade fighter and a 2.5D top-down horde-slayer — each is a self-contained Vite + Three.js app wired into one shell.
 - **One shell, many surfaces.** The same codebase runs as a **Web page**, a **Windows desktop app** (Tauri 2) and a **mobile-friendly** responsive web app, with keyboard + mouse + touch + gamepad support.
 - **Real game platform features.** Accounts, coins wallet, daily leaderboards, cloud saves, rewarded ads (pluggable provider), invite/share rewards, score posters, favorites and per-game best scores are all implemented.
 - **Bilingual out of the box.** Full Simplified Chinese / English UI, localized game metadata, posters and share texts — switch languages live in the header or Settings.
@@ -36,15 +36,15 @@
 
 ## Screenshots
 
-Real in-game captures — 15 of the 22 games. The lobby is up top.
+Real in-game captures — 14 of the 18 games. The lobby is up top.
 
 | | | |
 | :---: | :---: | :---: |
-| <img src="docs/images/neon-horde.jpg" alt="NEON HORDE gameplay" width="260" /><br/><sub><b>NEON HORDE</b> · Bullet-heaven roguelike</sub> | <img src="docs/images/last-shift.jpg" alt="LAST SHIFT gameplay" width="260" /><br/><sub><b>LAST SHIFT</b> · Wave-based FPS</sub> | <img src="docs/images/neon-breach.jpg" alt="NEON BREACH gameplay" width="260" /><br/><sub><b>NEON BREACH</b> · Third-person shooter</sub> |
-| <img src="docs/images/skyslide.jpg" alt="SKYSLIDE gameplay" width="260" /><br/><sub><b>SKYSLIDE</b> · Sky chute racing</sub> | <img src="docs/images/turbo-ring.jpg" alt="Turbo Ring gameplay" width="260" /><br/><sub><b>Turbo Ring</b> · 3D circuit racing</sub> | <img src="docs/images/blackwood.jpg" alt="BLACKWOOD gameplay" width="260" /><br/><sub><b>BLACKWOOD</b> · First-person horror escape</sub> |
-| <img src="docs/images/plant-defense.jpg" alt="Plant Defense gameplay" width="260" /><br/><sub><b>Plant Defense</b> · Lawn tower defense</sub> | <img src="docs/images/cubefall-3d.jpg" alt="CUBEFALL 3D Match-3 gameplay" width="260" /><br/><sub><b>CUBEFALL 3D Match-3</b> · Gem matching</sub> | <img src="docs/images/neon-league.jpg" alt="NEON LEAGUE gameplay" width="260" /><br/><sub><b>NEON LEAGUE</b> · 5-a-side football</sub> |
-| <img src="docs/images/cloud-ruins.jpg" alt="Cloud Ruins gameplay" width="260" /><br/><sub><b>Cloud Ruins</b> · 3D platform adventure</sub> | <img src="docs/images/slingshot-birds.jpg" alt="Slingshot Birds 3D gameplay" width="260" /><br/><sub><b>Slingshot Birds 3D</b> · Slingshot physics</sub> | <img src="docs/images/fruit-slice.jpg" alt="Fruit Slice 3D gameplay" width="260" /><br/><sub><b>Fruit Slice 3D</b> · 3D fruit slicing</sub> |
-| <img src="docs/images/neon-runner.jpg" alt="Neon Runner gameplay" width="260" /><br/><sub><b>Neon Runner</b> · Endless parkour</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D Roll &amp; Roll gameplay" width="260" /><br/><sub><b>3D Roll &amp; Roll</b> · Marble platformer</sub> | <img src="docs/images/wingdash-3d.jpg" alt="WINGDASH 3D gameplay" width="260" /><br/><sub><b>WINGDASH 3D</b> · Low-poly flyer</sub> |
+| <img src="docs/images/plant-defense.jpg" alt="Plant Defense gameplay" width="260" /><br/><sub><b>Plant Defense</b> · Lawn tower defense</sub> | <img src="docs/images/xiangqi.jpg" alt="Chu He Han Jie 3D Chinese Chess gameplay" width="260" /><br/><sub><b>Chu He Han Jie</b> · 3D Chinese chess</sub> | <img src="docs/images/slingshot-birds.jpg" alt="Slingshot Birds 3D gameplay" width="260" /><br/><sub><b>Slingshot Birds 3D</b> · Slingshot physics</sub> |
+| <img src="docs/images/fruit-slice.jpg" alt="Fruit Slice 3D gameplay" width="260" /><br/><sub><b>Fruit Slice 3D</b> · 3D fruit slicing</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D Roll &amp; Roll gameplay" width="260" /><br/><sub><b>3D Roll &amp; Roll</b> · Marble platformer</sub> | <img src="docs/images/wingdash-3d.jpg" alt="WINGDASH 3D gameplay" width="260" /><br/><sub><b>WINGDASH 3D</b> · Low-poly flyer</sub> |
+| <img src="docs/images/clover.jpg" alt="Clover Quest gameplay" width="260" /><br/><sub><b>Clover Quest</b> · 3D cartoon platformer</sub> | <img src="docs/images/mole.jpg" alt="Whack-a-Mole 3D gameplay" width="260" /><br/><sub><b>Whack-a-Mole 3D</b> · 3D cartoon whack-a-mole</sub> | <img src="docs/images/rhythm.jpg" alt="Rhythm Planet 3D gameplay" width="260" /><br/><sub><b>Rhythm Planet 3D</b> · 3D cosmic concert rhythm</sub> |
+| <img src="docs/images/relic.jpg" alt="Relic Link 3D gameplay" width="260" /><br/><sub><b>Relic Link 3D</b> · 3D Chinese treasure link puzzle</sub> | <img src="docs/images/splash.jpg" alt="Splash Rush 3D gameplay" width="260" /><br/><sub><b>Splash Rush 3D</b> · 3D tropical water-park slide runner</sub> | <img src="docs/images/rift.jpg" alt="Rift Raid 3D gameplay" width="260" /><br/><sub><b>Rift Raid 3D</b> · First/third-person sci-fi shooter</sub> |
+| <img src="docs/images/topdown.jpg" alt="Mowstar 3D gameplay" width="260" /><br/><sub><b>Mowstar 3D</b> · 2.5D top-down horde-slayer</sub> | <img src="docs/images/fighter.jpg" alt="Blaze &amp; Thunder 3D gameplay" width="260" /><br/><sub><b>Blaze &amp; Thunder 3D</b> · 3D arcade fighter</sub> | |
 
 ## Games
 
@@ -52,26 +52,22 @@ Real in-game captures — 15 of the 22 games. The lobby is up top.
 | - | ---- | ----- | ----- | ------- |
 | 1 | **3D Roll & Roll** — physics marble platformer | Arcade | KB / Mouse / Gamepad | Coins |
 | 2 | **Slingshot Birds 3D** — slingshot physics destruction | Arcade | Mouse / Touch | High score |
-| 3 | **CUBEFALL · 3D Cube** — speedrun a 3×3 twisty cube | Puzzle | Keyboard / Mouse | Time (lower is better) |
-| 4 | **WINGDASH 3D** — low-poly one-button flyer | Arcade | Keyboard / Mouse / Touch | High score |
-| 5 | **NEON LEAGUE** — top-down 3D 5-a-side football | Sports | Keyboard / Mouse | Goals |
-| 6 | **LAST SHIFT** — wave-based FPS in an industrial warehouse | Shooter | KB / Mouse / Gamepad | High score |
-| 7 | **Fruit Slice 3D** — 3D fruit slicing with combos | Arcade | Mouse / Touch | High score |
-| 8 | **CUBEFALL 3D Match-3** — N×N×N gem matching | Puzzle | Keyboard / Mouse | High score |
-| 9 | **BLACKWOOD · B3 Quarantine** — first-person horror escape | Horror | Keyboard / Mouse | Progress (5 fuses) |
-| 10 | **Jump Jump 3D** — charge and leap with perfect combos | Arcade | Keyboard / Mouse / Touch | High score |
-| 11 | **Push Blocks · 3D Match** — Sokoban-style physics matching | Puzzle | Keyboard | High score |
-| 12 | **Cloud Ruins · Cubefall** — third-person 3D platform adventure | Action | KB / Mouse / Gamepad | Gems |
-| 13 | **3-Player Dou Dizhu · 3D Table** — card table vs 2 AI | Board | Keyboard / Mouse | Casual (unranked) |
-| 14 | **Turbo Ring · 3D Racing** — 3-lap circuit time attack | Sports | KB / Mouse / Gamepad | Time (lower is better) |
-| 15 | **Neon Runner** — three-lane endless parkour | Arcade | Keyboard / Touch | High score |
-| 16 | **SKYSLIDE** — glass-ball sky chute racing (12 tracks) | Sports | KB / Mouse / Touch | High score |
-| 17 | **3D Snake** — the classic, reborn in 3D | Arcade | Keyboard / Mouse | High score |
-| 18 | **8-Ball Pool** — 3D pool vs AI or local 2P | Sports | Keyboard / Mouse | Casual (unranked) |
-| 19 | **CUBEFALL · 3D Block Drop** — fixed-perspective 3D block stacking | Puzzle | Keyboard / Touch | High score |
-| 20 | **NEON HORDE** — top-down bullet-heaven roguelike | Action | Keyboard / Touch | High score |
-| 21 | **NEON BREACH** — third-person wave shooter | Shooter | KB / Mouse / Gamepad | High score |
-| 22 | **Plant Defense** — 9×5 lawn tower defense, 4 levels | Action | Mouse / Keyboard | Levels cleared |
+| 3 | **WINGDASH 3D** — low-poly one-button flyer | Arcade | Keyboard / Mouse / Touch | High score |
+| 4 | **Fruit Slice 3D** — 3D fruit slicing with combos | Arcade | Mouse / Touch | High score |
+| 5 | **Jump Jump 3D** — charge and leap with perfect combos | Arcade | Keyboard / Mouse / Touch | High score |
+| 6 | **Tidy Home · 3D Triple Match** — tidy up stacked rooms by matching triples | Puzzle | Mouse / Touch | High score |
+| 7 | **3D Snake** — the classic, reborn in 3D | Arcade | Keyboard / Mouse | High score |
+| 8 | **CUBEFALL · 3D Block Drop** — fixed-perspective 3D block stacking | Puzzle | Keyboard / Touch | High score |
+| 9 | **Plant Defense** — 9×5 lawn tower defense, 4 levels | Action | Mouse / Keyboard | Levels cleared |
+| 10 | **Chu He Han Jie · 3D Chinese Chess** — moonlit pavilion xiangqi vs AI or local 2P | Board | Keyboard / Mouse / Touch | Casual (unranked) |
+| 11 | **Clover Quest** — 3D cartoon side-scrolling platformer across three stages | Action | KB / Gamepad / Touch | High score |
+| 12 | **Whack-a-Mole 3D** — 60-second 3D cartoon whack-a-mole with combos, golden moles, helmet moles and Star Frenzy | Arcade | Mouse / KB / Gamepad / Touch | High score |
+| 13 | **Rhythm Planet 3D** — 4-lane cosmic concert rhythm game: tap, hold, slide chains and Star accents across three original songs and six charts | Arcade | KB / Mouse / Gamepad / Touch | High score |
+| 14 | **Relic Link 3D** — 3D Chinese treasure link puzzle: connect matching relics with a ribbon of at most two turns (around the outer jade walkway if needed) across three timed pavilions | Puzzle | Mouse / KB / Gamepad / Touch | High score |
+| 15 | **Splash Rush 3D** — 3D tropical water-park slide runner: gravity-driven runs down a winding descending flume with buoys, rings, barricades, starfish combo multipliers (up to ×3) and lucky ducks | Arcade | KB / Mouse / Gamepad / Touch | High score |
+| 16 | **Rift Raid 3D** — first/third-person sci-fi roguelike shooter: three floors × six branching rooms (combat / elite / supply / shop / event / rest / boss), pick-one-of-three chip builds, rarity + affix weapons, alloy shop, three two-phase bosses (Sentinel, Reaper, Rift Core), three difficulty tiers, permanent core upgrades and ad revive | Shooter | KB / Mouse / Gamepad / Touch | High score |
+| 17 | **Mowstar 3D** — 2.5D top-down horde-slayer: pilot a star mower with four auto-firing weapons (orbit blades / star bolts / nova pulse / meteor rain), dash through the swarm, unleash a charged Star Burst, pick one of three upgrades every level and face the Glutton King and its Eclipse form across a four-minute run with up to a ×5 combo multiplier | Action | KB / Mouse / Gamepad / Touch | High score |
+| 18 | **Blaze & Thunder 3D** — 3D arcade fighter: Ling Yan the Blazing Fist faces Cang Lei the Thunder Step — chain lights, heavies and kicks and cancel into fireballs, invincible rising dragon uppercuts, sweeping lows and jump kicks, then spend a full gauge on a cinematic Super Art barrage; three AI tiers or local 2P, gamepad and touch in a best-of-three showdown | Action | KB / Mouse / Gamepad / Touch | High score |
 
 Every game also ships a cover, two screenshots and a how-to-play card inside the app.
 
@@ -175,7 +171,7 @@ fungame/
 │  │  ├─ public/            # covers, screenshots, built games (git-ignored)
 │  │  └─ src-tauri/         # Tauri 2 Rust shell
 │  └─ server/               # Optional axum + SQLite backend
-├─ games/                   # 22 standalone Three.js games (one Vite app each)
+├─ games/                   # 18 standalone Three.js games (one Vite app each)
 ├─ packages/
 │  ├─ game-registry/        # Game metadata, categories, scores, en translations, helpers
 │  ├─ game-sdk/             # Host ↔ game postMessage bridge (init, pause, mute, score, gameOver, save, ad, share)

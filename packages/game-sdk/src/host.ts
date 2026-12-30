@@ -34,9 +34,7 @@ export interface GameHost {
   destroy(): void;
 }
 
-/**
- * 宿主侧控制器：绑定一个游戏 iframe，校验来源后把游戏事件分发给回调。
- */
+/** 宿主侧控制器：绑定一个游戏 iframe，校验来源后把游戏事件分发给回调。 */
 export function createGameHost(
   iframe: HTMLIFrameElement,
   gameId: string,

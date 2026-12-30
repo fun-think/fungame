@@ -28,13 +28,7 @@ export interface WorldEvents {
   onSettle(): void;
 }
 
-/**
- * 游戏世界的唯一真源（single source of truth）。
- *
- * 完全确定性：给定 seed + 相同的 dt 与输入序列，结果可复现，
- * 因此可以不依赖 three / DOM 直接单元测试。
- * 渲染层每帧调用 update(dt)，然后把这里的数值抄写进 mesh 的 transform。
- */
+/** 游戏世界的唯一真源（single source of truth）。 */
 export class World {
   phase: Phase = "ready";
   /** 小鸟球心高度 */
@@ -165,8 +159,7 @@ export class World {
     const rate = target > this.pitch ? 16 : 6.5;
     this.pitch += (target - this.pitch) * Math.min(1, rate * dt);
 
-    // 移动 + 回收统一在这里做：否则游戏阶段只移动不回收，
-    // 初始铺的那几根水管跑完之后天空就再也没有障碍物了。
+    // 移动 + 回收统一在这里做：否则游戏阶段只移动不回收，初始铺的那几根水管跑完之后天空就再也没有障碍物了。
     this.movePipes(dt);
 
     const r = this.hitRadius;
@@ -211,18 +204,14 @@ export class World {
     }
   }
 
-  /**
-   * 移动全部水管，并把跑到视野左侧的水管重新投放到最右侧。
-   * 池大小恒定，间距由「当前最右水管」推算，因此速度变化时不会堆叠。
-   */
+  /** 移动全部水管，并把跑到视野左侧的水管重新投放到最右侧。 */
   private movePipes(dt: number): void {
     const dx = this.speed * dt;
     for (const p of this.pipes) p.x -= dx;
 
     for (const p of this.pipes) {
       if (p.x >= CFG.despawnX) continue;
-      // 以「当前最右的水管」为基准续排：位置保持等距，间隙高度也按它做限幅，
-      // 这样新水管理论上总能飞到。本帧内刚被复用的水管会被自动选为基准。
+      // 以「当前最右的水管」为基准续排：位置保持等距，间隙高度也按它做限幅，这样新水管理论上总能飞到。本帧内刚被复用的水管会被自动选为基准。
       let leader: PipeState | null = null;
       for (const q of this.pipes) {
         if (q !== p && (!leader || q.x > leader.x)) leader = q;

@@ -2,10 +2,7 @@ import { createGameBridge } from "@fungame/game-sdk";
 import type { PlayState } from "@fungame/shared-types";
 import type { TetrisEngine } from "./game/engine";
 
-/**
- * 方块坠落 3D：游戏状态由 TetrisEngine（非 zustand）维护，
- * 这里通过 engine.subscribe 订阅快照并转发给宿主。
- */
+/** 方块坠落 3D：游戏状态由 TetrisEngine（非 zustand）维护，这里通过 engine.subscribe 订阅快照并转发给宿主。 */
 export const bridge = createGameBridge("tetris");
 // 通知宿主已就绪（否则大厅会一直停留在加载遮罩）
 bridge.ready();

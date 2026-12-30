@@ -1,0 +1,92 @@
+{
+  "sprout": {
+    "file": "models/v2/sprout.glb",
+    "size": [
+      0.6226,
+      0.86,
+      0.5772
+    ],
+    "tris": 5995,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "shellbug": {
+    "file": "models/v2/shellbug.glb",
+    "size": [
+      0.8753,
+      0.9773,
+      0.96
+    ],
+    "tris": 6984,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "flutter": {
+    "file": "models/v2/flutter.glb",
+    "size": [
+      1.18,
+      0.8458,
+      0.5759
+    ],
+    "tris": 6996,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "spiky": {
+    "file": "models/v2/spiky.glb",
+    "size": [
+      0.6854,
+      0.86,
+      0.8087
+    ],
+    "tris": 8000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "fruit": {
+    "file": "models/v2/fruit.glb",
+    "size": [
+      0.5735,
+      0.62,
+      0.5654
+    ],
+    "tris": 5000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "bell": {
+    "file": "models/v2/bell.glb",
+    "size": [
+      0.5673,
+      0.62,
+      0.3815
+    ],
+    "tris": 5998,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "coin": {
+    "file": "models/v2/coin.glb",
+    "size": [
+      0.5,
+      0.4996,
+      0.0348
+    ],
+    "tris": 1399,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "flag": {
+    "file": "models/v2/flag.glb",
+    "size": [
+      4.785,
+      4.4,
+      1.1412
+    ],
+    "tris": 6000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "tree": {
+    "file": "models/v2/tree.glb",
+    "size": [
+      3.5812,
+      3.4,
+      3.4085
+    ],
+    "tris": 5821,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  }
+}

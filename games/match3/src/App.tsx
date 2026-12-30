@@ -1,30 +1,34 @@
+import { useEffect } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Scene } from "./game/Scene";
+import * as THREE from "three";
+import { Scene } from "./components/Scene";
+import { Hud } from "./components/Hud";
 import { useGameStore } from "./game/store";
+import * as sound from "./game/sound";
 
 export default function App() {
-  const score = useGameStore((state) => state.score);
-  const cleared = useGameStore((state) => state.cleared);
+  const roomId = useGameStore((state) => state.game.level.roomId);
+  const muted = useGameStore((state) => state.muted);
+
+  useEffect(() => {
+    sound.setAudioMuted(muted);
+  }, [muted]);
 
   return (
-    <div className="app">
-      <Canvas shadows camera={{ position: [0, 8, 15], fov: 50 }}>
+    <div className="app" data-room={roomId} onPointerDownCapture={() => sound.unlockAudio()}>
+      <Canvas
+        shadows
+        dpr={[1, 1.75]}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        camera={{ fov: 33, near: 0.1, far: 80, position: [0, 9.0, 12.2] }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.0;
+        }}
+      >
         <Scene />
       </Canvas>
-
-      <div className="hud">
-        <div className="hud-panel">
-          <div className="hud-item">
-            <span className="hud-label">分数</span>
-            <span className="hud-value">{score}</span>
-          </div>
-          <div className="hud-item">
-            <span className="hud-label">已消除</span>
-            <span className="hud-value">{cleared}</span>
-          </div>
-        </div>
-        <div className="hud-tip">WASD 移动 · Shift 加速 · 空格跳跃 · 把三个以上同色方块挤到一起即消除</div>
-      </div>
+      <Hud />
     </div>
   );
 }

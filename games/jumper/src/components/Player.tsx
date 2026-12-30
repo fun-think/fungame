@@ -61,10 +61,7 @@ function useShadowTexture() {
   return texture;
 }
 
-/**
- * 主角：一只奶油色的棋子。位移/翻转在外层组，压扁拉伸在内层组，
- * 阴影是独立的世界空间平面，会跟随角色并投在脚下的平台上。
- */
+/** 主角：一只奶油色的棋子。位移/翻转在外层组，压扁拉伸在内层组，阴影是独立的世界空间平面，会跟随角色并投在脚下的平台上。 */
 export function Player() {
   const outer = useRef<Group>(null);
   const flip = useRef<Group>(null);

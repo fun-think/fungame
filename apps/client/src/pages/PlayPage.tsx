@@ -83,6 +83,13 @@ function PlaySession({ game }: { game: GameMeta }) {
   const [landscapeHintOpen, setLandscapeHintOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
 
+  /* 把键盘焦点交还给游戏 iframe：宿主页按钮（侧边栏 / 暂停 / 静音等）获取焦点后，若不交还，游戏内 window 的 keydown 监听收不到任何按键，角色会「站着不动」。 */
+  const focusGame = useCallback(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    if (document.activeElement !== iframe) iframe.focus();
+  }, []);
+
   const hasScore = game.scoring.type !== "none";
 
   /* 进入游戏时记录一次游玩 */
@@ -278,6 +285,39 @@ function PlaySession({ game }: { game: GameMeta }) {
     hostRef.current?.setMute(settings.muted);
   }, [settings.muted]);
 
+  /* 游戏就绪后，若焦点还在宿主 body（从详情页点进来等情况），自动把键盘焦点交给游戏 */
+  useEffect(() => {
+    if (status !== "ready") return;
+    if (document.activeElement === document.body) focusGame();
+  }, [status, focusGame]);
+
+  /* 兜底转发：焦点落在宿主 body 时（例如点了宿主界面后焦点回到 body），把按键直接派发进同源 iframe 并顺带把焦点交还游戏，避免「按什么键都没反应」 */
+  useEffect(() => {
+    const modalOpen = () => resultOpen || posterOpen;
+    const forward = (e: KeyboardEvent, type: "keydown" | "keyup") => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (modalOpen()) return;
+      if (document.activeElement !== document.body) return;
+      const iframe = iframeRef.current;
+      const win = iframe?.contentWindow;
+      if (!iframe || !win) return;
+      if (type === "keydown") focusGame();
+      const clone = new KeyboardEvent(type, {
+        key: e.key, code: e.code, repeat: e.repeat, bubbles: true, cancelable: true, composed: true,
+      });
+      win.dispatchEvent(clone);
+      if (type === "keydown") e.preventDefault();
+    };
+    const onDown = (e: KeyboardEvent) => forward(e, "keydown");
+    const onUp = (e: KeyboardEvent) => forward(e, "keyup");
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+    };
+  }, [resultOpen, posterOpen, focusGame]);
+
   const restart = useCallback(() => {
     settledRef.current = false;
     setResultOpen(false);
@@ -306,10 +346,12 @@ function PlaySession({ game }: { game: GameMeta }) {
     if (!host) return;
     if (playState === "paused") host.resume();
     else if (playState === "playing") host.pause();
+    focusGame();
   };
 
   const toggleMute = () => {
     void updateSetting("muted", !settings.muted);
+    focusGame();
   };
 
   const manualSettle = () => {
@@ -372,6 +414,9 @@ function PlaySession({ game }: { game: GameMeta }) {
       w="100vw"
       pos="relative"
       style={{ background: "#05070d", overflow: "hidden" }}
+      onMouseDown={(e) => {
+        if (e.target === containerRef.current) focusGame();
+      }}
     >
       <iframe
         key={runKey}
@@ -404,7 +449,12 @@ function PlaySession({ game }: { game: GameMeta }) {
             size={40}
             aria-label={navOpen ? t("play.collapseMenu") : t("play.expandMenu")}
             aria-expanded={navOpen}
-            onClick={() => setNavOpen((open) => !open)}
+            onClick={() => {
+            setNavOpen((open) => {
+              if (open) focusGame();
+              return !open;
+            });
+          }}
             style={{
               background: "rgba(8,12,24,0.78)",
               backdropFilter: "blur(14px)",
@@ -516,7 +566,10 @@ function PlaySession({ game }: { game: GameMeta }) {
               radius="md"
               justify="flex-start"
               leftSection={<IconMaximize size={18} />}
-              onClick={() => void platform.toggleFullscreen(containerRef.current)}
+              onClick={() => {
+                void platform.toggleFullscreen(containerRef.current);
+                focusGame();
+              }}
             >
               {t("play.fullscreen")}
             </Button>

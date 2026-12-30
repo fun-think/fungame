@@ -53,11 +53,7 @@ function slot(list: Particle[]): Particle | null {
 
 const FEATHER_COLORS = ["#ffd23f", "#ffb703", "#ff8a1f", "#fff3c4", "#ffffff"];
 
-/**
- * 两套对象池粒子：拍翅的气团 + 撞击时的羽毛。
- * 全部写进 InstancedMesh 的 instanceMatrix，用 scale -> 0 表示消失，
- * 因此不需要 transparent 排序，也不需要每帧分配。
- */
+/** 两套对象池粒子：拍翅的气团 + 撞击时的羽毛。 */
 export class FxSystem {
   readonly puffCap = 48;
   readonly featherCap = 60;

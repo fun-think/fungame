@@ -3,11 +3,7 @@ import * as THREE from "three";
 import { CFG } from "../game/constants";
 import type { SceneRefs } from "./refs";
 
-/**
- * 水管池：固定 CFG.pipeCount 组，World 回收复用时直接改这些 mesh 的
- * transform，因此零分配。柱体用单位圆柱（高 1）+ scale.y 实现任意高度，
- * 这样每根水管的间隙高度变化不需要重建几何体。
- */
+/** 水管池：固定 CFG.pipeCount 组，World 回收复用时直接改这些 mesh 的 transform，因此零分配。柱体用单位圆柱（高 1）+ scale.y 实现任意高度 */
 export function Pipes({ refs }: { refs: SceneRefs }) {
   const mats = useMemo(
     () => ({

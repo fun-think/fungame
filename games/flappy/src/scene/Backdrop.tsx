@@ -4,17 +4,9 @@ import * as THREE from "three";
 import type { SceneRefs } from "./refs";
 import { BACKDROP_LAYERS, type LayerCfg } from "./backdropLayers";
 
-/**
- * 视差背景的渲染实现。层配置在 backdropLayers.ts。
- * 宽度不写死：需要覆盖多宽由当前相机与画幅在运行时反解（见 useCoverage），
- * 所以窗口比例变化、相机微调都不会露边。
- */
+/** 视差背景的渲染实现。层配置在 backdropLayers.ts。 */
 
-/**
- * 把屏幕四角的视线打到 z=Z 平面上，得到该深度可见的世界 x 范围。
- * 相机会随小鸟轻微上下浮动，但偏航角不变，因此对 x 范围影响可忽略；
- * 仍然留 8% 余量并按整份贴图向上取整。
- */
+/** 把屏幕四角的视线打到 z=Z 平面上，得到该深度可见的世界 x 范围。 */
 function useCoverage(cfg: LayerCfg, tileW: number) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const width = useThree((s) => s.size.width);

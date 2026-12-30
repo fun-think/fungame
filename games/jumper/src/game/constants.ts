@@ -12,10 +12,7 @@ export const LANDING_INSET = 0.93;
 /** 同时保留在场景里的平台数量上限。 */
 export const MAX_PLATFORMS = 16;
 
-/**
- * 镜头在 (+x, +y, +z) 的等距位置：世界 -x 与 -z 正好投影成
- * 屏幕左上方 / 右上方两条 45° 斜线，和微信跳一跳一致。
- */
+/** 镜头在 (+x, +y, +z) 的等距位置：世界 -x 与 -z 正好投影成 */
 export const SIDE_DIRECTIONS: Record<Side, Vec2> = {
   right: { x: 0, z: -1 },
   left: { x: -1, z: 0 },

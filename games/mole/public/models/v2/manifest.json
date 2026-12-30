@@ -1,0 +1,72 @@
+{
+  "mole": {
+    "file": "models/v2/mole.glb",
+    "size": [
+      0.6929,
+      0.86,
+      0.8436
+    ],
+    "tris": 6958,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "golden_mole": {
+    "file": "models/v2/golden_mole.glb",
+    "size": [
+      0.5448,
+      0.86,
+      0.6995
+    ],
+    "tris": 6409,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "helmet": {
+    "file": "models/v2/helmet.glb",
+    "size": [
+      0.46,
+      0.512,
+      0.3576
+    ],
+    "tris": 5000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "bomb": {
+    "file": "models/v2/bomb.glb",
+    "size": [
+      0.4058,
+      0.62,
+      0.4061
+    ],
+    "tris": 4998,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "hammer": {
+    "file": "models/v2/hammer.glb",
+    "size": [
+      0.6097,
+      1.25,
+      0.4953
+    ],
+    "tris": 5000,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "sunflower": {
+    "file": "models/v2/sunflower.glb",
+    "size": [
+      0.9204,
+      1.7,
+      0.3317
+    ],
+    "tris": 5996,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  },
+  "watering_can": {
+    "file": "models/v2/watering_can.glb",
+    "size": [
+      0.3089,
+      0.4201,
+      0.62
+    ],
+    "tris": 4986,
+    "source": "ComfyUI z_image_turbo -> Trellis2 -> Blender"
+  }
+}

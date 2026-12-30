@@ -1,0 +1,124 @@
+{
+  "songs": [
+    {
+      "id": "starlight",
+      "title": "晨星序曲",
+      "titleEn": "Starlight Overture",
+      "subtitle": "晴空流星的轻快序曲",
+      "desc": "明亮的三拍旋律与铃声琶音，适合初登台的小乐手。",
+      "bpm": 120.0,
+      "bars": 32,
+      "key": "C",
+      "difficultyHint": "入门",
+      "audio": "audio/starlight.mp3",
+      "cover": "songs/cover_starlight.jpg",
+      "duration": 64.0,
+      "charts": [
+        {
+          "difficulty": "easy",
+          "label": "普通",
+          "labelEn": "NORMAL",
+          "level": 2,
+          "file": "songs/starlight_easy.json",
+          "maxScore": 124800,
+          "noteCount": 120,
+          "starCount": 3,
+          "holds": 7,
+          "slides": 5
+        },
+        {
+          "difficulty": "hard",
+          "label": "困难",
+          "labelEn": "HARD",
+          "level": 4,
+          "file": "songs/starlight_hard.json",
+          "maxScore": 216300,
+          "noteCount": 207,
+          "starCount": 5,
+          "holds": 7,
+          "slides": 6
+        }
+      ]
+    },
+    {
+      "id": "neon",
+      "title": "霓虹脉冲",
+      "titleEn": "Neon Pulse",
+      "subtitle": "霓虹雨夜的合成器浪潮",
+      "desc": "四踩底鼓与十六分琶音铺满夜色，主歌克制的律动与副歌喷薄的锯齿主音。",
+      "bpm": 140.0,
+      "bars": 36,
+      "key": "Am",
+      "difficultyHint": "进阶",
+      "audio": "audio/neon.mp3",
+      "cover": "songs/cover_neon.jpg",
+      "duration": 61.7143,
+      "charts": [
+        {
+          "difficulty": "easy",
+          "label": "普通",
+          "labelEn": "NORMAL",
+          "level": 3,
+          "file": "songs/neon_easy.json",
+          "maxScore": 129400,
+          "noteCount": 124,
+          "starCount": 3,
+          "holds": 9,
+          "slides": 7
+        },
+        {
+          "difficulty": "hard",
+          "label": "困难",
+          "labelEn": "HARD",
+          "level": 5,
+          "file": "songs/neon_hard.json",
+          "maxScore": 200300,
+          "noteCount": 191,
+          "starCount": 5,
+          "holds": 9,
+          "slides": 6
+        }
+      ]
+    },
+    {
+      "id": "supernova",
+      "title": "超新星狂想",
+      "titleEn": "Supernova Rhapsody",
+      "subtitle": "冲破星环的高速狂想曲",
+      "desc": "168 BPM 的欧陆节拍与芯片主音，十六分连打与连续滑动链的终极舞台。",
+      "bpm": 168.0,
+      "bars": 40,
+      "key": "Em",
+      "difficultyHint": "高手",
+      "audio": "audio/supernova.mp3",
+      "cover": "songs/cover_supernova.jpg",
+      "duration": 57.1429,
+      "charts": [
+        {
+          "difficulty": "easy",
+          "label": "普通",
+          "labelEn": "NORMAL",
+          "level": 4,
+          "file": "songs/supernova_easy.json",
+          "maxScore": 133400,
+          "noteCount": 128,
+          "starCount": 3,
+          "holds": 10,
+          "slides": 7
+        },
+        {
+          "difficulty": "hard",
+          "label": "困难",
+          "labelEn": "HARD",
+          "level": 6,
+          "file": "songs/supernova_hard.json",
+          "maxScore": 237000,
+          "noteCount": 228,
+          "starCount": 5,
+          "holds": 9,
+          "slides": 5
+        }
+      ]
+    }
+  ]
+}

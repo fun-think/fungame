@@ -1,7 +1,4 @@
-/**
- * 纯 WebAudio 合成的音效，零外部资源。
- * AudioContext 延迟到第一次调用（必然是用户手势）时创建，符合浏览器自动播放策略。
- */
+/** 纯 WebAudio 合成的音效，零外部资源。 */
 
 type Ctx = AudioContext;
 

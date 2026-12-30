@@ -1,0 +1,26 @@
+{
+ "name": "yan",
+ "H": 1.84,
+ "source": "trellis2",
+ "bones": [
+  "Hips",
+  "Spine",
+  "Chest",
+  "Neck",
+  "Head",
+  "UpperLeg.L",
+  "LowerLeg.L",
+  "Foot.L",
+  "Shoulder.L",
+  "UpperArm.L",
+  "LowerArm.L",
+  "Hand.L",
+  "UpperLeg.R",
+  "LowerLeg.R",
+  "Foot.R",
+  "Shoulder.R",
+  "UpperArm.R",
+  "LowerArm.R",
+  "Hand.R"
+ ]
+}

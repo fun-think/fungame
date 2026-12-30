@@ -31,10 +31,7 @@ function ProducerView({ entity }: { entity: PlantEntity }) {
   );
 }
 
-/**
- * 测量模型底部落脚部件（底座/履带，取最低 22% 高度范围内的顶点）的水平包围盒中心。
- * 炮塔 GLB 的原点在整体包围盒中心，炮管会拉偏原点，导致底座并不在格子上正中。
- */
+/** 测量模型底部落脚部件（底座/履带，取最低 22% 高度范围内的顶点）的水平包围盒中心。 */
 function measureBaseOffset(object: THREE.Object3D) {
   object.updateMatrixWorld(true);
   const points: { x: number; y: number; z: number }[] = [];
@@ -70,12 +67,7 @@ function measureBaseOffset(object: THREE.Object3D) {
 /** 同一个模型文件只量一次底座偏移 */
 const baseOffsetCache = new WeakMap<THREE.Object3D, { x: number; z: number }>();
 
-/**
- * 炮塔：GLB 模型（导出时正面约偏向本地 +X/+Z 50°），
- * 绕 Y 转 MODEL_FRONT_YAW 后炮口正对 +X（僵尸来向）；
- * 同时把底座中心平移到格子中心，保证摆放时居中、炮管伸向僵尸一侧；
- * 后坐时轻微后退并随血量缩小。
- */
+/** 炮塔：GLB 模型（导出时正面约偏向本地 +X/+Z 50°），绕 Y 转 MODEL_FRONT_YAW 后炮口正对 +X（僵尸来向） */
 function TurretView({ entity }: { entity: PlantEntity }) {
   const def = CARDS[entity.defId];
   const { scene } = useGLTF(def.model ?? "");

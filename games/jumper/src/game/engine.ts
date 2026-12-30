@@ -118,10 +118,7 @@ function shapeHeight(shape: PlatformShape, rng: Rng) {
   }
 }
 
-/**
- * 基于当前平台生成下一个目标。两个斜向都朝屏幕深处，
- * 因此平台会稳定地“向上”推进，镜头只需平滑跟随。
- */
+/** 基于当前平台生成下一个目标。两个斜向都朝屏幕深处，因此平台会稳定地“向上”推进，镜头只需平滑跟随。 */
 export function spawnNextPlatform(
   platforms: Platform[],
   currentIndex: number,

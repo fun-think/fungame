@@ -10,10 +10,7 @@ import {
 
 export type Status = "ready" | "running" | "paused" | "over";
 
-/**
- * 当前步子内的插值进度(0~1),放在 React 状态之外:
- * 每帧写一次,由场景里的 useFrame 直接读取,避免整棵树逐帧重渲染。
- */
+/** 当前步子内的插值进度(0~1),放在 React 状态之外:每帧写一次,由场景里的 useFrame 直接读取,避免整棵树逐帧重渲染。 */
 export const clock = { progress: 1 };
 
 const BEST_KEY = "snake3d.best";

@@ -5,16 +5,20 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./renderer": "./src/renderer.ts",
+    "./postfx": "./src/postfx.ts",
     "./vite": {
       "types": "./vite.d.ts",
       "default": "./vite.js"
     }
   },
   "dependencies": {
-    "@fungame/shared-types": "workspace:*"
+    "@fungame/shared-types": "workspace:*",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",

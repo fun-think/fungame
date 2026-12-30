@@ -15,12 +15,7 @@ import { Environment3D, FOG_COLOR, GROUND_TILE } from "./Environment3D";
 
 const PIPE_TOP = CFG.ceilingY + 5;
 
-/**
- * 相机机位（用 tools/camsearch.py 解出来的）：
- * 机位基本固定，让整个 0..ceilingY 的游戏平面始终在画面里 ——
- * 如果相机紧跟小鸟，天花板与地面会轮流被切掉，玩家看不到全场。
- * 只保留很小的随动量做视差，斜视约 20° 提供纵深。
- */
+/** 相机机位（用 tools/camsearch.py 解出来的）：机位基本固定，让整个 0..ceilingY 的游戏平面始终在画面里 —— */
 const CAM = {
   eye: [-2.0, 5.6, 15.5],
   target: [3.0, 6.4, 0],

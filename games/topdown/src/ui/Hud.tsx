@@ -1,172 +1,243 @@
-import { useGame } from "../game/store";
-import {
-  PASSIVES,
-  WEAPONS,
-  weaponColor,
-  weaponName,
-  type PassiveKind,
-  type WeaponKind,
-} from "../game/config";
-import { useShallow } from "zustand/react/shallow";
+/** 战斗 HUD：等级 / 生命 / 经验、章节倒计时与首领血条、分数击破、连击倍率、武器构筑与冲刺 / 星爆技能。 */
+import { RUN_DURATION, UPGRADE_DEFS, WEAPON_IDS, comboNext } from "../game/constants";
+import { setMuted, triggerDash, triggerUlt, togglePause } from "../game/session";
+import { useGameStore } from "../game/store";
+import { BurstIcon, DashIcon, PauseIcon, SoundIcon } from "./icons";
 
-export function formatTime(t: number): string {
-  const m = Math.floor(t / 60);
-  const s = Math.floor(t % 60);
-  return `${m}:${s.toString().padStart(2, "0")}`;
+function fmtTime(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function Pips({ level, max }: { level: number; max: number }) {
+function Pips({ level, max, color }: { level: number; max: number; color: string }) {
   return (
-    <span className="pips">
+    <span className="pips" aria-label={`${level}/${max}`}>
       {Array.from({ length: max }, (_, i) => (
-        <i key={i} className={i < level ? "on" : ""} />
+        <i key={i} style={{ background: i < level ? color : undefined }} />
       ))}
     </span>
   );
 }
 
 export function Hud() {
-  const hud = useGame(
-    useShallow((s) => ({
-      phase: s.phase,
-      hp: s.hp,
-      maxHp: s.maxHp,
-      level: s.level,
-      xp: s.xp,
-      xpNext: s.xpNext,
-      time: s.time,
-      kills: s.kills,
-      dash: s.dash,
-      bossHp: s.bossHp,
-      weapons: s.weapons,
-      passives: s.passives,
-      combo: s.combo,
-      comboTime: s.comboTime,
-      frenzy: s.frenzy,
-      muted: s.muted,
-      bossAlert: s.bossAlert,
-      offersOpen: s.offers.length > 0,
-      toggleMute: s.toggleMute,
-    })),
-  );
+  const phase = useGameStore((s) => s.phase);
+  const score = useGameStore((s) => s.score);
+  const best = useGameStore((s) => s.best);
+  const kills = useGameStore((s) => s.kills);
+  const enemies = useGameStore((s) => s.enemies);
+  const time = useGameStore((s) => s.time);
+  const chapter = useGameStore((s) => s.chapter);
+  const chapterName = useGameStore((s) => s.chapterName);
+  const chapterEn = useGameStore((s) => s.chapterEn);
+  const chapterColor = useGameStore((s) => s.chapterColor);
+  const hp = useGameStore((s) => s.hp);
+  const maxHp = useGameStore((s) => s.maxHp);
+  const level = useGameStore((s) => s.level);
+  const xp = useGameStore((s) => s.xp);
+  const xpNeed = useGameStore((s) => s.xpNeed);
+  const combo = useGameStore((s) => s.combo);
+  const comboMult = useGameStore((s) => s.comboMult);
+  const ult = useGameStore((s) => s.ult);
+  const ultReady = useGameStore((s) => s.ultReady);
+  const dashCd = useGameStore((s) => s.dashCd);
+  const dashCdMax = useGameStore((s) => s.dashCdMax);
+  const boss = useGameStore((s) => s.boss);
+  const weapons = useGameStore((s) => s.weapons);
+  const passives = useGameStore((s) => s.passives);
+  const toast = useGameStore((s) => s.toast);
+  const levelUpOpen = useGameStore((s) => s.levelUpOpen);
+  const muted = useGameStore((s) => s.muted);
 
-  if (hud.phase === "title") return null;
+  if (phase === "menu") return null;
 
-  const hpPct = Math.max(0, Math.min(1, hud.hp / hud.maxHp)) * 100;
-  const xpPct = Math.max(0, Math.min(1, hud.xp / hud.xpNext)) * 100;
-  const remaining = Math.max(0, 300 - hud.time);
-  const comboBonus = Math.min(40, hud.combo);
+  const remaining = Math.max(0, RUN_DURATION - time);
+  const hpPct = Math.max(0, Math.min(100, (hp / Math.max(1, maxHp)) * 100));
+  const xpPct = Math.max(0, Math.min(100, (xp / Math.max(1, xpNeed)) * 100));
+  const dashReady = dashCd <= 0.02;
+  const dashRatio = dashReady ? 1 : Math.max(0, 1 - dashCd / dashCdMax);
+  const ultRatio = ultReady ? 1 : Math.max(0, Math.min(1, ult / 100));
+  const comboPct = combo > 0 ? Math.min(100, (combo / comboNext(combo)) * 100) : 0;
+  const passiveCount = Object.values(passives).reduce((a, b) => a + b, 0);
+  const inGame = phase === "playing" && !levelUpOpen;
 
   return (
-    <>
-      <div className="hud">
-        <div className="hud-left">
-          <div className="bar hp">
-            <div className="bar-fill hp-fill" style={{ width: `${hpPct}%` }} />
-            <span className="bar-label">
-              生命 {Math.ceil(hud.hp)} / {Math.round(hud.maxHp)}
-            </span>
+    <div className={`hud ${inGame ? "" : "hud-dim"} ${boss ? "has-boss" : ""}`}>
+      <div className="hud-top">
+        {/* ---------- hero vitals ---------- */}
+        <div className="status-card glass">
+          <div className={`lv-badge ${level >= 20 ? "max" : ""}`}>
+            <span>LV</span>
+            <b>{level}</b>
           </div>
-          <div className="bar xp">
-            <div className="bar-fill xp-fill" style={{ width: `${xpPct}%` }} />
-            <span className="bar-label">LV {hud.level}</span>
+          <div className="vitals">
+            <div className="vital-line">
+              <span className="vital-label">生命</span>
+              <div className={`bar hp ${hpPct <= 32 ? "low" : ""}`}>
+                <i style={{ width: `${hpPct}%` }} />
+                <span className="bar-sheen" />
+              </div>
+              <span className="vital-num">
+                {hp}
+                <small>/{maxHp}</small>
+              </span>
+            </div>
+            <div className="vital-line xp-line">
+              <span className="vital-label xp">星能</span>
+              <div className="bar xp">
+                <i style={{ width: `${xpPct}%` }} />
+              </div>
+              <span className="vital-num dim">
+                {xp}
+                <small>/{xpNeed}</small>
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="hud-center">
-          <div className="timer">{formatTime(hud.time)}</div>
-          {hud.bossHp === null && <div className="timer-sub">剩余 {formatTime(remaining)}</div>}
-          {hud.bossHp !== null && (
-            <div className="boss">
-              <div className="boss-name">吞噬者 · BOSS</div>
-              <div className="bar boss-bar">
-                <div className="bar-fill boss-fill" style={{ width: `${hud.bossHp * 100}%` }} />
+        {/* ---------- timer / chapter / boss ---------- */}
+        <div className="center-stack">
+          <div className="timer-card glass" style={{ ["--chapter" as string]: chapterColor }}>
+            <div className="chapter-line">
+              <span className="chapter-idx">第 {chapter} 章</span>
+              <b>{chapterName}</b>
+              <small>{chapterEn}</small>
+            </div>
+            <div className="timer-main">
+              <span className="timer-label">破晓倒计时</span>
+              <b className={remaining <= 15 ? "urgent" : ""}>{fmtTime(remaining)}</b>
+            </div>
+            <div className="chapter-pips" aria-hidden="true">
+              {[1, 2, 3, 4].map((i) => (
+                <i key={i} className={i < chapter ? "done" : i === chapter ? "now" : ""} />
+              ))}
+            </div>
+          </div>
+
+          {boss ? (
+            <div className={`boss-bar glass ${boss.final ? "final" : ""}`}>
+              <div className="boss-head">
+                <span className="boss-tag">{boss.final ? "终焉首领" : "首领"}</span>
+                <b>{boss.name}</b>
+                <span className="boss-pct">{Math.ceil((boss.hp / Math.max(1, boss.maxHp)) * 100)}%</span>
+              </div>
+              <div className="boss-track">
+                <i style={{ width: `${Math.max(0, Math.min(100, (boss.hp / Math.max(1, boss.maxHp)) * 100))}%` }} />
+                <span className="boss-track-mark" />
               </div>
             </div>
-          )}
+          ) : null}
         </div>
 
-        <div className="hud-right">
-          <div className="stat">
-            <span className="stat-num">{hud.kills}</span>
-            <span className="stat-label">击杀</span>
+        {/* ---------- score & utility ---------- */}
+        <div className="right-stack">
+          <div className="score-card glass">
+            <div className="score-head">
+              <span>SCORE</span>
+              <small>最高 {Math.max(best, score).toLocaleString("en-US")}</small>
+            </div>
+            <b className="score-val">{score.toLocaleString("en-US")}</b>
+            <div className="score-sub">
+              <span>
+                <i className="ico-dot gold" />
+                击破 <b>{kills}</b>
+              </span>
+              <span>
+                <i className="ico-dot violet" />
+                场上 <b>{enemies}</b>
+              </span>
+            </div>
           </div>
-          <button className="ghost-btn" onClick={hud.toggleMute} aria-label="toggle sound">
-            声音 {hud.muted ? "关" : "开"}
+          <div className="util-btns">
+            <button type="button" className="icon-btn glass" onClick={() => togglePause()} aria-label="暂停" title="暂停 [Esc]">
+              <PauseIcon size={16} />
+            </button>
+            <button type="button" className="icon-btn glass" onClick={() => setMuted(!muted)} aria-label={muted ? "开启音效" : "静音"} title={muted ? "开启音效 [M]" : "静音 [M]"}>
+              <SoundIcon size={16} muted={muted} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ---------- combo ---------- */}
+      {combo >= 2 ? (
+        <div className={`combo-display tier-${Math.round(comboMult * 2)}`}>
+          <div className="combo-mult">
+            <span>×</span>
+            {comboMult % 1 === 0 ? comboMult.toFixed(0) : comboMult.toFixed(1)}
+          </div>
+          <div className="combo-info">
+            <b>{combo} 连击</b>
+            <span>下一档 ×{comboMult >= 5 ? 5 : comboMult === 4 ? 5 : comboMult === 3 ? 4 : comboMult === 2 ? 3 : comboMult === 1.5 ? 2 : 1.5}</span>
+          </div>
+          <div className="combo-track">
+            <i style={{ width: `${comboPct}%` }} />
+          </div>
+        </div>
+      ) : null}
+
+      {/* ---------- toast ---------- */}
+      {toast ? (
+        <div key={toast.id} className={`hud-toast tone-${toast.tone}`}>
+          <span className="toast-gem" />
+          {toast.text}
+          <span className="toast-gem" />
+        </div>
+      ) : null}
+
+      {inGame && ultReady ? <div className="ult-callout">星爆充能完毕 · 按 E 清屏！</div> : null}
+
+      {/* ---------- bottom dock ---------- */}
+      <div className="hud-bottom">
+        <div className="weapon-dock glass">
+          <div className="dock-title">
+            <span>武装构筑</span>
+            <small>{passiveCount > 0 ? `被动强化 +${passiveCount}` : "自动开火"}</small>
+          </div>
+          <div className="weapon-list">
+            {WEAPON_IDS.map((id) => {
+              const lv = weapons[id];
+              const def = UPGRADE_DEFS[id];
+              return (
+                <div key={id} className={`weapon-slot ${lv > 0 ? "owned" : "locked"} ${lv >= 5 ? "maxed" : ""}`} style={{ ["--wc" as string]: def.color }}>
+                  <span className="w-ico">{def.icon}</span>
+                  <span className="w-meta">
+                    <b>{def.name}</b>
+                    <Pips level={lv} max={5} color={def.color} />
+                  </span>
+                  {lv >= 5 ? <span className="w-max">MAX</span> : null}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="skills">
+          <button
+            type="button"
+            className={`skill-btn dash ${dashReady ? "ready" : ""}`}
+            onClick={() => inGame && triggerDash()}
+            aria-label="冲刺"
+            title="冲刺（空格 / Shift / 右键 / 手柄 B）"
+          >
+            <span className="skill-cd" style={{ background: `conic-gradient(rgba(5,4,20,0.78) ${(1 - dashRatio) * 360}deg, transparent 0deg)` }} />
+            <DashIcon size={24} />
+            <span className="skill-name">冲刺</span>
+            <span className="skill-key">空格</span>
+          </button>
+          <button
+            type="button"
+            className={`skill-btn ult ${ultReady ? "ready" : ""}`}
+            onClick={() => inGame && triggerUlt()}
+            aria-label="星爆"
+            title="星爆清场（E / F / Q / 手柄 A）"
+          >
+            <span className="skill-cd" style={{ background: `conic-gradient(rgba(5,4,20,0.8) ${(1 - ultRatio) * 360}deg, transparent 0deg)` }} />
+            <BurstIcon size={28} />
+            <span className="skill-name">{ultReady ? "星爆！" : `星爆 ${Math.floor(ult)}%`}</span>
+            <span className="skill-key">E</span>
           </button>
         </div>
       </div>
-
-      {hud.combo >= 2 && (
-        <div
-          key={hud.frenzy ? "frenzy" : Math.floor(hud.combo / 10)}
-          className={`combo ${hud.frenzy ? "frenzy" : ""}`}
-        >
-          <div className="combo-main">
-            <span className="combo-x">×</span>
-            <span className="combo-num">{hud.combo}</span>
-          </div>
-          <div className="combo-label">
-            {hud.frenzy ? `狂暴 · 攻速移速提升` : `连杀 · 经验 +${comboBonus}%`}
-          </div>
-          <div className="combo-bar">
-            <div className="combo-fill" style={{ width: `${hud.comboTime * 100}%` }} />
-          </div>
-        </div>
-      )}
-
-      <div className={`loadout${hud.offersOpen ? " tucked" : ""}`}>
-        {hud.weapons.map((w) => {
-          const def = WEAPONS[w.kind as WeaponKind];
-          if (!def) return null;
-          const evolved = w.level >= def.maxLevel;
-          return (
-            <div
-              key={w.kind}
-              className={`chip ${evolved ? "evolved" : ""}`}
-              style={{ ["--accent" as string]: weaponColor(w.kind as WeaponKind, w.level) }}
-            >
-              <span className="chip-icon">{def.icon}</span>
-              <span className="chip-name">{weaponName(w.kind as WeaponKind, w.level)}</span>
-              <Pips level={w.level} max={def.maxLevel} />
-            </div>
-          );
-        })}
-        {hud.passives.map((p) => {
-          const def = PASSIVES[p.kind as PassiveKind];
-          if (!def) return null;
-          return (
-            <div key={p.kind} className="chip passive" style={{ ["--accent" as string]: def.color }}>
-              <span className="chip-icon">{def.icon}</span>
-              <span className="chip-name">{def.name}</span>
-              <Pips level={p.level} max={def.maxLevel} />
-            </div>
-          );
-        })}
-      </div>
-
-      {hud.bossAlert > 0 && (
-        <div key={hud.bossAlert} className="boss-alert">
-          警告 · 吞噬者接近
-        </div>
-      )}
-
-      <div className="footer-hud">
-        <div className="dash">
-          <span className="dash-label">冲刺</span>
-          <div className="dash-bar">
-            <div className="dash-fill" style={{ width: `${Math.min(1, hud.dash) * 100}%` }} />
-          </div>
-          <span className="key">SPACE</span>
-        </div>
-        <div className="controls-hint">
-          <span className="key">W</span>
-          <span className="key">A</span>
-          <span className="key">S</span>
-          <span className="key">D</span>
-          移动 · 自动攻击 · <span className="key">ESC</span> 暂停
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

@@ -48,11 +48,7 @@ function run(world: World, seconds: number, before?: (w: World) => void): void {
 /** 一次拍翅理论上能爬升的最大高度：v² / 2g。 */
 const PEAK = (CFG.flapV * CFG.flapV) / (2 * Math.abs(CFG.gravity));
 
-/**
- * 小鸟还在「里面」或尚未通过的水管 = 当前该盯的那根。
- * 注意不能用 x > 0：水管穿过球心后仍有 ~2.4m 的水平重叠，
- * 过早切换目标会让控制器一头撞上刚穿过去的那根。
- */
+/** 小鸟还在「里面」或尚未通过的水管 = 当前该盯的那根。 */
 const CLEAR = CFG.pipeR + CFG.birdR * CFG.forgiveness;
 
 function current(world: World): World["pipes"][number] {
@@ -68,11 +64,7 @@ function current(world: World): World["pipes"][number] {
   return target;
 }
 
-/**
- * 一个「自动飞行员」：紧盯当前水管的间隙，只有「拍翅后的顶点仍留在间隙内」时才拍。
- * 它存在的意义是证明游戏可玩 —— 连这么笨的控制器都能飞很久，
- * 说明间隙 / 间距 / 重力这些参数之间没有互相矛盾。
- */
+/** 一个「自动飞行员」：紧盯当前水管的间隙，只有「拍翅后的顶点仍留在间隙内」时才拍。 */
 function autopilot(world: World): void {
   const target = current(world);
   const safe = target.gapH / 2 - CFG.birdR - 0.12;

@@ -18,11 +18,7 @@ export interface BackdropRef {
   factor: number;
 }
 
-/**
- * 渲染层的「接线板」：GameScene 在唯一的一帧循环里把这些引用上的
- * transform 写好。子组件只负责搭 JSX 并把 ref 挂上来，不做任何逻辑，
- * 因此不存在多个 useFrame 之间的执行顺序问题。
- */
+/** 渲染层的「接线板」：GameScene 在唯一的一帧循环里把这些引用上的 transform 写好。 */
 export interface SceneRefs {
   bird: THREE.Group | null;
   birdBody: THREE.Group | null;

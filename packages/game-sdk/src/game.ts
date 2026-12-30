@@ -11,11 +11,7 @@ import {
   type PlayState,
 } from "@fungame/shared-types";
 
-/**
- * 游戏侧桥接接口。
- * 在 iframe（趣游盒子宿主）内运行时通过 postMessage 与宿主通信；
- * 独立运行（直接打开游戏开发服务器）时自动降级为本地 no-op / 浏览器原生交互。
- */
+/** 游戏侧桥接接口。 */
 export interface GameBridge {
   readonly gameId: string;
   /** 是否脱离宿主独立运行 */
@@ -166,12 +162,7 @@ export interface BoundGameBridge extends GameBridge {
   persistSave(data: unknown): void;
 }
 
-/**
- * 把 zustand store 的状态变化自动同步给宿主：
- * - 状态切换 → state 事件
- * - 分数变化 → score 事件
- * - 进入 over → gameOver 事件（自动根据开局前最高分计算 isRecord）
- */
+/** 把 zustand store 的状态变化自动同步给宿主 */
 export function bindGameBridge<S>(
   gameId: string,
   source: StateSource<S>,
