@@ -5,6 +5,10 @@
 </p>
 
 <p align="center">
+  🌐 <b>在线试玩：</b><a href="https://fun-think.github.io/fungame/"><b>https://fun-think.github.io/fungame/</b></a>
+</p>
+
+<p align="center">
   <a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a>
 </p>
 
@@ -105,6 +109,8 @@
 | 美术与音频 | ComfyUI（Z-Image 主视觉、ACE-Step 音乐、合成音效）、Blender 制作的 3D 资产、程序化低多边形世界 |
 
 ## 快速开始
+
+**在线体验：** <https://fun-think.github.io/fungame/>（push 到 `main` 后由 GitHub Actions 自动构建并部署到 GitHub Pages）
 
 **环境要求：** Node.js 20+、pnpm 10+；桌面端与后端需要 Rust（stable）。
 

@@ -2,8 +2,9 @@
   "name": "fungame",
   "version": "0.1.0",
   "private": true,
-  "description": "趣游盒子 — 20 款 3D 网页游戏合集（Tauri 2 + React 19 + Three.js）",
+  "description": "趣游盒子 — 20 款 3D 网页游戏合集（Tauri 2 + React 19 + Three.js），在线试玩：https://fun-think.github.io/fungame/",
   "license": "MIT",
+  "homepage": "https://fun-think.github.io/fungame/",
   "repository": {
     "type": "git",
     "url": "https://github.com/fun-think/fungame.git"

@@ -6,6 +6,10 @@
 </p>
 
 <p align="center">
+  🌐 <b>Play online:</b> <a href="https://fun-think.github.io/fungame/"><b>https://fun-think.github.io/fungame/</b></a>
+</p>
+
+<p align="center">
   <a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a>
 </p>
 
@@ -106,6 +110,8 @@ Every game also ships a localized store cover (`covers/<id>.jpg` + `covers/<id>.
 | Art & audio | ComfyUI (Z-Image key art, ACE-Step music, synthesized SFX), Blender-crafted 3D assets, procedural low-poly worlds |
 
 ## Quick Start
+
+**Play online:** <https://fun-think.github.io/fungame/> — every push to `main` is built and deployed to GitHub Pages by GitHub Actions.
 
 **Requirements:** Node.js 20+, pnpm 10+, and optionally Rust (stable) for the desktop app / backend.
 
