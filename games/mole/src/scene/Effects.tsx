@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { fxQueue } from "../game/session";
 import type { FxEvent } from "../game/engine";
+import { i18n } from "../game/i18n";
 import { makeSoftCircleTexture, makeStarTexture } from "./canvasTextures";
 import { BED_Y } from "./layout";
 
@@ -64,28 +65,38 @@ function makeRng(seed: number): () => number {
   };
 }
 
+const FONT_STACK = "'Arial Black', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif";
+
+/** 按画布宽度自适应字号：英文文案更长时不至于被裁切 */
+function fitFont(ctx: CanvasRenderingContext2D, text: string, size: number, maxWidth: number): void {
+  ctx.font = `900 ${size}px ${FONT_STACK}`;
+  const width = ctx.measureText(text).width;
+  if (width > maxWidth) {
+    ctx.font = `900 ${Math.max(40, Math.floor((size * maxWidth) / width))}px ${FONT_STACK}`;
+  }
+}
+
 const textTexCache = new Map<string, THREE.CanvasTexture>();
 function textTexture(text: string, color: string): THREE.CanvasTexture {
   const key = `${text}|${color}`;
   const hit = textTexCache.get(key);
   if (hit) return hit;
   const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 160;
+  c.width = 768;
+  c.height = 240;
   const ctx = c.getContext("2d")!;
-  const fontSize = text.length > 5 ? 82 : 104;
-  ctx.font = `900 ${fontSize}px 'Arial Black', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif`;
+  fitFont(ctx, text, text.length > 5 ? 120 : 150, 700);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
-  ctx.lineWidth = 22;
+  ctx.lineWidth = 30;
   ctx.strokeStyle = "rgba(46,24,6,0.92)";
-  ctx.strokeText(text, 256, 84);
-  ctx.lineWidth = 7;
+  ctx.strokeText(text, 384, 126);
+  ctx.lineWidth = 10;
   ctx.strokeStyle = "rgba(255,255,255,0.32)";
-  ctx.strokeText(text, 256, 84);
+  ctx.strokeText(text, 384, 126);
   ctx.fillStyle = color;
-  ctx.fillText(text, 256, 84);
+  ctx.fillText(text, 384, 126);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -272,14 +283,14 @@ export function Effects() {
         spawnDust(x, BED_Y + 0.35, z, 14, C_SOIL, 1.9);
         spawnRing(x, z, C_RED, 0.5, 3.4, 0.5);
         spawnRing(x, z, C_ORANGE, 0.3, 2.2, 0.36);
-        spawnText("轰！", x, BED_Y + 1.6, z, "#ff8a6a", true);
+        spawnText(i18n.t("fx.boom"), x, BED_Y + 1.6, z, "#ff8a6a", true);
         break;
       }
       case "defuse": {
         spawnDust(x, BED_Y + 0.5, z, 8, C_CYAN, 1.3);
         spawnStars(x, BED_Y + 0.55, z, 6, C_CYAN, 2.2, 3);
         spawnRing(x, z, C_CYAN, 0.35, 1.0, 0.3);
-        if (ev.text) spawnText(ev.text, x, BED_Y + 1.3, z, "#a8ecff");
+        spawnText(i18n.t("fx.defuse"), x, BED_Y + 1.3, z, "#a8ecff");
         break;
       }
       case "miss": {
@@ -292,7 +303,7 @@ export function Effects() {
       }
       case "combo": {
         spawnRing(0, 0.25, C_GOLD, 0.8, 3.2, 0.4);
-        if (ev.text) spawnText(ev.text, 0, 2.55, 0.9, "#ffe36e", true);
+        spawnText(i18n.t("fx.combo", { mult: ev.n ?? 1 }), 0, 2.55, 0.9, "#ffe36e", true);
         break;
       }
       case "frenzy": {
@@ -302,7 +313,7 @@ export function Effects() {
           const a = rng() * Math.PI * 2;
           spawnStars(Math.cos(a) * (0.6 + rng() * 2.4), BED_Y + 0.6 + rng() * 0.6, Math.sin(a) * (0.6 + rng() * 2.4), 1, i % 3 === 0 ? C_WHITE : C_GOLD, 3.2, 4);
         }
-        spawnText("星锤狂热！", 0, 2.75, 0.9, "#ffd75e", true);
+        spawnText(i18n.t("fx.frenzy"), 0, 2.75, 0.9, "#ffd75e", true);
         break;
       }
       case "frenzyEnd": {

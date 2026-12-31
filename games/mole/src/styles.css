@@ -1096,6 +1096,41 @@ canvas {
   pointer-events: none;
 }
 
+/* ---------------- English copy fit ---------------- */
+
+.locale-en .hero-title {
+  font-size: clamp(46px, 5.8vw, 84px);
+  letter-spacing: 0.02em;
+}
+
+.locale-en .hero-eyebrow {
+  letter-spacing: 0.16em;
+}
+
+.locale-en .cta-main {
+  letter-spacing: 0.04em;
+}
+
+.locale-en .panel-head h2 {
+  letter-spacing: 0.04em;
+}
+
+.locale-en .panel h2 {
+  letter-spacing: 0.04em;
+}
+
+.locale-en .eyebrow {
+  letter-spacing: 0.16em;
+}
+
+.locale-en .stat-label {
+  letter-spacing: 0.06em;
+}
+
+.locale-en .phase-text b {
+  letter-spacing: 0.03em;
+}
+
 /* ---------------- 响应式 ---------------- */
 
 @media (max-width: 980px) {
@@ -1317,6 +1352,10 @@ canvas {
     font-size: 44px;
   }
 
+  .locale-en .hero-title {
+    font-size: 40px;
+  }
+
   .hero-en {
     margin-bottom: 4px;
     font-size: 12px;
@@ -1429,5 +1468,40 @@ canvas {
 
   .button-row {
     gap: 6px;
+  }
+
+  /* 英文文案更长：横屏矮视口下进一步收紧 HUD，避免两侧胶囊互相挤压 */
+  .locale-en .hud-row {
+    gap: 5px;
+  }
+
+  .locale-en .capsule {
+    gap: 5px;
+    padding: 3px 8px;
+  }
+
+  .locale-en .phase-text b {
+    font-size: 11px;
+  }
+
+  .locale-en .counters {
+    gap: 5px;
+    padding: 3px 7px 3px 9px;
+  }
+
+  .locale-en .time {
+    min-width: 64px;
+  }
+
+  .locale-en .star-meter {
+    min-width: 96px;
+    padding: 0 7px 0 5px;
+    font-size: 9.5px;
+    gap: 4px;
+  }
+
+  .locale-en .objective {
+    font-size: 10px;
+    padding: 2px 8px;
   }
 }

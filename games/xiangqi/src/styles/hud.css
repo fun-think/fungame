@@ -575,6 +575,7 @@
   letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .move-cell.red { color: #f2b7a6; }

@@ -1,0 +1,248 @@
+/* 基础变量、重置与全局动画 */
+:root {
+  --ink-0: #100605;
+  --ink-1: #1a0b08;
+  --ink-2: #28120d;
+  --lacquer: #7d1b16;
+  --red: #c22a24;
+  --red-bright: #e8503f;
+  --gold: #e2b15a;
+  --gold-bright: #ffd77e;
+  --gold-deep: #a9772d;
+  --jade: #1e8a63;
+  --jade-bright: #4fd3a0;
+  --paper: #f3e3c6;
+  --paper-dim: #c9b494;
+  --muted: #a98f72;
+  --font-cn: "STKaiti", "KaiTi", "Kaiti SC", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  --font-num: "Georgia", "Times New Roman", var(--font-sans);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: var(--ink-0);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 240, 215, 0.1);
+  border: 1px solid rgba(226, 177, 90, 0.28);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.84em;
+  color: #ffe2ab;
+  margin: 0 2px;
+  line-height: 1.5;
+}
+
+.app {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--ink-0);
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-layer canvas {
+  display: block;
+  touch-action: none;
+}
+
+/* 画面四周轻微压暗，HUD 在亮色牌面上依然清晰 */
+.scene-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 4, 3, 0.42) 0%, rgba(10, 4, 3, 0) 18%, rgba(10, 4, 3, 0) 76%, rgba(10, 4, 3, 0.5) 100%),
+    radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 60%, rgba(8, 3, 2, 0.4) 100%);
+}
+
+.scene-layer.is-menu::after {
+  opacity: 0;
+}
+
+/* 细金角花：面板 / 弹层共用 */
+.panel-corner {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-color: rgba(226, 177, 90, 0.62);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 1;
+}
+.panel-corner.tl { left: 7px; top: 7px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 4px; }
+.panel-corner.tr { right: 7px; top: 7px; border-width: 1.5px 1.5px 0 0; border-top-right-radius: 4px; }
+.panel-corner.bl { left: 7px; bottom: 7px; border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 4px; }
+.panel-corner.br { right: 7px; bottom: 7px; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 4px; }
+
+/* 身份徽章 */
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.role-chip.landlord {
+  background: linear-gradient(180deg, #ffe08c, #dfa134);
+  color: #442006;
+  box-shadow: 0 2px 8px rgba(224, 161, 52, 0.35);
+}
+.role-chip.farmer {
+  background: rgba(47, 140, 92, 0.88);
+  color: #edfff5;
+}
+.role-chip.pending {
+  background: rgba(255, 240, 215, 0.16);
+  color: #ead5ad;
+}
+
+/* 小牌面（规则 / 结算里的 DOM 牌） */
+.mini-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  height: 31px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fffdf6, #f1e4cc);
+  color: #1d2330;
+  font-weight: 700;
+  font-size: 12px;
+  font-family: var(--font-num);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(160, 120, 60, 0.28);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.mini-card.red { color: #c62828; }
+.mini-card.joker {
+  font-family: var(--font-cn);
+  font-size: 11px;
+  padding: 0 6px;
+  letter-spacing: 0.02em;
+}
+.mini-card.joker.red { color: #c01f1f; }
+
+/* 英文文案适配：英文大小王牌标签更长，改用紧凑无衬线字体 */
+.app[data-locale="en"] .mini-card.joker {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  letter-spacing: 0;
+  padding: 0 5px;
+}
+.app[data-locale="en"] .role-chip {
+  letter-spacing: 0.02em;
+}
+
+/* 滚动条 */
+.combo-list::-webkit-scrollbar,
+.modal::-webkit-scrollbar,
+.rules-side::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.combo-list::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-thumb,
+.rules-side::-webkit-scrollbar-thumb {
+  background: rgba(226, 177, 90, 0.3);
+  border-radius: 999px;
+}
+.combo-list::-webkit-scrollbar-track,
+.modal::-webkit-scrollbar-track,
+.rules-side::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sealDrop {
+  0% { opacity: 0; transform: rotate(-18deg) scale(1.9); }
+  60% { opacity: 1; transform: rotate(-3deg) scale(0.96); }
+  100% { opacity: 1; transform: rotate(-6deg) scale(1); }
+}
+
+@keyframes sheen {
+  0%, 55% { transform: translateX(-130%); }
+  85%, 100% { transform: translateX(130%); }
+}
+
+@keyframes hotPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.22); }
+}
+
+@keyframes bannerIn {
+  0% { opacity: 0; transform: translate(-50%, -16px) scale(0.84); }
+  12% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+  20% { transform: translate(-50%, 0) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -10px) scale(0.97); }
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-12vh) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(112vh) rotate(760deg); opacity: 0.6; }
+}
+
+@keyframes dotBlink {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}

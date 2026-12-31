@@ -18,7 +18,7 @@ export interface PigDef {
 }
 
 export interface LevelDef {
-  name: string;
+  nameKey: string;
   birds: number;
   center: number;
   blocks: BlockDef[];
@@ -27,7 +27,7 @@ export interface LevelDef {
 
 const BASE_LEVELS: LevelDef[] = [
   {
-    name: "小木屋",
+    nameKey: "level.0",
     birds: 4,
     center: 7.7,
     blocks: [
@@ -44,7 +44,7 @@ const BASE_LEVELS: LevelDef[] = [
     ],
   },
   {
-    name: "石头城堡",
+    nameKey: "level.1",
     birds: 4,
     center: 7.0,
     blocks: [
@@ -65,7 +65,7 @@ const BASE_LEVELS: LevelDef[] = [
     ],
   },
   {
-    name: "双子高塔",
+    nameKey: "level.2",
     birds: 5,
     center: 9.0,
     blocks: [

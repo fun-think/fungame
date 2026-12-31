@@ -3,6 +3,7 @@ import { audio } from "./audio";
 import { TICK, rankOf, type RelicKind } from "./constants";
 import { RelicEngine, type RelicEvent } from "./engine";
 import { nav } from "./hover";
+import { i18n } from "./i18n";
 import type { CellPos, GridPoint } from "./path";
 import { useGameStore, type IntermissionInfo, type ResultInfo } from "./store";
 
@@ -214,7 +215,7 @@ function handleEvents(e: RelicEngine): void {
         pathQueue.push({ type: "match", a: ev.a, b: ev.b, path: ev.path });
         break;
       case "comboTier":
-        store.say(`${ev.tier.label} · 连击 ×${ev.tier.mult}`, "gold");
+        store.say(i18n.t("toast.comboTier", { tier: i18n.t(ev.tier.labelKey), mult: ev.tier.mult }), "gold");
         store.patch({ flash: { id: (store.flash?.id ?? 0) + 1, kind: "gold" } });
         kickCamera(ev.tier.mult >= 2.5 ? 0.3 : 0.16);
         break;
@@ -227,7 +228,7 @@ function handleEvents(e: RelicEngine): void {
         break;
       case "shuffle":
         fxQueue.push({ type: "shuffle", auto: ev.auto });
-        store.say(ev.auto ? "无解啦 · 已自动重排珍宝" : "珍宝已重新排布", ev.auto ? "green" : "gold");
+        store.say(ev.auto ? i18n.t("toast.autoShuffle") : i18n.t("toast.shuffled"), ev.auto ? "green" : "gold");
         break;
       case "stageClear":
         fxQueue.push({ type: "stageClear", stage: ev.stage, bonus: ev.bonus, timeLeft: ev.timeLeft });

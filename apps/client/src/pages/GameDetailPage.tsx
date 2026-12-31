@@ -35,7 +35,7 @@ import { formatScoreValue, getCategoryName } from "@fungame/game-registry";
 import type { GameInput, LeaderboardEntry } from "@fungame/shared-types";
 import { CoverImage } from "../components/CoverImage";
 import { useGame, useGames, useT } from "../i18n";
-import { assetUrl, services } from "../lib/services";
+import { assetUrl, heroUrl, services } from "../lib/services";
 import { timeAgo } from "../lib/format";
 import { useAppStore } from "../store/appStore";
 import { useShareStore } from "../store/dialogStore";
@@ -153,7 +153,7 @@ export function GameDetailPage() {
         >
           <Box pos="absolute" inset={0}>
             <CoverImage
-              src={assetUrl(game.cover)}
+              src={heroUrl(game.cover)}
               alt={game.title}
               title={game.title}
               accent={game.accent}
@@ -485,7 +485,7 @@ export function GameDetailPage() {
                       <Group gap="sm" wrap="nowrap">
                         <Box w={72} style={{ borderRadius: 8, overflow: "hidden", flexShrink: 0 }}>
                           <CoverImage
-                            src={assetUrl(item.cover)}
+                            src={heroUrl(item.cover)}
                             alt={item.title}
                             title={item.title}
                             accent={item.accent}

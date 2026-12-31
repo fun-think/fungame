@@ -1,0 +1,247 @@
+/* 响应式：矮屏桌面、横屏手机、竖屏手机 */
+@media (max-height: 640px) and (min-width: 901px) {
+  .hero-friends { display: none; }
+  .hero-desc { max-width: 500px; }
+  .menu-inner { padding-bottom: 26px; }
+}
+
+@media (max-width: 1080px) {
+  .menu-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+    gap: 20px;
+  }
+  .hero-friends { display: none; }
+  .hud-keys { display: none; }
+}
+
+/* 横屏手机 / 矮窗口 */
+@media (max-width: 960px), (max-height: 540px) {
+  .menu-inner {
+    grid-template-columns: minmax(0, 0.82fr) minmax(292px, 1fr);
+    gap: 14px;
+    padding: 5px 12px;
+    align-items: center;
+  }
+  .menu-shade {
+    background:
+      linear-gradient(100deg, rgba(15, 6, 5, 0.93) 0%, rgba(18, 7, 5, 0.78) 46%, rgba(18, 7, 5, 0.42) 100%),
+      linear-gradient(180deg, rgba(10, 4, 3, 0.5), rgba(10, 4, 3, 0.7));
+  }
+  .hero-emblem {
+    width: 64px;
+    height: 64px;
+  }
+  .hero-brand { gap: 10px; }
+  .hero-eyebrow { font-size: 10.5px; letter-spacing: 0.22em; }
+  .eyebrow-line { width: 18px; }
+  .title-small { font-size: 22px; }
+  .title-big { font-size: clamp(42px, 13vh, 60px); }
+  .hero-en { font-size: 10px; margin-top: 6px; letter-spacing: 0.28em; }
+  .hero-copy { margin-top: 10px; }
+  .hero-poem { font-size: 15px; margin-bottom: 0; letter-spacing: 0.08em; }
+  .hero-desc,
+  .hero-features,
+  .hero-friends,
+  .menu-footnote { display: none; }
+
+  .menu-panel {
+    padding: 8px 12px 7px;
+    border-radius: 16px;
+    max-height: calc(100dvh - 10px);
+    overflow: auto;
+  }
+  .panel-kicker { font-size: 10px; }
+  .panel-head h2 { font-size: 20px; margin-top: 2px; }
+  .panel-stamp { width: 32px; height: 32px; font-size: 11px; border-radius: 9px; }
+  .room-list { gap: 4px; margin-top: 6px; }
+  .room-card { padding: 5px 8px; gap: 8px; border-radius: 11px; }
+  .room-title b { font-size: 17px; }
+  .room-title em { font-size: 10px; padding: 1px 6px; }
+  .room-desc { font-size: 10px; margin-top: 1px; line-height: 1.35; }
+  .room-hint { display: none; }
+  .room-pips { width: 12px; gap: 3px; }
+  .room-pips i { width: 6px; height: 6px; }
+  .start-btn { margin-top: 6px; padding: 5px 10px 4px; border-radius: 12px; }
+  .start-btn-main { font-size: 20px; }
+  .start-btn-sub { font-size: 10px; }
+  .panel-links { margin-top: 5px; gap: 6px; }
+  .link-btn { padding: 4px 6px; font-size: 10.5px; border-radius: 8px; }
+  .panel-foot { margin-top: 5px; padding-top: 4px; }
+  .record { font-size: 10px; gap: 2px 10px; }
+  .panel-tip { display: none; }
+
+  /* HUD */
+  .hud-top {
+    top: calc(6px + var(--safe-t));
+    left: calc(8px + var(--safe-l));
+    right: calc(8px + var(--safe-r));
+    gap: 6px;
+  }
+  .hud-brand { padding: 3px 10px 3px 4px; gap: 6px; }
+  .hud-brand img { width: 28px; height: 28px; }
+  .hud-brand b { font-size: 14px; }
+  .hud-brand span { display: none; }
+  .hud-stats { padding: 3px; gap: 4px; border-radius: 12px; }
+  .stat-chip { min-width: 46px; padding: 2px 8px 3px; border-radius: 9px; }
+  .stat-chip small { font-size: 9px; letter-spacing: 0.06em; }
+  .stat-chip b { font-size: 15px; }
+  .hide-sm { display: none; }
+  .hud-actions { gap: 4px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+
+  .hud-me {
+    left: calc(8px + var(--safe-l));
+    bottom: calc(8px + var(--safe-b));
+    padding: 4px 7px 4px 5px;
+    gap: 6px;
+  }
+  .me-avatar { width: 36px; height: 36px; }
+  .me-crown { width: 16px; height: 16px; right: -4px; bottom: -2px; }
+  .me-line { gap: 5px; }
+  .me-line b { font-size: 15px; }
+  .me-count { font-size: 11px; }
+  .role-chip { font-size: 10px; padding: 1px 6px; }
+  .me-sub { display: none; }
+  .me-auto { padding: 5px 8px; font-size: 10.5px; }
+
+  .hud-controls {
+    bottom: calc(var(--controls-bottom, 20%) + 6px + var(--safe-b));
+    max-width: calc(100vw - 16px);
+    gap: 4px;
+  }
+  .hud-prompt { max-width: min(320px, 82vw); padding: 3px 9px 4px; }
+  .hud-prompt strong { font-size: 12px; }
+  .hud-prompt span { font-size: 10.5px; }
+  .action-row { gap: 5px; }
+  .act-btn { min-width: 54px; padding: 7px 10px; font-size: 13px; border-radius: 11px; }
+  .act-btn.primary { font-size: 16px; padding: 7px 15px 6px 17px; letter-spacing: 0.08em; }
+  .bid-row .act-btn { min-width: 48px; padding: 7px 8px; font-size: 13.5px; }
+  .bid-row .act-btn.gold,
+  .bid-row .act-btn.primary { font-size: 16px; padding: 7px 12px 6px; }
+
+  .hud-keys { display: none; }
+  .banner { top: calc(50px + var(--safe-t)); }
+  .banner-body { padding: 6px 20px 7px; border-radius: 12px; }
+  .banner-body strong { font-size: 22px; }
+  .banner-body span { font-size: 10.5px; }
+
+  /* 弹层 */
+  .modal-backdrop { padding: 8px; }
+  .modal {
+    max-height: calc(100dvh - 16px);
+    padding: 13px 15px 12px;
+    border-radius: 16px;
+  }
+  .modal h2 { font-size: 22px; margin: 3px 0 5px; }
+  .modal-lead { font-size: 12px; margin-bottom: 10px; }
+  .pause-facts { font-size: 11px; padding: 6px 9px; }
+  .pause-stats { font-size: 11px; margin: 7px 0 0; }
+  .modal-actions { margin-top: 11px; gap: 7px; }
+  .btn { padding: 8px 13px; font-size: 13px; }
+  .btn.primary { padding: 8px 18px; font-size: 16px; }
+  .modal-tip { margin-top: 8px; font-size: 10.5px; }
+  .pause-toggles { margin-top: 8px; }
+
+  .over-modal { width: min(760px, 100%); }
+  .over-head { gap: 10px; flex-wrap: nowrap; }
+  .over-seal { width: 52px; height: 52px; font-size: 28px; border-width: 2px; }
+  .over-titles { min-width: 0; }
+  .over-titles h2 { font-size: 21px; margin: 1px 0 2px; }
+  .over-titles p { font-size: 11px; line-height: 1.45; }
+  .over-coins { min-width: 138px; padding: 6px 10px 7px; border-radius: 12px; }
+  .over-coins strong { font-size: 23px; margin: 0; }
+  .over-coins span { font-size: 10px; }
+  .over-grid { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 8px; margin-top: 9px; }
+  .over-breakdown, .over-reveal { padding: 7px 9px 8px; border-radius: 11px; }
+  .over-breakdown h3, .over-reveal h3 { font-size: 13.5px; margin-bottom: 5px; }
+  .break-rows { gap: 0; }
+  .break-rows > div { padding: 2px 0; font-size: 11px; }
+  .break-rows > div b { font-size: 11.5px; }
+  .break-rows > div.is-total { padding: 3px 6px; margin: 2px -3px; }
+  .break-rows > div.is-total b { font-size: 14px; }
+  .mini-card { min-width: 21px; height: 26px; font-size: 10.5px; padding: 0 4px; }
+  .mini-card.joker { font-size: 9.5px; padding: 0 4px; }
+  .reveal-row { margin-bottom: 5px; }
+  .reveal-head { margin-bottom: 3px; font-size: 11px; }
+  .reveal-head b { font-size: 13px; }
+  .over-note { display: none; }
+  .over-actions { margin-top: 9px; }
+
+  .rules-modal { width: min(820px, 100%); }
+  .rules-grid { gap: 10px; margin-top: 8px; }
+  .combo-list, .rules-side { max-height: calc(100dvh - 132px); }
+  .combo-row { grid-template-columns: 76px minmax(0, 1fr); padding: 4px 7px; }
+  .combo-name { font-size: 14px; }
+  .combo-note { font-size: 10.5px; }
+  .rules-modal h3 { font-size: 14.5px; margin-bottom: 4px; }
+  .rules-side { gap: 7px; }
+  .rules-side section { padding: 7px 9px 8px; }
+  .rules-side ol, .rules-side ul, .rules-side p { font-size: 11px; line-height: 1.55; }
+  .rules-side .formula { font-size: 14px; padding: 4px; margin-bottom: 4px; }
+}
+
+/* 竖屏手机：菜单纵向排列，HUD 进一步精简 */
+@media (max-width: 720px) and (orientation: portrait) {
+  .menu-screen {
+    align-items: flex-start;
+    overflow-y: auto;
+    background-position: center 30%;
+  }
+  .menu-inner {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px 14px 26px;
+    margin: auto 0;
+  }
+  .menu-hero { text-align: center; }
+  .hero-brand { justify-content: center; }
+  .title-big { font-size: clamp(46px, 13vw, 64px); }
+  .title-small { font-size: 22px; }
+  .hero-poem { font-size: 15px; margin-top: 10px; }
+  .hero-desc { display: none; }
+  .menu-panel { max-height: none; }
+  .hud-brand span { display: none; }
+  .hud-brand b { font-size: 13px; }
+  .stat-chip { min-width: 42px; padding: 2px 6px 3px; }
+  .hud-controls { max-width: calc(100vw - 16px); }
+  .hud-prompt { max-width: 260px; }
+  .act-btn { min-width: 48px; padding: 7px 8px; }
+  .act-btn.primary { padding: 7px 13px 6px 15px; }
+  .me-auto span { display: none; }
+  .over-grid { grid-template-columns: 1fr; }
+  .over-reveal { display: none; }
+  .rules-grid { grid-template-columns: 1fr; }
+  .rules-side { max-height: none; }
+  .combo-list { max-height: 40vh; }
+}
+
+@media (pointer: coarse) {
+  .hud-keys { display: none; }
+}
+
+/* 英文文案在矮屏 / 窄屏下的布局适配 */
+@media (max-width: 960px), (max-height: 540px) {
+  .app[data-locale="en"] .title-small { font-size: 15px; letter-spacing: 0.12em; }
+  .app[data-locale="en"] .title-big { font-size: clamp(34px, 9vh, 46px); }
+  .app[data-locale="en"] .combo-row { grid-template-columns: 126px minmax(0, 1fr); }
+  .app[data-locale="en"] .combo-name { font-size: 12px; }
+  .hud-me { max-width: 48vw; }
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .app[data-locale="en"] .hero-title { align-items: center; }
+  .app[data-locale="en"] .title-small { font-size: 17px; }
+  .app[data-locale="en"] .title-big { font-size: clamp(38px, 12vw, 56px); }
+  .app[data-locale="en"] .hud-brand b { display: none; }
+  .hud-me { max-width: 72vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-emblem,
+  .start-btn-glow,
+  .act-btn.primary:not(:disabled),
+  .stat-chip.is-hot,
+  .confetti-layer i {
+    animation: none !important;
+  }
+}

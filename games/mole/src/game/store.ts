@@ -42,8 +42,6 @@ interface GameStore {
   starReady: boolean;
   frenzy: number;
   phaseIndex: number;
-  phaseName: string;
-  phaseNameEn: string;
   muted: boolean;
   toast: Toast | null;
   flash: Flash | null;
@@ -65,8 +63,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   starReady: false,
   frenzy: 0,
   phaseIndex: 0,
-  phaseName: "热身",
-  phaseNameEn: "WARM-UP",
   muted: false,
   toast: null,
   flash: null,

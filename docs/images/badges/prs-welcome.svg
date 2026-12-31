@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="20" viewBox="0 0 92 20" role="img" aria-label="PRs: welcome">
+  <title>PRs: welcome</title>
+  <clipPath id="r"><rect width="92" height="20" rx="4" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="32" height="20" fill="#555555"/>
+    <rect x="32" width="60" height="20" fill="#4c1"/>
+  </g>
+  <g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle" text-rendering="geometricPrecision">
+    <text x="16.0" y="14" fill="#ffffff" textLength="20" lengthAdjust="spacing">PRs</text>
+    <text x="62.0" y="14" fill="#1f2328" textLength="48" lengthAdjust="spacing">welcome</text>
+  </g>
+</svg>

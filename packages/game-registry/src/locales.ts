@@ -11,11 +11,11 @@ export interface GameTranslation {
   unit?: string;
 }
 
-/** 18 款游戏的英文元数据，键为 GameMeta.id */
+/** 19 款游戏的英文元数据，键为 GameMeta.id */
 export const GAME_EN: Record<string, GameTranslation> = {
   "3dball": {
-    title: "3D Roll & Roll",
-    subtitle: "Physics ball adventure",
+    title: "Roll & Roll",
+    subtitle: "3D physics marble adventure",
     tags: ["3D", "Physics", "Platformer", "Gamepad"],
     description:
       "Roll and bounce a physics marble across floating platforms and traps, grab coins and race to the goal — one slip and it's a long way down.",
@@ -24,8 +24,8 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "Coins",
   },
   bird: {
-    title: "Slingshot Birds 3D",
-    subtitle: "Slingshot physics",
+    title: "Slingshot Birds",
+    subtitle: "3D physics destruction",
     tags: ["Physics", "Slingshot", "Levels"],
     description:
       "Slingshot physics in 3D: drag to aim, release to launch and topple wood, stone and glass forts with a limited flock of birds. 3 levels of real physics collapse and chain-reaction scoring.",
@@ -35,7 +35,7 @@ export const GAME_EN: Record<string, GameTranslation> = {
   },
   clover: {
     title: "Clover Quest",
-    subtitle: "3D cartoon side-scrolling action adventure",
+    subtitle: "3D cartoon platform adventure",
     tags: ["3D", "Platformer", "Side-scroller", "Adventure", "Cartoon", "Touch"],
     description:
       "Guide Pip, a little green-hooded adventurer, across three stages of Windbell Meadow — Clover Slope, Sunset Gully and Lantern Hill. Run, jump, stomp sproutlings and kick shellbugs, bump ? blocks, munch star apples to grow, shake the star bell for invincibility and raise the checkered flag.",
@@ -43,8 +43,8 @@ export const GAME_EN: Record<string, GameTranslation> = {
       "A / D or arrows to move, Space / W / ↑ to jump (hold for a higher jump), Shift to run. Stomp enemies from above, bump a shellbug's shell to send it sliding through other enemies (never stomp a spiky), bump ? blocks for coins and power-ups and bounce on springs to reach high ledges. Esc / P pause, M mute; gamepad and touch supported.",
     unit: "pts",
   },  flappy: {
-    title: "WINGDASH 3D",
-    subtitle: "Low-poly flyer",
+    title: "Wingdash",
+    subtitle: "Low-poly 3D arcade flyer",
     tags: ["3D", "Arcade", "Reflex"],
     description:
       "Low-poly 3D flyer: flap through the pipes as the pace picks up — hit a pipe or the ground and the run is over.",
@@ -52,8 +52,8 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   fruit: {
-    title: "Fruit Slice 3D",
-    subtitle: "Slice & combo",
+    title: "Fruit Slice",
+    subtitle: "3D slicing arcade",
     tags: ["3D", "Slice", "Reflex"],
     description:
       "3D fruit slicing: swing the mouse or finger to slice flying fruit, chain combos for bonus points, and watch out for bombs.",
@@ -62,8 +62,8 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   jumper: {
-    title: "Jump Jump 3D",
-    subtitle: "Hold, charge, leap",
+    title: "Leap Blocks",
+    subtitle: "3D charge-and-hop arcade",
     tags: ["3D", "Casual", "Combo"],
     description:
       "3D jump-jump: hold to charge, release to leap. Land dead-center for a perfect combo multiplier, and mind the gaps.",
@@ -72,8 +72,8 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   match3: {
-    title: "Tidy Home · 3D Triple Match",
-    subtitle: "3D room tidying match-3",
+    title: "Tidy Home",
+    subtitle: "3D tidy-up match-3",
     tags: ["3D", "Tidying", "Match 3", "Casual"],
     description:
       "The bedroom, kitchen and living room are a mess! Tap the topmost items to drop them into a 7-slot tray, and collect three of a kind to tidy them away. Stacked items must be uncovered before you can grab them. Tidy all three rooms to win.",
@@ -82,7 +82,7 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   mole: {
-    title: "WHACK-A-MOLE 3D",
+    title: "Whack-a-Mole",
     subtitle: "3D cartoon whack-a-mole",
     tags: ["3D", "Whack-a-Mole", "Arcade", "Reflex", "Touch"],
     description:
@@ -92,8 +92,8 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   rhythm: {
-    title: "Rhythm Planet 3D",
-    subtitle: "3D cosmic concert rhythm game",
+    title: "Rhythm Planet",
+    subtitle: "3D cosmic concert rhythm",
     tags: ["3D", "Rhythm", "Music", "Arcade", "Touch", "Gamepad"],
     description:
       "Lead a chibi animal band on a neon orbital stage in a 60-second space concert. Notes fall down four instrument lanes — tap, hold the long beams and sweep through diamond slide chains, and hit the Star accent on phrase downbeats. Build combo and energy to trigger an 8-second FEVER that doubles every point. Three original songs, six charts across Normal and Hard, ranks from S+ to D.",
@@ -101,7 +101,7 @@ export const GAME_EN: Record<string, GameTranslation> = {
       "D F J K hit the four lanes (drums / bass / keytar / guitar); hold long notes until the beam ends; press each lane in order along diamond slide chains; press Space on Star accents. On touch or mouse, tap and drag across the lane zones or use the Star button. Esc / P pause, M mute; gamepad A B X Y lanes, LB / RB Star, Start pause. If energy drops to zero the show ends; results rank by accuracy from S+ to D.",
     unit: "pts",
   },  relic: {
-    title: "Relic Link 3D",
+    title: "Relic Link",
     subtitle: "3D Chinese treasure link puzzle",
     tags: ["3D", "Link Puzzle", "Onet", "Puzzle", "Casual", "Touch", "Gamepad"],
     description:
@@ -110,19 +110,9 @@ export const GAME_EN: Record<string, GameTranslation> = {
       "Click or tap two matching relics; arrow keys or gamepad move the cursor and Enter / Space / A selects. H or the HUD button reveals a valid pair, S reshuffles the remaining relics, Esc / P pauses, M mutes. Links may turn at most twice and can travel around the outside jade walkway. Consecutive clears within 5 seconds raise the multiplier up to ×3. Clear all three pavilions before time runs out.",
     unit: "pts",
   },
-  rift: {
-    title: "Rift Raid 3D",
-    subtitle: "First/third-person roguelike shooter",
-    tags: ["3D", "Shooter", "Roguelike", "FPS", "TPS", "Sci-Fi", "Boss", "Build"],
-    description:
-      "A sci-fi roguelike shooter with instant first/third-person switching: fight through three floors of six branching rooms each — combat, elite, supply, shop, event, rest and a boss. Pick one of three chips after every fight to shape your build, buy weapons, chips and repairs with alloy, and collect weapons rolled with rarity (common / rare / epic / legendary) and affixes (rapid, piercing, explosive rounds, vampiric rounds and more). Five enemy types (six with their bosses) are skinned 19-bone skeletal rigs with Idle / Move / attack / Death animation clips, leading up to three two-phase bosses — the Sentinel mech, the Reaper and the Rift Core — with three difficulty tiers, permanent core upgrades and an ad revive.",
-    howToPlay:
-      "WASD to move, mouse to look, left click to fire, right click to aim, R to reload, Shift to dash (with i-frames), Space to jump, Q / wheel to switch weapons, E to pick up or buy at pedestals, V to switch FPS/TPS at any time, 1/2/3 to pick chips or event options, Enter to descend to the next floor, Esc / P pause, M mute. Gamepad: left stick move, right stick look, RT fire, LT aim, A jump, B dash, X reload, Y switch weapon, RB interact, LB toggle view, Start pause, D-pad to pick chips and events. On touch devices a virtual joystick and action buttons appear automatically. Headshots deal double damage and bonus score. Walk into a portal to choose the next room; spend alloy in shops; earn cores at the end of a run for permanent upgrades and higher difficulties. Defeat can be reversed once per run with a rewarded ad.",
-    unit: "pts",
-  },
   snake: {
-    title: "3D Snake",
-    subtitle: "The classic reborn",
+    title: "Snake 3D",
+    subtitle: "Classic arcade reborn",
     tags: ["3D", "Classic", "Casual"],
     description:
       "Classic snake in 3D: guide a chunky cartoon snake across an angled board, eating fruit to grow longer. Hitting a wall or yourself ends the run.",
@@ -131,8 +121,8 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   splash: {
-    title: "Splash Rush 3D",
-    subtitle: "3D tropical water-park slide runner",
+    title: "Splash Rush",
+    subtitle: "3D water-park slide runner",
     tags: ["3D", "Runner", "Endless", "Water Park", "Touch", "Gamepad"],
     description:
       "Ride a surfboard as a penguin down a rainbow water-park flume! Three-lane endless sliding down a winding, descending slide: gravity speeds you up on steep drops and slows you on gentle ramps. Switch lanes around red-and-white buoys, jump over spinning rings and striped barricades, grab golden starfish to stack combo multipliers and catch sunglass-wearing lucky ducks to restore a heart. Push past 18 / 22.5 / 28 m/s into the Rapids, Wild Waves and Maelstrom speed tiers.",
@@ -141,8 +131,8 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   tetris: {
-    title: "CUBEFALL · 3D Block Drop",
-    subtitle: "3D block stacking",
+    title: "Cubefall",
+    subtitle: "3D block-stacking puzzle",
     tags: ["3D", "Block Drop", "Classic", "Touch"],
     description:
       "Block stacking on a fixed-perspective 3D board: move, rotate, hold and hard drop. Clear lines to level up and speed up, then chase the high score.",
@@ -151,7 +141,7 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   topdown: {
-    title: "Mowstar 3D",
+    title: "Mowstar",
     subtitle: "2.5D top-down horde-slayer",
     tags: ["3D", "Horde", "Roguelite", "Action", "Stress-relief", "Boss", "Gamepad", "Touch"],
     description:
@@ -161,7 +151,7 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   fighter: {
-    title: "Blaze & Thunder 3D",
+    title: "Blaze & Thunder",
     subtitle: "3D arcade fighting",
     tags: ["3D", "Fighting", "Arcade", "Versus", "Super Arts", "Local 2P", "AI", "Gamepad", "Touch"],
     description:
@@ -171,13 +161,33 @@ export const GAME_EN: Record<string, GameTranslation> = {
     unit: "pts",
   },
   xiangqi: {
-    title: "CHU HE HAN JIE · 3D Chinese Chess",
-    subtitle: "3D Chinese chess vs AI",
+    title: "Chu He Han Jie",
+    subtitle: "3D Chinese chess",
     tags: ["3D", "Chinese Chess", "AI", "2P", "Touch"],
     description:
       "Chinese chess (xiangqi) in a moonlit pavilion: a rosewood table, huanghuali board and hand-carved wooden pieces. Play three AI strengths or share the screen with a friend — take red or black, undo, use three hints per game and enjoy full xiangqi rules.",
     howToPlay:
       "Tap one of your pieces, then a golden move marker (captures show a crimson beacon). Right-drag to orbit and wheel to zoom; U undo, H hint, C reset camera, Esc pause. Touch supported.",
+  },
+  kart: {
+    title: "Cosmic Kart GP",
+    subtitle: "3D anti-gravity kart grand prix",
+    tags: ["3D", "Racing", "Kart", "Anti-gravity", "Items", "Drift", "Grand Prix", "AI", "Touch"],
+    description:
+      "Tear across 16 themed circuits in the Lime, Flame, Star and Rainbow Cups — sunny meadows, lava canyons, frozen crystals, neon highways, cloud stairways, coral tunnels, clockwork factories, star harbors and Rainbow Road. Charge blue, orange and purple drift mini-turbos through corners, launch off ramps and pop a 360° trick under the glider, hover through anti-gravity zones for spin boosts off rivals, and battle with nine rank-weighted items (Turbo Shroom, Triple Turbo, Homing Rocket, Bounce Disc, Jelly Trap, Super Star, Thunder Storm, Super Horn and Meteor Strike). Eight animal racers with distinct stats and three engine classes (50 / 100 / 150cc) power single races and four-race point grand prixs.",
+    howToPlay:
+      "Auto-accelerate is on by default: A / D or arrows steer, S / Down brakes, W / Up accelerates (tap just before GO for a rocket start). Hold Space / Shift while steering to drift, then release for a blue, orange or purple mini-turbo; press drift in mid-air for a trick and a landing boost. E / F uses your item, C resets to the track, Esc / P pauses, M mutes. Gamepad and touch controls (steer left, drift / item / gas / brake right) are supported. Grand Prix points go 15-12-10-8-6-4-2-1; race score = action points + placement bonus × engine multiplier.",
+    unit: "pts",
+  },
+  doudizhu: {
+    title: "Teahouse Dou Dizhu",
+    subtitle: "3D classic card table",
+    tags: ["3D", "Dou Dizhu", "Cards", "Poker", "AI", "Bidding", "Casual", "Touch"],
+    description:
+      "Step into a lantern-lit teahouse where a 3D card table and two rivals — Afu and Xiaocui — await. Bid for the landlord role, claim the three bottom cards and play the full Dou Dizhu rule set: straights, consecutive pairs, airplanes, four-with-two, bombs and the rocket. Three AI skill tiers decompose their hands, team up and count cards, while bombs, the rocket, spring and anti-spring multiply the stakes — chase the biggest single-round bean win on the leaderboard.",
+    howToPlay:
+      "During bidding tap 1 / 2 / 3 or Pass (keys 0–3); a 3-point bid instantly makes you the landlord. Tap cards to select or deselect, then hit Play, Pass or Hint to cycle suggested combinations. Enter plays, Space hints, Q passes, Esc pauses, M mutes. The landlord leads; follow with the same pattern, same length and a higher rank, or beat anything with a bomb (the rocket beats everything). After two consecutive passes the last player to play leads a fresh trick. Toggle Auto any time to let the AI play your seat.",
+    unit: "Beans",
   },
   zombie: {
     title: "Plant Defense",
@@ -200,6 +210,8 @@ export function localizeGameMeta(meta: GameMeta, locale: "zh" | "en"): GameMeta 
     ...meta,
     title: tr.title,
     subtitle: tr.subtitle,
+    // 英文封面使用同画面的英文标题版本（covers/<id>.en.jpg）
+    cover: meta.cover.replace(/\.jpg$/i, ".en.jpg"),
     tags: tr.tags,
     description: tr.description,
     howToPlay: tr.howToPlay,

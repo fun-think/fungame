@@ -171,6 +171,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  max-width: min(560px, 100%);
   padding: 42px 54px;
   border-radius: 26px;
   border: 1px solid rgba(140, 230, 255, 0.18);
@@ -191,16 +192,24 @@ body {
   filter: drop-shadow(0 8px 24px rgba(255, 110, 40, 0.45));
 }
 
+.title-en {
+  font-size: clamp(26px, 8.5vw, 68px);
+  letter-spacing: 0.01em;
+}
+
 .subtitle {
+  margin-top: 2px;
   font-size: 12px;
-  letter-spacing: 0.5em;
-  text-indent: 0.5em;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
   color: rgba(150, 235, 255, 0.75);
 }
 
 .tip {
   margin-top: 6px;
+  max-width: 100%;
   font-size: 14px;
+  line-height: 1.6;
   letter-spacing: 0.05em;
   color: rgba(255, 255, 255, 0.66);
 }

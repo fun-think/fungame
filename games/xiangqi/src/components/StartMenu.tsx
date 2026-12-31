@@ -1,12 +1,14 @@
 /** 开屏菜单：全屏月夜山水挂画 + 棋力 / 执子 / 模式选择，点击「开始对弈」进入 3D 棋局。 */
 import { useEffect, useState } from "react";
 import { asset } from "../asset.ts";
+import { useT } from "../game/i18n.ts";
 import { DIFFICULTY_META } from "../game/labels.ts";
 import { useGame } from "../game/store.ts";
-import { RED, BLACK, type Difficulty, type Mode, type Side } from "../game/types.ts";
+import { RED, BLACK, KING, pieceChar, type Difficulty, type Mode, type Side } from "../game/types.ts";
 import { Icon } from "./Icons.tsx";
 
 export default function StartMenu() {
+  const { locale, t } = useT();
   const phase = useGame((s) => s.phase);
   const startGame = useGame((s) => s.startGame);
   const muted = useGame((s) => s.muted);
@@ -48,6 +50,8 @@ export default function StartMenu() {
   if (phase !== "menu") return null;
 
   const hasRecord = stats.wins + stats.losses + stats.draws > 0;
+  const diffName = t(`difficulty.${difficulty}.name`);
+  const sideText = side === RED ? t("menu.sideRed") : t("menu.sideBlack");
 
   return (
     <div
@@ -61,38 +65,36 @@ export default function StartMenu() {
         <section className="menu-hero">
           <div className="hero-eyebrow">
             <span className="eyebrow-line" />
-            <span>中国象棋 · 三维对弈</span>
+            <span>{t("brand.subtitle")}</span>
           </div>
-          <h1 className="hero-title">
-            <span>楚河</span>
-            <span>汉界</span>
+          <h1 className="hero-title" aria-label={t("brand.title")}>
+            <span>{t("menu.titleA")}</span>
+            <span>{t("menu.titleB")}</span>
           </h1>
           <div className="hero-sub">
-            <span className="hero-seal" aria-hidden="true">弈</span>
+            <span className="hero-seal" aria-hidden="true">{t("seal.brand")}</span>
             <div>
-              <p className="hero-poem">一枰落子定乾坤，月下清风弈古今</p>
-              <p className="hero-desc">
-                紫檀棋案、黄花梨棋盘与精雕木子，在月夜棋轩中与三档棋力的 AI 手谈，或与好友同屏对坐。
-              </p>
+              <p className="hero-poem">{t("menu.poem")}</p>
+              <p className="hero-desc">{t("menu.desc")}</p>
             </div>
           </div>
           <ul className="hero-features">
             <li>
-              <b>三档棋力</b>
-              <span>从初识规则到五层推演</span>
+              <b>{t("menu.feature1Title")}</b>
+              <span>{t("menu.feature1Desc")}</span>
             </li>
             <li>
-              <b>锦囊妙计</b>
-              <span>每局三次 AI 支招</span>
+              <b>{t("menu.feature2Title")}</b>
+              <span>{t("menu.feature2Desc")}</span>
             </li>
             <li>
-              <b>完整规则</b>
-              <span>将死 · 困毙 · 飞将 · 三次重复</span>
+              <b>{t("menu.feature3Title")}</b>
+              <span>{t("menu.feature3Desc")}</span>
             </li>
           </ul>
         </section>
 
-        <section className="menu-panel" aria-label="开局设置">
+        <section className="menu-panel" aria-label={t("menu.panelAria")}>
           <span className="panel-corner tl" />
           <span className="panel-corner tr" />
           <span className="panel-corner bl" />
@@ -100,17 +102,17 @@ export default function StartMenu() {
 
           <header className="panel-head">
             <div>
-              <span className="panel-kicker">开枰</span>
-              <h2>择局落子</h2>
+              <span className="panel-kicker">{t("menu.panelKicker")}</span>
+              <h2>{t("menu.panelTitle")}</h2>
             </div>
-            <span className="panel-stamp" aria-hidden="true">对弈</span>
+            {locale === "zh" ? <span className="panel-stamp" aria-hidden="true">{t("seal.stamp")}</span> : null}
           </header>
 
           <div className="field">
             <div className="field-label">
-              <span>对弈方式</span>
+              <span>{t("menu.modeLabel")}</span>
             </div>
-            <div className="mode-grid" role="radiogroup" aria-label="对弈方式">
+            <div className="mode-grid" role="radiogroup" aria-label={t("menu.modeLabel")}>
               <button
                 type="button"
                 role="radio"
@@ -122,8 +124,8 @@ export default function StartMenu() {
                   <Icon name="cpu" size={20} />
                 </span>
                 <span className="mode-text">
-                  <b>人机对弈</b>
-                  <small>挑战三档棋力 AI</small>
+                  <b>{t("mode.ai")}</b>
+                  <small>{t("menu.modeAiSub")}</small>
                 </span>
               </button>
               <button
@@ -137,8 +139,8 @@ export default function StartMenu() {
                   <Icon name="user" size={20} />
                 </span>
                 <span className="mode-text">
-                  <b>双人对弈</b>
-                  <small>同屏轮流落子</small>
+                  <b>{t("mode.local")}</b>
+                  <small>{t("menu.modeLocalSub")}</small>
                 </span>
               </button>
             </div>
@@ -148,10 +150,10 @@ export default function StartMenu() {
             <>
               <div className="field">
                 <div className="field-label">
-                  <span>棋力对手</span>
-                  <small>{DIFFICULTY_META.find((d) => d.id === difficulty)?.desc}</small>
+                  <span>{t("menu.diffLabel")}</span>
+                  <small>{t(`difficulty.${difficulty}.desc`)}</small>
                 </div>
-                <div className="diff-grid" role="radiogroup" aria-label="棋力">
+                <div className="diff-grid" role="radiogroup" aria-label={t("menu.diffAria")}>
                   {DIFFICULTY_META.map((d) => (
                     <button
                       key={d.id}
@@ -166,8 +168,8 @@ export default function StartMenu() {
                           <i key={i} className={i < d.pips ? "on" : ""} />
                         ))}
                       </span>
-                      <b>{d.name}</b>
-                      <small>{d.tag}</small>
+                      <b>{t(`difficulty.${d.id}.name`)}</b>
+                      <small>{t(`difficulty.${d.id}.tag`)}</small>
                     </button>
                   ))}
                 </div>
@@ -175,10 +177,10 @@ export default function StartMenu() {
 
               <div className="field">
                 <div className="field-label">
-                  <span>执子</span>
-                  <small>{side === RED ? "红方先行，掌握主动" : "黑方后手，后发制人"}</small>
+                  <span>{t("menu.sideLabel")}</span>
+                  <small>{side === RED ? t("menu.sideAiRed") : t("menu.sideAiBlack")}</small>
                 </div>
-                <div className="side-grid" role="radiogroup" aria-label="执子">
+                <div className="side-grid" role="radiogroup" aria-label={t("menu.sideAria")}>
                   <button
                     type="button"
                     role="radio"
@@ -186,10 +188,10 @@ export default function StartMenu() {
                     className={`side-card red ${side === RED ? "is-on" : ""}`}
                     onClick={() => setSide(RED)}
                   >
-                    <span className="side-seal">帥</span>
+                    <span className="side-seal">{pieceChar(KING)}</span>
                     <span>
-                      <b>执红</b>
-                      <small>先行</small>
+                      <b>{t("menu.sideRed")}</b>
+                      <small>{t("menu.firstMove")}</small>
                     </span>
                   </button>
                   <button
@@ -199,10 +201,10 @@ export default function StartMenu() {
                     className={`side-card black ${side === BLACK ? "is-on" : ""}`}
                     onClick={() => setSide(BLACK)}
                   >
-                    <span className="side-seal">將</span>
+                    <span className="side-seal">{pieceChar(-KING)}</span>
                     <span>
-                      <b>执黑</b>
-                      <small>后行</small>
+                      <b>{t("menu.sideBlack")}</b>
+                      <small>{t("menu.secondMove")}</small>
                     </span>
                   </button>
                 </div>
@@ -210,21 +212,21 @@ export default function StartMenu() {
             </>
           ) : (
             <div className="local-note">
-              <span className="side-seal red">帥</span>
+              <span className="side-seal red">{pieceChar(KING)}</span>
               <p>
-                <b>红方先行</b>
-                <small>两位棋手轮流在同一设备上落子，共享一块棋盘。</small>
+                <b>{t("menu.localRedFirst")}</b>
+                <small>{t("menu.localNote")}</small>
               </p>
             </div>
           )}
 
           <button type="button" className="start-btn" onClick={start}>
             <span className="start-btn-glow" aria-hidden="true" />
-            <span className="start-btn-main">开始对弈</span>
+            <span className="start-btn-main">{t("menu.start")}</span>
             <span className="start-btn-sub">
               {mode === "ai"
-                ? `人机 · ${DIFFICULTY_META.find((d) => d.id === difficulty)?.name} · ${side === RED ? "执红" : "执黑"}`
-                : "双人同屏 · 红方先行"}
+                ? t("menu.startAiSub", { level: diffName, side: sideText })
+                : t("menu.startLocalSub")}
             </span>
           </button>
 
@@ -233,38 +235,36 @@ export default function StartMenu() {
               {hasRecord ? (
                 <>
                   <span>
-                    胜 <b>{stats.wins}</b>
+                    {t("menu.wins")} <b>{stats.wins}</b>
                   </span>
                   <span>
-                    和 <b>{stats.draws}</b>
+                    {t("menu.draws")} <b>{stats.draws}</b>
                   </span>
                   <span>
-                    负 <b>{stats.losses}</b>
+                    {t("menu.losses")} <b>{stats.losses}</b>
                   </span>
                 </>
               ) : (
-                <span className="record-empty">初入棋道 · 尚无战绩</span>
+                <span className="record-empty">{t("menu.recordEmpty")}</span>
               )}
             </div>
             <button
               type="button"
               className="sound-toggle"
               onClick={toggleMute}
-              aria-label={muted ? "开启音效" : "静音"}
+              aria-label={muted ? t("menu.unmute") : t("menu.mute")}
             >
               <Icon name={muted ? "mute" : "sound"} size={16} />
-              <span>{muted ? "静音中" : "音效开"}</span>
+              <span>{muted ? t("menu.soundOff") : t("menu.soundOn")}</span>
             </button>
           </footer>
-          <p className="panel-tip">
-            左键落子 · 右键拖动旋转视角 · 滚轮缩放 · 按 Enter 直接开局
-          </p>
+          <p className="panel-tip">{t("menu.tip")}</p>
         </section>
       </div>
 
       <div className="menu-footnote">
-        <span>月下棋轩 · 实时 3D 渲染</span>
-        <span className="vertical-poem" aria-hidden="true">棋虽小道 · 品德最尊</span>
+        <span>{t("menu.footnote")}</span>
+        {locale === "zh" ? <span className="vertical-poem" aria-hidden="true">{t("menu.verticalPoem")}</span> : null}
       </div>
     </div>
   );

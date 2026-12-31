@@ -51,8 +51,6 @@ interface GameStore {
   score: number;
   time: number;
   chapter: number;
-  chapterName: string;
-  chapterEn: string;
   chapterColor: string;
   hp: number;
   maxHp: number;
@@ -96,8 +94,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   score: 0,
   time: 0,
   chapter: 1,
-  chapterName: "初露锋芒",
-  chapterEn: "RISING TIDE",
   chapterColor: "#a3e635",
   hp: 100,
   maxHp: 100,

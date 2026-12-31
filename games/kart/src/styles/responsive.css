@@ -1,0 +1,479 @@
+/* ============================================================ 响应式适配 */
+@media (max-width: 1240px) {
+  .menu__main {
+    grid-template-columns: minmax(300px, 0.82fr) minmax(540px, 620px);
+    gap: 18px;
+  }
+  .hero__desc {
+    font-size: 12.5px;
+  }
+  .charinfo__stats {
+    width: 292px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .menu {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .menu__main {
+    grid-template-columns: minmax(260px, 0.72fr) minmax(500px, 1.2fr);
+    gap: 14px;
+  }
+  .hero__kicker {
+    font-size: 11px;
+    padding: 4px 10px 4px 8px;
+  }
+  .hero__desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .hero__cta {
+    gap: 8px;
+  }
+  .cta {
+    min-width: 218px;
+    padding: 10px 20px 11px 22px;
+  }
+  .cta__main {
+    font-size: 21px;
+  }
+  .record {
+    min-width: 140px;
+    padding: 7px 12px;
+  }
+  .record__score {
+    font-size: 21px;
+  }
+  .charinfo__stats {
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+  }
+  .charinfo {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .menu__foot-right {
+    display: none;
+  }
+}
+
+@media (max-height: 680px) {
+  .menu {
+    padding-top: calc(8px + var(--safe-t));
+    padding-bottom: calc(6px + var(--safe-b));
+  }
+  .menu__top {
+    margin-bottom: 4px;
+  }
+  .brand__sub {
+    display: none;
+  }
+  .pill-btn,
+  .icon-pill {
+    height: 30px;
+    font-size: 12px;
+    padding: 0 11px;
+  }
+  .hero__kicker {
+    margin-bottom: 6px;
+  }
+  .hero__logo-cn {
+    font-size: clamp(46px, 6vw, 68px);
+  }
+  .hero__logo-en {
+    font-size: clamp(15px, 1.9vw, 21px);
+  }
+  .hero__tag {
+    margin: 7px 0 4px;
+    font-size: 14px;
+  }
+  .hero__desc {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    -webkit-line-clamp: 2;
+  }
+  .cta {
+    min-width: 208px;
+    padding: 8px 18px 9px 20px;
+    border-radius: 15px;
+  }
+  .cta__main {
+    font-size: 20px;
+  }
+  .cta__sub {
+    font-size: 11px;
+  }
+  .record {
+    padding: 6px 11px;
+    border-radius: 14px;
+  }
+  .record__label {
+    font-size: 10.5px;
+  }
+  .record__score {
+    font-size: 20px;
+  }
+  .record__sub {
+    font-size: 10px;
+  }
+  .setup {
+    padding: 8px 10px 8px;
+    gap: 6px;
+    border-radius: 18px;
+  }
+  .seg button {
+    padding: 5px 11px;
+    font-size: 12.5px;
+  }
+  .cc-pill {
+    min-width: 46px;
+    padding: 3px 6px 4px;
+  }
+  .cc-pill b {
+    font-size: 13px;
+  }
+  .setup__body {
+    gap: 6px;
+  }
+  .cup-card {
+    height: 68px;
+  }
+  .cup-card__name {
+    font-size: 12.5px;
+    bottom: 14px;
+  }
+  .cup-card__en {
+    font-size: 8px;
+    bottom: 3px;
+  }
+  .track-card {
+    padding: 4px 7px 4px 4px;
+  }
+  .track-card__map {
+    width: 42px;
+    height: 42px;
+  }
+  .track-card__map svg {
+    width: 42px;
+    height: 42px;
+  }
+  .track-card__text b {
+    font-size: 12.5px;
+  }
+  .chars {
+    gap: 4px;
+  }
+  .char-chip {
+    padding: 3px 2px 2px;
+  }
+  .char-chip__face {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    border-width: 2px;
+  }
+  .char-chip__name {
+    font-size: 10.5px;
+  }
+  .charinfo {
+    padding: 6px 10px 7px;
+    min-height: 0;
+    gap: 5px;
+  }
+  .charinfo__who b {
+    font-size: 14px;
+  }
+  .charinfo__who span {
+    font-size: 10.5px;
+  }
+  .stat {
+    font-size: 10px;
+    grid-template-columns: 52px 1fr 44px;
+  }
+  .stars i {
+    width: 6px;
+    height: 6px;
+  }
+  .setup__foot {
+    padding-top: 0;
+  }
+  .toggle-btn {
+    padding: 3px 9px 3px 4px;
+    font-size: 11px;
+  }
+  .setup__note {
+    font-size: 10.5px;
+  }
+  .menu__foot {
+    padding-top: 3px;
+    font-size: 10.5px;
+    gap: 11px;
+  }
+  .guide-modal {
+    padding: 14px 18px 16px;
+  }
+  .guide-modal__grid {
+    gap: 14px;
+  }
+  .keys-list li {
+    padding: 4px 7px;
+    grid-template-columns: 82px 72px 1fr;
+  }
+  .item-row {
+    padding: 4px 6px;
+  }
+  .item-row svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-height: 520px) {
+  .menu__foot {
+    display: none;
+  }
+  .hero__kicker {
+    display: none;
+  }
+  .hero__desc {
+    display: none;
+  }
+  .hero__logo-cn {
+    font-size: 46px;
+  }
+  .hero__tag {
+    font-size: 13px;
+    margin: 5px 0 8px;
+  }
+  .cta {
+    min-width: 190px;
+    padding: 7px 15px 8px 17px;
+  }
+  .cta__main {
+    font-size: 18px;
+  }
+  .record__sub {
+    display: none;
+  }
+  .setup {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .setup__head {
+    gap: 6px;
+  }
+  .seg button {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  .seg button small {
+    display: none;
+  }
+  .cc-pill {
+    min-width: 44px;
+    padding: 2px 5px 3px;
+  }
+  .cc-pill span {
+    display: none;
+  }
+  .cup-card {
+    height: 56px;
+  }
+  .cup-tabs button {
+    padding: 4px 5px;
+    font-size: 11.5px;
+  }
+  .track-card__map {
+    width: 36px;
+    height: 36px;
+  }
+  .track-card__map svg {
+    width: 36px;
+    height: 36px;
+  }
+  .track-card__text small {
+    display: none;
+  }
+  .char-chip__face {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+  .char-chip__name {
+    font-size: 10px;
+  }
+  .charinfo__stats {
+    display: none;
+  }
+  .charinfo {
+    padding: 5px 9px;
+  }
+  .setup__note {
+    display: none;
+  }
+  .guide-modal {
+    max-height: 94vh;
+  }
+  .guide-modal__grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .guide-modal__head h2 {
+    font-size: 20px;
+  }
+  .banner--countdown {
+    top: 24%;
+  }
+}
+
+@media (max-width: 780px) {
+  .menu__main {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+    align-items: start;
+    gap: 10px;
+    padding-right: 2px;
+  }
+  .hero {
+    margin-top: 0;
+    max-width: none;
+  }
+  .hero__desc {
+    display: none;
+  }
+  .hero__logo-cn {
+    font-size: 46px;
+  }
+  .hero__tag {
+    margin: 6px 0 8px;
+  }
+  .hero__cta .cta {
+    flex: 1;
+  }
+  .menu__foot {
+    display: none;
+  }
+  .setup {
+    max-height: none;
+  }
+  .tracks {
+    grid-template-columns: 1fr 1fr;
+  }
+  .charinfo__stats {
+    width: 100%;
+  }
+  .charinfo {
+    flex-direction: column;
+  }
+  .guide-modal__grid {
+    grid-template-columns: 1fr;
+  }
+  .guide-cards,
+  .items-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 620px) {
+  .menu {
+    overflow-y: auto;
+  }
+  .menu__main {
+    overflow: visible;
+  }
+  .chars {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .final-body {
+    grid-template-columns: 1fr;
+  }
+  .result-head {
+    flex-direction: column;
+  }
+  .result-head__score {
+    text-align: left;
+  }
+}
+
+@media (max-width: 700px) {
+  .hud-tl {
+    transform: scale(0.86);
+    transform-origin: top left;
+  }
+  .hud-tr .tower {
+    width: 132px;
+  }
+  .hud-map svg {
+    width: 112px;
+    height: 112px;
+  }
+  .speedo__num {
+    font-size: 42px;
+    min-width: 78px;
+  }
+  .final-body {
+    grid-template-columns: 1fr;
+  }
+  .final-card {
+    padding: 12px 14px 10px;
+  }
+  .podium {
+    height: 150px;
+  }
+  .result-card {
+    padding: 12px 14px 10px;
+  }
+}
+
+@media (max-width: 520px) {
+  .menu__top {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .menu__tools {
+    margin-left: auto;
+  }
+  .menu.is-en .hero__tag {
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .cups {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .guide-modal__head h2 {
+    font-size: 21px;
+  }
+  .keys-list li {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "keys label"
+      "desc desc";
+    gap: 4px 8px;
+    align-items: center;
+  }
+  .keys-list li > span {
+    grid-area: keys;
+  }
+  .keys-list li b {
+    grid-area: label;
+    text-align: right;
+  }
+  .keys-list li em {
+    grid-area: desc;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta::after,
+  .hero__dot,
+  .confetti span,
+  .hud-fx .speedlines {
+    animation: none !important;
+  }
+}

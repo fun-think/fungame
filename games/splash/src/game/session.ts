@@ -1,9 +1,10 @@
 /** 会话控制：把玩法引擎、音频、手感、特效队列、zustand UI 状态和最高分串起来。 */
 import { audio } from "./audio";
 import { decideBot } from "./bot";
-import { MAX_HEARTS, OBSTACLE_SPECS, OVER_PANEL_DELAY, SPEED_TIERS, tierProgress as tierProg } from "./constants";
+import { MAX_HEARTS, OVER_PANEL_DELAY, tierProgress as tierProg } from "./constants";
 import { engine } from "./engine";
 import { feel } from "./feel";
+import { i18n } from "./i18n";
 import { loadBest, loadMuted, saveBest, saveMuted } from "./records";
 import { pushCallout, pushFlash, useGameStore, type ResultInfo } from "./store";
 import type { EngineSnapshot, GameEvent, HudSnapshot } from "./types";
@@ -17,7 +18,7 @@ let botEnabled = false;
 
 function applyHud(h: HudSnapshot): void {
   const s = useGameStore.getState();
-  const speedTierName = SPEED_TIERS[h.speedTier]?.name ?? SPEED_TIERS[0].name;
+  const speedTierName = i18n.t(`tier.${h.speedTier}`);
   const tierProgress = Math.round(tierProg(h.speed, h.speedTier) * 1000) / 1000;
   const comboRatio = Math.round(h.comboRatio * 50) / 50;
   if (
@@ -72,7 +73,8 @@ function finalizeRun(snap: EngineSnapshot): void {
     best: nextBest.score,
     prevBest: prevBest.score,
     isRecord,
-    tierName: SPEED_TIERS[snap.maxSpeedTier]?.name ?? SPEED_TIERS[0].name,
+    tier: snap.maxSpeedTier,
+    tierName: i18n.t(`tier.${snap.maxSpeedTier}`),
     heartsLost: MAX_HEARTS - snap.hearts,
   };
   overDelay = OVER_PANEL_DELAY;
@@ -126,7 +128,11 @@ function handleEvent(ev: GameEvent): void {
         feel.punchFov(0.5);
         if (ev.milestone > 0) {
           audio.sfx("combo");
-          pushCallout(`连击 ×${ev.combo}!`, `倍率 ×${ev.mult.toFixed(1)} · 继续踏浪`, "gold");
+          pushCallout(
+            i18n.t("callout.comboTitle", { combo: ev.combo }),
+            i18n.t("callout.comboSub", { mult: ev.mult.toFixed(1) }),
+            "gold",
+          );
           pushFlash("collect");
           feel.addTrauma(0.07);
           feel.punchFov(1.6);
@@ -138,7 +144,11 @@ function handleEvent(ev: GameEvent): void {
         pushVfx({ type: "ring", x: ev.x, y: ev.y, z: 0.1, color: VFX_COLORS.gold, radius: 0.4, grow: 5.2, life: 0.5, vertical: true });
         feel.addTrauma(0.12);
         feel.punchFov(2.6);
-        pushCallout("幸运金鸭!", ev.healed ? "+100 分 · 恢复 1 颗爱心" : "+100 分 · 连击继续", "gold");
+        pushCallout(
+          i18n.t("callout.duckTitle"),
+          i18n.t(ev.healed ? "callout.duckHealed" : "callout.duckCombo"),
+          "gold",
+        );
         pushFlash("duck");
       }
       break;
@@ -154,7 +164,11 @@ function handleEvent(ev: GameEvent): void {
       pushVfx({ type: "confetti", x: ev.x, y: ev.y + 0.8, z: 0.4, count: 14, power: 4.2 });
       pushVfx({ type: "ring", x: ev.x, y: 0.08, z: 0.3, color: VFX_COLORS.coral, radius: 0.5, grow: 4.5, life: 0.45 });
       if (ev.hearts > 0) {
-        pushCallout(`撞上${OBSTACLE_SPECS[ev.kind].label}!`, `还剩 ${ev.hearts} 颗爱心 · 稳住`, "coral");
+        pushCallout(
+          i18n.t("callout.hitTitle", { obstacle: i18n.t(`obstacle.${ev.kind}`) }),
+          i18n.t("callout.hitSub", { hearts: ev.hearts }),
+          "coral",
+        );
       }
       break;
     }
@@ -174,7 +188,7 @@ function handleEvent(ev: GameEvent): void {
       audio.sfx("speedup");
       feel.punchFov(5.5);
       feel.addTrauma(0.16);
-      pushCallout(ev.name, `激流加速 · 第 ${ev.tier + 1} 档`, "cyan");
+      pushCallout(i18n.t(`tier.${ev.tier}`), i18n.t("callout.speedSub", { tier: ev.tier + 1 }), "cyan");
       pushFlash("speedup");
       pushVfx({ type: "ring", x: 0, y: 0.07, z: -2, color: VFX_COLORS.cyan, radius: 1, grow: 8, life: 0.6 });
       pushVfx({ type: "confetti", x: 0, y: 2.2, z: 2, count: 30, power: 5.5 });
@@ -236,12 +250,12 @@ export function startRun(seed?: number): void {
     mult: 1,
     maxCombo: 0,
     speedTier: 0,
-    speedTierName: SPEED_TIERS[0].name,
+    speedTierName: i18n.t("tier.0"),
     tierProgress: 0,
   });
   audio.setScene("playing");
   audio.sfx("start");
-  pushCallout("准备俯冲!", "左右转向 · 上滑 / 空格起跳", "cyan");
+  pushCallout(i18n.t("callout.startTitle"), i18n.t("callout.startSub"), "cyan");
 }
 
 export function retryRun(): void {

@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { COMBO_WINDOW_MS, ROOM_CLEAR_BONUS, TRAY_CAPACITY } from "../game/engine";
+import { useT } from "../game/i18n";
 import { LEVELS } from "../game/rooms";
 import { useGameStore } from "../game/store";
 import * as sound from "../game/sound";
+
+function formatScore(value: number, locale: string): string {
+  return value.toLocaleString(locale === "en" ? "en-US" : "zh-CN");
+}
 
 function PauseIcon() {
   return (
@@ -33,6 +38,7 @@ function SoundIcon({ muted }: { muted: boolean }) {
 }
 
 function TopBar() {
+  const { t, locale } = useT();
   const phase = useGameStore((s) => s.game.phase);
   const roomIndex = useGameStore((s) => s.game.roomIndex);
   const roomCount = useGameStore((s) => s.game.roomCount);
@@ -53,16 +59,16 @@ function TopBar() {
       <div className="card room-card">
         <div className="room-head">
           <span className="room-step">
-            房间 {roomIndex + 1}/{roomCount}
+            {t("hud.room", { current: roomIndex + 1, total: roomCount })}
           </span>
-          <span className="room-name">{title}</span>
+          <span className="room-name">{t(title)}</span>
         </div>
         <div className="progress-row">
           <span className="progress-track" aria-hidden="true">
             <span className="progress-fill" style={{ width: `${Math.round(ratio * 100)}%` }} />
           </span>
           <span className="progress-text">
-            已归位 {cleared}/{total}
+            {t("hud.progress", { cleared, total })}
           </span>
         </div>
       </div>
@@ -70,19 +76,24 @@ function TopBar() {
       <div className="topbar-right">
         <div className="card score-card">
           <div className="score-block">
-            <span className="score-label">得分</span>
-            <span className="score-value">{score.toLocaleString("zh-CN")}</span>
+            <span className="score-label">{t("hud.score")}</span>
+            <span className="score-value">{formatScore(score, locale)}</span>
           </div>
           {best > 0 && (
             <div className="score-best">
-              最高
+              {t("hud.best")}
               <br />
-              {best.toLocaleString("zh-CN")}
+              {formatScore(best, locale)}
             </div>
           )}
         </div>
         {playing && (
-          <button type="button" className="icon-btn" onClick={pause} aria-label="暂停">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={pause}
+            aria-label={t("hud.pause")}
+          >
             <PauseIcon />
           </button>
         )}
@@ -93,7 +104,7 @@ function TopBar() {
             sound.unlockAudio();
             toggleMuted();
           }}
-          aria-label={muted ? "开启音效" : "关闭音效"}
+          aria-label={muted ? t("hud.soundOn") : t("hud.soundOff")}
           aria-pressed={muted}
         >
           <SoundIcon muted={muted} />
@@ -104,6 +115,7 @@ function TopBar() {
 }
 
 function ComboBadge() {
+  const { t } = useT();
   const phase = useGameStore((s) => s.game.phase);
   const combo = useGameStore((s) => s.game.combo);
   const lastClearAt = useGameStore((s) => s.game.lastClearAt);
@@ -127,21 +139,22 @@ function ComboBadge() {
   if (!visible) return null;
   return (
     <div className="combo-badge" key={lastClearAt ?? 0}>
-      连击 ×{combo}
+      {t("hud.combo", { combo })}
     </div>
   );
 }
 
 function RoomTip() {
+  const { t } = useT();
   const phase = useGameStore((s) => s.game.phase);
   const roomIndex = useGameStore((s) => s.game.roomIndex);
   const blurb = useGameStore((s) => s.game.level.blurb);
-  const [tip, setTip] = useState<{ key: string; text: string } | null>(null);
+  const [tip, setTip] = useState<{ key: string; textKey: string } | null>(null);
 
   useEffect(() => {
     if (phase !== "playing") return;
     const key = `${roomIndex}:${blurb}`;
-    setTip((prev) => (prev?.key === key ? prev : { key, text: blurb }));
+    setTip((prev) => (prev?.key === key ? prev : { key, textKey: blurb }));
   }, [phase, roomIndex, blurb]);
 
   useEffect(() => {
@@ -150,32 +163,34 @@ function RoomTip() {
     return () => window.clearTimeout(timer);
   }, [tip]);
 
-  if (!tip || !tip.text) return null;
+  if (!tip || !tip.textKey) return null;
   return (
     <div className="room-tip" key={tip.key}>
-      {tip.text}
+      {t(tip.textKey)}
     </div>
   );
 }
 
 function ToastView() {
+  const { t } = useT();
   const toast = useGameStore((s) => s.toast);
   const dismissToast = useGameStore((s) => s.dismissToast);
   if (!toast) return null;
   return (
     <button type="button" className="toast" key={toast.id} onClick={() => dismissToast(toast.id)}>
-      {toast.text}
+      {t(toast.key)}
     </button>
   );
 }
 
 function FloaterLayer() {
+  const { t } = useT();
   const floaters = useGameStore((s) => s.floaters);
   return (
     <div className="floaters" aria-hidden="true">
       {floaters.map((floater) => (
         <span key={floater.id} className="floater" data-tone={floater.tone}>
-          {floater.text}
+          {t(floater.key, floater.vars)}
         </span>
       ))}
     </div>
@@ -183,6 +198,7 @@ function FloaterLayer() {
 }
 
 function MenuOverlay() {
+  const { t, locale } = useT();
   const best = useGameStore((s) => s.best);
   const startGame = useGameStore((s) => s.startGame);
   const primaryRef = useRef<HTMLButtonElement>(null);
@@ -192,15 +208,15 @@ function MenuOverlay() {
   return (
     <div className="overlay overlay--menu">
       <div className="panel panel--menu">
-        <div className="menu-badge">3D 房间收纳三消</div>
-        <h1 className="menu-title">归位小屋</h1>
-        <p className="menu-sub">卧室、厨房、客厅一团乱麻？把每件物品收回它该在的地方。</p>
+        <div className="menu-badge">{t("brand.subtitle")}</div>
+        <h1 className="menu-title">{t("brand.title")}</h1>
+        <p className="menu-sub">{t("menu.sub")}</p>
 
         <div className="room-route" aria-hidden="true">
           {LEVELS.map((level, index) => (
             <span key={level.roomId} className="route-item">
               <span className="route-dot">{index + 1}</span>
-              <span>{level.name}</span>
+              <span>{t(level.name)}</span>
               {index < LEVELS.length - 1 && <span className="route-arrow">→</span>}
             </span>
           ))}
@@ -210,35 +226,44 @@ function MenuOverlay() {
           <li>
             <span className="rule-icon">👆</span>
             <span>
-              点击<strong>没有被压住</strong>的物品，它会被收进下方的收纳盒
+              {t("menu.rule1.before")}
+              <strong>{t("menu.rule1.strong")}</strong>
+              {t("menu.rule1.after")}
             </span>
           </li>
           <li>
             <span className="rule-icon">✨</span>
             <span>
-              同一种物品凑齐 <strong>3 件</strong>自动归位消除，连续消除还有连击加成
+              {t("menu.rule2.before")}
+              <strong>{t("menu.rule2.strong")}</strong>
+              {t("menu.rule2.after")}
             </span>
           </li>
           <li>
             <span className="rule-icon">📦</span>
             <span>
-              收纳盒只有 <strong>{TRAY_CAPACITY} 格</strong>，放满且凑不成三连就失败啦
+              {t("menu.rule3.before")}
+              <strong>{t("menu.rule3.strong", { capacity: TRAY_CAPACITY })}</strong>
+              {t("menu.rule3.after")}
             </span>
           </li>
         </ul>
 
         <div className="btn-row">
           <button ref={primaryRef} type="button" className="btn btn-primary btn-lg" onClick={startGame}>
-            开始整理
+            {t("menu.start")}
           </button>
         </div>
-        {best > 0 && <div className="menu-best">历史最高分：{best.toLocaleString("zh-CN")}</div>}
+        {best > 0 && (
+          <div className="menu-best">{t("menu.best", { best: formatScore(best, locale) })}</div>
+        )}
       </div>
     </div>
   );
 }
 
 function PauseOverlay() {
+  const { t } = useT();
   const title = useGameStore((s) => s.game.level.title);
   const cleared = useGameStore((s) => s.game.cleared);
   const total = useGameStore((s) => s.game.level.items.length);
@@ -253,19 +278,19 @@ function PauseOverlay() {
     <div className="overlay">
       <div className="panel">
         <div className="panel-emoji">☕</div>
-        <h2 className="panel-title">休息一下</h2>
+        <h2 className="panel-title">{t("pause.title")}</h2>
         <p className="panel-sub">
-          {title} · 已归位 {cleared}/{total}
+          {t("pause.sub", { title: t(title), cleared, total })}
         </p>
         <div className="btn-row">
           <button ref={primaryRef} type="button" className="btn btn-primary" onClick={resume}>
-            继续整理
+            {t("pause.resume")}
           </button>
           <button type="button" className="btn btn-ghost" onClick={retryRoom}>
-            重开本间
+            {t("pause.retryRoom")}
           </button>
           <button type="button" className="btn btn-ghost" onClick={restartGame}>
-            重新开始
+            {t("pause.restart")}
           </button>
         </div>
       </div>
@@ -274,11 +299,12 @@ function PauseOverlay() {
 }
 
 function RoomClearOverlay() {
+  const { t, locale } = useT();
   const roomIndex = useGameStore((s) => s.game.roomIndex);
   const title = useGameStore((s) => s.game.level.title);
   const score = useGameStore((s) => s.game.score);
   const nextRoom = useGameStore((s) => s.nextRoom);
-  const nextTitle = LEVELS[roomIndex + 1]?.title ?? "";
+  const nextTitleKey = LEVELS[roomIndex + 1]?.title ?? "";
   const primaryRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     primaryRef.current?.focus({ preventScroll: true });
@@ -287,17 +313,17 @@ function RoomClearOverlay() {
     <div className="overlay">
       <div className="panel">
         <div className="panel-emoji">✨</div>
-        <h2 className="panel-title">{title}整理完成！</h2>
-        <p className="panel-sub">焕然一新，整整齐齐真舒服。整理奖励 +{ROOM_CLEAR_BONUS}</p>
+        <h2 className="panel-title">{t("roomClear.title", { title: t(title) })}</h2>
+        <p className="panel-sub">{t("roomClear.sub", { bonus: ROOM_CLEAR_BONUS })}</p>
         <div className="stat-grid">
           <div className="stat">
-            <span className="stat-label">当前得分</span>
-            <span className="stat-value">{score.toLocaleString("zh-CN")}</span>
+            <span className="stat-label">{t("stat.currentScore")}</span>
+            <span className="stat-value">{formatScore(score, locale)}</span>
           </div>
         </div>
         <div className="btn-row">
           <button ref={primaryRef} type="button" className="btn btn-primary btn-lg" onClick={nextRoom}>
-            下一间：{nextTitle} →
+            {t("roomClear.next", { next: t(nextTitleKey) })}
           </button>
         </div>
       </div>
@@ -306,6 +332,7 @@ function RoomClearOverlay() {
 }
 
 function WonOverlay() {
+  const { t, locale } = useT();
   const score = useGameStore((s) => s.game.score);
   const best = useGameStore((s) => s.best);
   const isRecord = useGameStore((s) => s.isRecord);
@@ -318,22 +345,22 @@ function WonOverlay() {
     <div className="overlay">
       <div className="panel">
         <div className="panel-emoji">🎉</div>
-        <h2 className="panel-title">三间小屋全部归位！</h2>
-        <p className="panel-sub">卧室、厨房、客厅都变得井井有条，你真是收纳达人。</p>
+        <h2 className="panel-title">{t("won.title")}</h2>
+        <p className="panel-sub">{t("won.sub")}</p>
         <div className="stat-grid">
           <div className="stat">
-            <span className="stat-label">本局得分</span>
-            <span className="stat-value">{score.toLocaleString("zh-CN")}</span>
+            <span className="stat-label">{t("won.score")}</span>
+            <span className="stat-value">{formatScore(score, locale)}</span>
           </div>
           <div className="stat">
-            <span className="stat-label">历史最高</span>
-            <span className="stat-value">{best.toLocaleString("zh-CN")}</span>
+            <span className="stat-label">{t("won.best")}</span>
+            <span className="stat-value">{formatScore(best, locale)}</span>
           </div>
         </div>
-        {isRecord && <div className="record-badge">🏆 新纪录！</div>}
+        {isRecord && <div className="record-badge">{t("won.record")}</div>}
         <div className="btn-row">
           <button ref={primaryRef} type="button" className="btn btn-primary btn-lg" onClick={restartGame}>
-            再整理一次
+            {t("won.again")}
           </button>
         </div>
       </div>
@@ -342,6 +369,7 @@ function WonOverlay() {
 }
 
 function LostOverlay() {
+  const { t, locale } = useT();
   const title = useGameStore((s) => s.game.level.title);
   const score = useGameStore((s) => s.game.score);
   const cleared = useGameStore((s) => s.game.cleared);
@@ -356,22 +384,22 @@ function LostOverlay() {
     <div className="overlay">
       <div className="panel">
         <div className="panel-emoji">📦</div>
-        <h2 className="panel-title">收纳盒放满了！</h2>
+        <h2 className="panel-title">{t("lost.title")}</h2>
         <p className="panel-sub">
-          {title}还有 {total - cleared} 件没归位，下次先凑齐同类再拿新物品吧。
+          {t("lost.sub", { title: t(title), remaining: total - cleared })}
         </p>
         <div className="stat-grid">
           <div className="stat">
-            <span className="stat-label">当前得分</span>
-            <span className="stat-value">{score.toLocaleString("zh-CN")}</span>
+            <span className="stat-label">{t("stat.currentScore")}</span>
+            <span className="stat-value">{formatScore(score, locale)}</span>
           </div>
         </div>
         <div className="btn-row">
           <button ref={primaryRef} type="button" className="btn btn-primary btn-lg" onClick={retryRoom}>
-            重开本间
+            {t("lost.retryRoom")}
           </button>
           <button type="button" className="btn btn-ghost" onClick={restartGame}>
-            从头开始
+            {t("lost.restart")}
           </button>
         </div>
       </div>

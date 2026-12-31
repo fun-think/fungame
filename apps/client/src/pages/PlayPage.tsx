@@ -221,7 +221,11 @@ function PlaySession({ game }: { game: GameMeta }) {
           }
           if (destroyedRef.current) return;
           hostRef.current?.sendInit(
-            { muted: settingsRef.current.muted, quality: settingsRef.current.quality },
+            {
+              muted: settingsRef.current.muted,
+              quality: settingsRef.current.quality,
+              locale: settingsRef.current.locale,
+            },
             save,
           );
         })();
@@ -284,6 +288,11 @@ function PlaySession({ game }: { game: GameMeta }) {
   useEffect(() => {
     hostRef.current?.setMute(settings.muted);
   }, [settings.muted]);
+
+  /* 界面语言实时同步到游戏（游戏内文案随宿主语言切换） */
+  useEffect(() => {
+    hostRef.current?.setLocale(settings.locale);
+  }, [settings.locale]);
 
   /* 游戏就绪后，若焦点还在宿主 body（从详情页点进来等情况），自动把键盘焦点交给游戏 */
   useEffect(() => {

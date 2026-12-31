@@ -95,6 +95,8 @@ export type GameQuality = "low" | "mid" | "high";
 export interface HostSettings {
   muted: boolean;
   quality: GameQuality;
+  /** 界面语言；宿主在 init / setLocale 中下发给游戏，用于游戏内文案国际化 */
+  locale: Locale;
 }
 
 export interface GameResult {
@@ -110,6 +112,7 @@ export type HostCommand =
   | { type: "restart" }
   | { type: "nextLevel" }
   | { type: "setMute"; muted: boolean }
+  | { type: "setLocale"; locale: Locale }
   | { type: "restore"; data: unknown }
   | {
       type: "adResult";

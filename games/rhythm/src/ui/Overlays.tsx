@@ -1,4 +1,5 @@
 /** 弹层：加载中 / 倒计时 / 暂停 / 演出结算（通关或能量耗尽）。 */
+import { useT } from "../game/i18n";
 import { recordKey } from "../game/records";
 import { retry, toMenu, togglePause } from "../game/session";
 import { useGameStore } from "../game/store";
@@ -7,17 +8,8 @@ function fmtScore(n: number): string {
   return Math.round(n).toLocaleString("en-US");
 }
 
-const RANK_TEXT: Record<string, string> = {
-  "S+": "完美无瑕的舞台！",
-  S: "巨星级的演出！",
-  A: "非常精彩的合奏！",
-  B: "稳稳完成了演出！",
-  C: "顺利唱完了整首歌！",
-  D: "再多练几遍会更好！",
-  "-": "能量耗尽，舞台熄灯了…",
-};
-
 export function Overlays() {
+  const { locale, t } = useT();
   const phase = useGameStore((s) => s.phase);
   const loading = useGameStore((s) => s.loading);
   const countdown = useGameStore((s) => s.countdown);
@@ -29,14 +21,16 @@ export function Overlays() {
   const progress = useGameStore((s) => s.progress);
   const records = useGameStore((s) => s.records);
   const song = songs.find((x) => x.id === songId);
+  const songTitle = song ? (locale === "zh" ? song.title : song.titleEn || song.title) : t("brand.title");
+  const difficultyLabel = t(`difficulty.${difficulty}`);
 
   if (loading) {
     return (
-      <div className="overlay loading-overlay">
+      <div className="overlay loading-overlay" data-locale={locale}>
         <div className="loading-box">
           <span className="spinner" aria-hidden="true" />
-          <b>正在调音…</b>
-          <em>LOADING STAGE</em>
+          <b>{t("overlay.loading")}</b>
+          <em>{t("overlay.loadingSub")}</em>
         </div>
       </div>
     );
@@ -44,39 +38,39 @@ export function Overlays() {
 
   if (phase === "countdown") {
     return (
-      <div className="overlay countdown-overlay" aria-live="assertive">
+      <div className="overlay countdown-overlay" aria-live="assertive" data-locale={locale}>
         <div className="countdown-song">
-          <span>{song?.title ?? "节奏星球"}</span>
+          <span>{songTitle}</span>
           <em>
-            {song?.titleEn ?? ""} · {difficulty === "easy" ? "普通" : "困难"}
+            {locale === "zh" && song?.titleEn ? `${song.titleEn} · ${difficultyLabel}` : difficultyLabel}
           </em>
         </div>
         <div key={countdown} className={`countdown-num ${countdown === 0 ? "go" : ""}`}>
           {countdown === 0 ? "GO!" : countdown}
         </div>
-        <p className="countdown-hint">D F J K 敲四轨 · 空格打响星拍</p>
+        <p className="countdown-hint">{t("overlay.countdownHint")}</p>
       </div>
     );
   }
 
   if (phase === "paused") {
     return (
-      <div className="overlay soft">
+      <div className="overlay soft" data-locale={locale}>
         <div className="panel small-panel">
-          <p className="eyebrow">已暂停 · PAUSED</p>
-          <h2>喘口气，灯光还在</h2>
+          <p className="eyebrow">{t("overlay.pausedEyebrow")}</p>
+          <h2>{t("overlay.pausedTitle")}</h2>
           <p className="lead">
-            当前得分 {fmtScore(score)} · 进度 {Math.round(progress * 100)}%
+            {t("overlay.pausedLead", { score: fmtScore(score), pct: Math.round(progress * 100) })}
           </p>
           <div className="button-row">
             <button className="primary" onClick={togglePause}>
-              继续演出
+              {t("overlay.resume")}
             </button>
             <button className="ghost" onClick={retry}>
-              重新开始
+              {t("overlay.restart")}
             </button>
             <button className="ghost" onClick={toMenu}>
-              返回选曲
+              {t("overlay.backToSongs")}
             </button>
           </div>
         </div>
@@ -89,38 +83,42 @@ export function Overlays() {
     const best = records[recordKey(result.songId, result.difficulty)]?.score ?? result.score;
     const acc = (result.accuracy * 100).toFixed(1);
     const rankCls = result.rank.replace("+", "p");
+    const resultSong = songs.find((x) => x.id === result.songId);
+    const zhTitle = resultSong?.title ?? result.songTitle;
+    const enTitle = resultSong?.titleEn ?? result.songTitleEn;
+    const title = locale === "zh" ? zhTitle : enTitle || zhTitle;
+    const diffLabel = t(`difficulty.${result.difficulty}`);
+    const metaLine = locale === "zh" && enTitle ? `${title} · ${enTitle} · ${diffLabel}` : `${title} · ${diffLabel}`;
     return (
-      <div className="overlay soft result-overlay">
+      <div className="overlay soft result-overlay" data-locale={locale}>
         <div className={`panel result-panel ${failed ? "fail-panel" : "win-panel"}`}>
           <div className="result-top">
             <div className={`rank-crest r-${rankCls}`}>
               <span>{result.rank === "-" ? "×" : result.rank}</span>
             </div>
             <div className="result-title">
-              <p className="eyebrow">{failed ? "STAGE BLACKOUT · 能量耗尽" : "STAGE CLEAR · 本曲完成"}</p>
-              <h2>{failed ? "演出中断！" : "演出成功！"}</h2>
-              <p className="result-meta">
-                {result.songTitle} · {result.songTitleEn} · {result.difficultyLabel}
-              </p>
+              <p className="eyebrow">{failed ? t("overlay.failEyebrow") : t("overlay.clearEyebrow")}</p>
+              <h2>{failed ? t("overlay.failTitle") : t("overlay.clearTitle")}</h2>
+              <p className="result-meta">{metaLine}</p>
             </div>
             <div className="result-score-box">
-              <span>本次得分</span>
+              <span>{t("overlay.scoreLabel")}</span>
               <strong>{fmtScore(result.score)}</strong>
               <div className="result-badges">
-                {result.newBest ? <em className="badge new">NEW RECORD</em> : null}
-                {result.fullCombo ? <em className="badge fc">FULL COMBO</em> : null}
-                {result.allPerfect ? <em className="badge ap">ALL PERFECT</em> : null}
+                {result.newBest ? <em className="badge new">{t("overlay.newRecord")}</em> : null}
+                {result.fullCombo ? <em className="badge fc">{t("overlay.fullCombo")}</em> : null}
+                {result.allPerfect ? <em className="badge ap">{t("overlay.allPerfect")}</em> : null}
               </div>
             </div>
           </div>
 
           <div className="stats campaign-stats">
             <div>
-              <span>准确率</span>
+              <span>{t("overlay.statAccuracy")}</span>
               <strong>{acc}%</strong>
             </div>
             <div>
-              <span>最大连击</span>
+              <span>{t("overlay.statMaxCombo")}</span>
               <strong>{result.maxCombo}</strong>
             </div>
             <div className="s-perfect">
@@ -140,37 +138,43 @@ export function Overlays() {
               <strong>{result.miss}</strong>
             </div>
             <div>
-              <span>星拍命中</span>
+              <span>{t("overlay.statStarHits")}</span>
               <strong>
                 {result.starHits}/{result.starTotal}
               </strong>
             </div>
             <div>
-              <span>FEVER 次数</span>
+              <span>{t("overlay.statFever")}</span>
               <strong>×{result.feverCount}</strong>
             </div>
             <div>
-              <span>历史最高</span>
+              <span>{t("overlay.statBest")}</span>
               <strong>{fmtScore(Math.max(best, result.prevBest))}</strong>
             </div>
             <div>
-              <span>曲目进度</span>
+              <span>{t("overlay.statProgress")}</span>
               <strong>{Math.round(result.progress * 100)}%</strong>
             </div>
           </div>
 
           <p className="result-lead">
             {failed
-              ? `坚持到 ${Math.round(result.progress * 100)}%，漏掉太多音符让能量见底了。先稳住长按与滑动链，再用星拍回能！`
-              : `${RANK_TEXT[result.rank] ?? ""} 判定点 ${result.judgedPoints}/${result.totalPoints}，基础分 ${fmtScore(result.baseScore)} / ${fmtScore(result.maxScore)}。`}
+              ? t("overlay.leadFail", { pct: Math.round(result.progress * 100) })
+              : t("overlay.leadClear", {
+                  rank: t(`rankText.${result.rank}`),
+                  judged: result.judgedPoints,
+                  total: result.totalPoints,
+                  base: fmtScore(result.baseScore),
+                  max: fmtScore(result.maxScore),
+                })}
           </p>
 
           <div className="button-row">
             <button className="primary" onClick={retry}>
-              再来一次
+              {t("overlay.playAgain")}
             </button>
             <button className="ghost" onClick={toMenu}>
-              返回选曲
+              {t("overlay.backToSongs")}
             </button>
           </div>
         </div>

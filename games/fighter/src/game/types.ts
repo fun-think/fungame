@@ -21,8 +21,6 @@ export type HitLevel = "low" | "mid" | "overhead";
 
 export interface MoveDef {
   id: MoveId;
-  name: string;
-  nameEn: string;
   startup: number; // frames before active
   active: number; // active frames
   recovery: number; // recovery frames after active

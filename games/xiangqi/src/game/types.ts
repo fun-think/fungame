@@ -110,7 +110,3 @@ export const PIECE_VALUE: Record<number, number> = {
   [CANNON]: 450,
   [SOLDIER]: 100,
 };
-
-export function sideLabel(side: Side): string {
-  return side === RED ? "红方" : "黑方";
-}

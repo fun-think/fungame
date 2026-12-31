@@ -2,7 +2,9 @@ import { useEffect } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useProgress } from "@react-three/drei";
 import * as THREE from "three";
+import { audio } from "./game/audio";
 import { Game } from "./game/Game";
+import { i18n, useT } from "./game/i18n";
 import { CARD_ORDER, LEVELS } from "./game/config";
 import { useGameStore } from "./game/store";
 import { Hud } from "./ui/Hud";
@@ -10,6 +12,46 @@ import { Hud } from "./ui/Hud";
 export default function App() {
   const loading = useProgress((state) => state.active);
   const progress = useProgress((state) => state.progress);
+  useT();
+
+  // 浏览器音频解锁：首次指针 / 键盘操作时恢复 AudioContext 并预加载音频
+  useEffect(() => {
+    const unlock = () => audio.unlock();
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
+  // 背景音乐随游戏状态切换：菜单曲 / 战斗曲 / 最后一波首领曲
+  useEffect(() => {
+    const apply = () => {
+      const state = useGameStore.getState();
+      const waves = LEVELS[state.level]?.waves.length ?? 1;
+      if (state.status === "menu") {
+        audio.setScene("menu");
+        audio.setBgm("bgm_menu");
+      } else if (state.status === "playing") {
+        audio.setScene("playing");
+        audio.setBgm(state.wave >= waves && waves > 1 ? "bgm_boss" : "bgm_battle");
+      } else if (state.status === "paused") {
+        audio.setScene("paused");
+      } else {
+        audio.setScene("over");
+      }
+    };
+    apply();
+    return useGameStore.subscribe(apply);
+  }, []);
+
+  // 调试面板用：?debug=1 时暴露音频状态（不影响正常游戏）
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("debug")) return;
+    (window as unknown as { __zombieAudio?: () => unknown }).__zombieAudio = () =>
+      audio.audioInfo();
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -53,7 +95,9 @@ export default function App() {
         <Game />
       </Canvas>
       <Hud />
-      {loading && <div className="loading">正在载入模型 {Math.round(progress)}%</div>}
+      {loading && (
+        <div className="loading">{i18n.t("load.models", { progress: Math.round(progress) })}</div>
+      )}
     </div>
   );
 }

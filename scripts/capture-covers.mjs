@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** 为全部游戏生成封面与截图（基于构建产物 apps/client/public/games/<id>/）：apps/client/public/covers/<id>. */
+/** 采集全部游戏的实机截图（基于构建产物 apps/client/public/games/<id>/）：apps/client/public/screenshots/<id>-1.jpg（初始画面）与 <id>-2.jpg（游玩画面）。封面 covers/<id>.jpg 为独立设计的商店风格主视觉，不由此脚本生成。 */
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -8,7 +8,6 @@ import { chromium } from "playwright-core";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicRoot = path.join(repoRoot, "apps", "client", "public");
-const outCovers = path.join(publicRoot, "covers");
 const outShots = path.join(publicRoot, "screenshots");
 
 const argv = process.argv.slice(2);
@@ -25,7 +24,7 @@ const externalBase = getFlag("--base");
 
 // 每个游戏的等待时长（毫秒，初始画面）与进入游玩的动作
 const TUNING = {
-  zombie: { wait: 11000 },
+  zombie: { wait: 11000, query: "debug=1" },
   bird: { wait: 8000 },
   flappy: { wait: 8000, playWait: 1400 },
   fruit: { wait: 7000, playWait: 120 },
@@ -36,9 +35,10 @@ const TUNING = {
   rhythm: { wait: 9000, playWait: 0 },
   relic: { wait: 10000, playWait: 0, query: "debug=1" },
   splash: { wait: 9000, playWait: 0, query: "debug=1" },
-  rift: { wait: 9000, playWait: 0, query: "debug=1" },
   topdown: { wait: 9000, playWait: 3500, query: "debug=1&post=0" },
   fighter: { wait: 9000, playWait: 250, query: "debug=1&post=0&low=1" },
+  doudizhu: { wait: 5200, playWait: 2000, query: "debug=1" },
+  kart: { wait: 4200, playWait: 2400, query: "debug=1" },
 };
 
 const EDGE_CANDIDATES = [
@@ -222,6 +222,19 @@ const ACTIONS = {
     }
     await page.waitForTimeout(250);
   },
+  // 茶馆斗地主：菜单截图作封面；用调试探针摆出一局中盘（玩家手牌 14 张、已选出可压的牌）
+  doudizhu: async (page) => {
+    await page
+      .waitForFunction(() => !!window.__doudizhu?.demoPlay, null, { timeout: 15000 })
+      .catch(() => {});
+    await page.evaluate(() => window.__doudizhu?.demoPlay?.()).catch(() => {});
+    await page.waitForTimeout(1800);
+  },
+  // 星环飞车：封面为 ComfyUI 主视觉菜单；进入单场竞速并快进到彩虹之路中段（反重力区 + 彩虹拱门）截图
+  kart: async (page) => {
+    await page.waitForFunction(() => !!window.__kart?.demo, null, { timeout: 20000 }).catch(() => {});
+    await page.evaluate(() => window.__kart?.demo?.("rainbow-road", 150, "unicorn", 15.5)).catch(() => {});
+  },
   // 中国象棋：点「开始对弈」，按 H 呼出锦囊金箭，截取棋局与提示
   xiangqi: async (page) => {
     await page
@@ -232,38 +245,7 @@ const ACTIONS = {
     await page.keyboard.press("h").catch(() => {});
     await page.waitForTimeout(900);
   },
-  // 裂隙突袭：进战斗，把一只突袭者摆到准星前开火，截取第一人称交火画面
-  rift: async (page) => {
-    await page.waitForFunction(() => !!window.__rift, null, { timeout: 20000 }).catch(() => {});
-    await page.evaluate(() => window.__rift?.start?.()).catch(() => {});
-    await page
-      .waitForFunction(() => (window.__rift?.snapshot?.().enemies.length ?? 0) > 0, null, { timeout: 30000 })
-      .catch(() => {});
-    await page
-      .evaluate(() => {
-        const r = window.__rift;
-        if (!r) return;
-        r.engine.player.invuln = 999;
-        const e = r.engine.enemies.find((en) => !en.dead && en.type === "striker") ?? r.engine.enemies[0];
-        const p = r.engine.player;
-        const tx = e ? 0 : 0;
-        const tz = e ? 3.6 : 3.6;
-        if (e) {
-          e.x = tx;
-          e.z = tz;
-          e.vx = 0;
-          e.vz = 0;
-        }
-        const dx = tx - p.x;
-        const dz = tz - p.z;
-        r.setYaw(Math.atan2(-dx, -dz), Math.atan2(1.15 - (p.y + 1.62), Math.hypot(dx, dz)));
-      })
-      .catch(() => {});
-    await page.waitForTimeout(400);
-    await page.evaluate(() => window.__rift?.fire?.(true)).catch(() => {});
-    await page.waitForTimeout(350);
-    await page.evaluate(() => window.__rift?.fire?.(false)).catch(() => {});
-  },  // 星野大割草：点「开始割草」，调试快进 40 秒形成敌潮与特效，关掉自动弹出的升级卡后截图
+  // 星野大割草：点「开始割草」，调试快进 40 秒形成敌潮与特效，关掉自动弹出的升级卡后截图
   topdown: async (page) => {
     await page.locator(".cta").click().catch(() => {});
     await page
@@ -312,13 +294,27 @@ const ACTIONS = {
       await page.mouse.click(placement.x, placement.y).catch(() => {});
       await page.waitForTimeout(300);
     }
-    // 软件渲染下游戏内时间走得比真实时间慢，多等一会儿让第一波僵尸走进草坪
-    await page.waitForTimeout(26000);
+    // 软件渲染下游戏内时间走得比真实时间慢，用 ?debug=1 的调试钩子直接把僵尸摆到草坪上拍展示图
+    await page.evaluate(() => {
+      const api = window.__zombie;
+      if (!api) return;
+      const spots = [
+        ["walker", 0, 4.4],
+        ["crawler", 1, 3.0],
+        ["bruiser", 2, 5.2],
+        ["walker", 2, 2.2],
+        ["crawler", 3, 4.2],
+        ["walker", 4, 3.4],
+        ["crawler", 4, 5.8],
+        ["bruiser", 4, 1.6],
+      ];
+      for (const [type, row, x] of spots) api.spawn(type, row, x, "walk");
+    });
+    await page.waitForTimeout(6000);
   },
 };
 
 async function main() {
-  fs.mkdirSync(outCovers, { recursive: true });
   fs.mkdirSync(outShots, { recursive: true });
 
   const gameDirs = fs
@@ -364,10 +360,9 @@ async function main() {
   const failed = [];
   const done = [];
   for (const id of targets) {
-    const coverPath = path.join(outCovers, `${id}.jpg`);
     const shot1Path = path.join(outShots, `${id}-1.jpg`);
     const shot2Path = path.join(outShots, `${id}-2.jpg`);
-    if (!force && fs.existsSync(coverPath) && fs.existsSync(shot1Path) && fs.existsSync(shot2Path)) {
+    if (!force && fs.existsSync(shot1Path) && fs.existsSync(shot2Path)) {
       console.log(`[shots] ⏭ ${id} 已存在，跳过`);
       continue;
     }
@@ -395,8 +390,7 @@ async function main() {
       await page.waitForSelector("canvas", { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(tuning.wait ?? 6000);
 
-      await page.screenshot({ path: coverPath, type: "jpeg", quality: 82, timeout: 90000 });
-      fs.copyFileSync(coverPath, shot1Path);
+      await page.screenshot({ path: shot1Path, type: "jpeg", quality: 82, timeout: 90000 });
 
       const play = ACTIONS[id] ?? defaultPlay;
       await play(page);

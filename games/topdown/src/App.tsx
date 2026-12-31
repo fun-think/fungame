@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect } from "react";
 import * as THREE from "three";
 import { audio } from "./game/audio";
+import { useT } from "./game/i18n";
 import {
   chooseCard,
   debugSkip,
@@ -37,6 +38,7 @@ const MOVE_KEYS: Record<string, [number, number]> = {
 };
 
 export default function App() {
+  const { locale, t } = useT();
   const phase = useGameStore((s) => s.phase);
   const flash = useGameStore((s) => s.flash);
   const levelUpOpen = useGameStore((s) => s.levelUpOpen);
@@ -201,11 +203,11 @@ export default function App() {
           size: 132,
         },
         buttons: [
-          { label: "冲刺", key: "Space", size: "md", primary: true },
-          { label: "星爆", key: "KeyE", size: "lg", primary: true },
-          { label: "暂停", key: "Escape", size: "sm" },
+          { label: t("touch.dash"), key: "Space", size: "md", primary: true },
+          { label: t("touch.ult"), key: "KeyE", size: "lg", primary: true },
+          { label: t("touch.pause"), key: "Escape", size: "sm" },
         ],
-        hint: "左侧摇杆移动 · 右下冲刺 / 星爆",
+        hint: t("touch.hint"),
       });
     }
 
@@ -218,7 +220,7 @@ export default function App() {
       window.removeEventListener("pointerdown", pointerDown);
       touch?.destroy();
     };
-  }, []);
+  }, [locale, t]);
 
   // show/hide touch overlay with game state
   useEffect(() => {
@@ -287,7 +289,11 @@ export default function App() {
 
       {flash ? <div key={flash.id} className={`screen-flash ${flash.kind}`} aria-hidden="true" /> : null}
       {phase === "playing" && !levelUpOpen && hp > 0 && hp / Math.max(1, maxHp) <= 0.32 ? <div className="low-hp" aria-hidden="true" /> : null}
-      {phase === "playing" && !levelUpOpen ? <div className="aim-hint" aria-hidden="true" /> : null}
+      {phase === "playing" && !levelUpOpen ? (
+        <div className="aim-hint" aria-hidden="true">
+          <span>{t("hud.aimHint")}</span>
+        </div>
+      ) : null}
     </div>
   );
 }

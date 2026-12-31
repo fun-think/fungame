@@ -3,11 +3,15 @@ import type { Difficulty, FighterId, GameMode, MatchResult } from "./types";
 
 export type Phase = "menu" | "playing" | "paused" | "over";
 
+export type BannerVar = string | number | { key: string };
+
 export interface Banner {
   id: number;
   kind: "round" | "fight" | "ko" | "perfect" | "timeup" | "super" | "draw";
   text: string;
-  sub?: string;
+  /** 副标题 i18n key 与变量（变量值可为 { key } 以随语言切换） */
+  subKey?: string;
+  subVars?: Record<string, BannerVar>;
 }
 
 export interface Flash {

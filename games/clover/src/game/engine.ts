@@ -72,6 +72,8 @@ export interface FxEvent {
   y: number;
   n?: number;
   text?: string;
+  /** 需要按当前语言渲染的文案键（由渲染层翻译） */
+  textKey?: string;
   dir?: number;
   big?: boolean;
   tone?: "gold" | "red" | "cyan";
@@ -1101,7 +1103,7 @@ export class CloverEngine {
         this.checkpoint = { x: c.x, y: c.y };
         this.sfx("checkpoint");
         this.fx({ kind: "checkpoint", x: c.x, y: c.y });
-        this.fx({ kind: "text", x: c.x, y: c.y + 2.6, text: "检查点", tone: "cyan" });
+        this.fx({ kind: "text", x: c.x, y: c.y + 2.6, textKey: "fx.checkpoint", tone: "cyan" });
       }
     }
   }

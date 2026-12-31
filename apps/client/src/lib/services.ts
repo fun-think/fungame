@@ -22,4 +22,10 @@ export function assetUrl(relativePath: string): string {
   return `${base}${clean}`;
 }
 
+/** Hero 大图：无文字主视觉（covers/<id>.hero.jpg），避免封面上的标题与页面文案重叠 */
+export function heroUrl(cover: string): string {
+  const stem = cover.replace(/\.en\.jpg$/i, "").replace(/\.jpe?g$/i, "");
+  return assetUrl(`${stem}.hero.jpg`);
+}
+
 export { posterFileName } from "@fungame/services";

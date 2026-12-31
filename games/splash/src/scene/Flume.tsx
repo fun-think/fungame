@@ -1,10 +1,11 @@
 /** 弯道下坡水上滑道（flume）模块 */
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { FLUME_HALF, FLUME_LIP_X, FLUME_WALL_TOP, LANE_XS } from "../game/constants";
 import { engine } from "../game/engine";
+import { useT } from "../game/i18n";
 import { TRACK_DROP, TRACK_PERIOD, curveXAt, heightAt } from "../game/track";
 import { TEX } from "./assets";
 import { makeFoamTexture, makeLaneDashTexture, makeStartBannerTexture } from "./canvasTextures";
@@ -325,8 +326,15 @@ function Bunting() {
 const GATE_S = 28;
 
 function StartGate() {
+  const { locale } = useT();
   const group = useRef<THREE.Group>(null);
-  const banner = useMemo(() => makeStartBannerTexture(), []);
+  const banner = useMemo(() => makeStartBannerTexture(locale), [locale]);
+  useEffect(
+    () => () => {
+      banner.dispose();
+    },
+    [banner],
+  );
   const pose = useMemo(() => {
     const f = createFrame();
     frameAt(GATE_S, f);

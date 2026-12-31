@@ -1,4 +1,5 @@
 import { bindGameBridge, type PlayState } from "@fungame/game-sdk";
+import { i18n } from "./game/i18n.ts";
 import { setPersistHook, useGame } from "./game/store.ts";
 import type { Phase } from "./game/types.ts";
 
@@ -24,7 +25,11 @@ export const bridge = bindGameBridge("xiangqi", useGame, {
     const store = useGame.getState();
     switch (command.type) {
       case "init":
+        i18n.setLocale(command.settings.locale);
         store.applyMuted(command.settings.muted);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
         break;
       case "setMute":
         store.applyMuted(command.muted);

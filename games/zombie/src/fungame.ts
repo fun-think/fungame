@@ -1,6 +1,7 @@
-import { bindGameBridge } from "@fungame/game-sdk";
-import type { PlayState } from "@fungame/shared-types";
+import { bindGameBridge, type PlayState } from "@fungame/game-sdk";
+import { audio } from "./game/audio";
 import { LEVELS } from "./game/config";
+import { i18n } from "./game/i18n";
 import { useGameStore } from "./game/store";
 
 function mapState(status: string): PlayState {
@@ -52,10 +53,18 @@ export const bridge = bindGameBridge("zombie", useGameStore, {
     const store = useGameStore.getState();
     switch (command.type) {
       case "init": {
+        i18n.setLocale(command.settings.locale);
+        audio.setMuted(Boolean(command.settings?.muted));
         const progress = parseProgress(command.save);
         if (progress) store.restoreProgress(progress.level, progress.maxLevel);
         break;
       }
+      case "setMute":
+        audio.setMuted(command.muted);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
+        break;
       case "pause":
         store.pause();
         break;

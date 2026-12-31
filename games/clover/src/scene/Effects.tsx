@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { FxEvent } from "../game/engine";
+import { i18n } from "../game/i18n";
 import { getEngine } from "../game/session";
 import { makeStarTexture } from "./canvasTextures";
 
@@ -44,6 +45,17 @@ interface TextState {
   sprite: THREE.Sprite | null;
 }
 
+const FONT_STACK = "'Arial Black', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif";
+
+/** 按画布宽度自适应字号：英文文案更长时不至于被裁切 */
+function fitFont(ctx: CanvasRenderingContext2D, text: string, size: number, maxWidth: number): void {
+  ctx.font = `900 ${size}px ${FONT_STACK}`;
+  const width = ctx.measureText(text).width;
+  if (width > maxWidth) {
+    ctx.font = `900 ${Math.max(26, Math.floor((size * maxWidth) / width))}px ${FONT_STACK}`;
+  }
+}
+
 const textCache = new Map<string, THREE.CanvasTexture>();
 function textTexture(text: string, color: string): THREE.CanvasTexture {
   const key = text + "|" + color;
@@ -53,7 +65,7 @@ function textTexture(text: string, color: string): THREE.CanvasTexture {
   c.width = 256;
   c.height = 128;
   const ctx = c.getContext("2d")!;
-  ctx.font = "900 78px 'Arial Black', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif";
+  fitFont(ctx, text, 78, 224);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
@@ -273,7 +285,7 @@ export function Effects() {
         }
         break;
       case "text":
-        showText(ev.text ?? "", x, y, TONE_COLOR[ev.tone ?? "gold"] ?? "#ffe36e");
+        showText(ev.textKey ? i18n.t(ev.textKey) : ev.text ?? "", x, y, TONE_COLOR[ev.tone ?? "gold"] ?? "#ffe36e");
         break;
     }
   };

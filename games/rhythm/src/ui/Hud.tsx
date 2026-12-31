@@ -1,5 +1,6 @@
 /** HUD：曲目 / 分数 / 准确率 / 连击 / 能量条与 FEVER / 进度条 / 判定弹字 / 连击里程碑提示。 */
 import { FEVER_TIME } from "../game/constants";
+import { useT } from "../game/i18n";
 import { setMuted, togglePause } from "../game/session";
 import { useGameStore } from "../game/store";
 import { PauseIcon, SoundIcon, StarIcon } from "./icons";
@@ -11,6 +12,7 @@ function padScore(n: number): string {
 }
 
 export function Hud() {
+  const { locale, t } = useT();
   const phase = useGameStore((s) => s.phase);
   const songs = useGameStore((s) => s.songs);
   const songId = useGameStore((s) => s.songId);
@@ -32,20 +34,28 @@ export function Hud() {
 
   if (phase === "menu") return null;
   const song = songs.find((x) => x.id === songId);
+  const songTitle = song ? (locale === "zh" ? song.title : song.titleEn || song.title) : t("brand.title");
+  const difficultyLabel = t(`difficulty.${difficulty}`);
   const low = !feverActive && energy < 25;
   const remaining = Math.max(0, duration - songTime);
 
   return (
-    <div className={`hud phase-${phase}`}>
+    <div className={`hud phase-${phase}`} data-locale={locale}>
       <div className="hud-top">
         <div className="hud-left">
-          <button className="icon-btn" onClick={() => togglePause()} aria-label="暂停" disabled={phase === "over" || phase === "countdown"}>
+          <button
+            className="icon-btn"
+            onClick={() => togglePause()}
+            aria-label={t("hud.pauseAria")}
+            disabled={phase === "over" || phase === "countdown"}
+          >
             <PauseIcon />
           </button>
           <div className="hud-song">
-            <b>{song?.title ?? "节奏星球"}</b>
+            <b>{songTitle}</b>
             <span>
-              {difficulty === "easy" ? "普通" : "困难"} · {song?.titleEn ?? ""}
+              {difficultyLabel}
+              {locale === "zh" && song?.titleEn ? ` · ${song.titleEn}` : ""}
             </span>
           </div>
         </div>
@@ -55,13 +65,15 @@ export function Hud() {
             <span>SCORE</span>
             <b>{padScore(score)}</b>
           </div>
-          <div className="hud-acc">准确率 {Number.isFinite(accuracy) ? accuracy.toFixed(1) : "100.0"}%</div>
+          <div className="hud-acc">
+            {t("hud.accuracy", { acc: Number.isFinite(accuracy) ? accuracy.toFixed(1) : "100.0" })}
+          </div>
         </div>
 
         <div className="hud-right">
           <div className={`hud-energy ${feverActive ? "fever" : ""} ${low ? "low" : ""}`}>
             <div className="energy-head">
-              <span>能量</span>
+              <span>{t("hud.energy")}</span>
               <b>{Math.round(energy)}</b>
             </div>
             <div className="energy-bar">
@@ -76,13 +88,17 @@ export function Hud() {
             </div>
           ) : (
             <div className="hud-time">
-              <span>剩余</span>
+              <span>{t("hud.left")}</span>
               <b>
                 {Math.floor(remaining / 60)}:{String(Math.floor(remaining % 60)).padStart(2, "0")}
               </b>
             </div>
           )}
-          <button className="icon-btn" onClick={() => setMuted(!muted)} aria-label="静音">
+          <button
+            className="icon-btn"
+            onClick={() => setMuted(!muted)}
+            aria-label={t(muted ? "hud.soundUnmuteAria" : "hud.soundAria")}
+          >
             <SoundIcon muted={muted} />
           </button>
         </div>
@@ -97,7 +113,7 @@ export function Hud() {
         {popup ? (
           <div key={popup.id} className={`judge judge-${popup.judgment} ${popup.point === "star" ? "star" : ""}`}>
             <b>{popup.point === "star" && popup.judgment !== "miss" ? "STAR!" : JUDGE_TEXT[popup.judgment]}</b>
-            <span>{popup.judgment === "miss" ? "断连" : `+${popup.delta}`}</span>
+            <span>{popup.judgment === "miss" ? t("hud.missBreak") : `+${popup.delta}`}</span>
           </div>
         ) : null}
         {combo >= 3 && phase !== "over" ? (

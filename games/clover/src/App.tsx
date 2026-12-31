@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect } from "react";
 import * as THREE from "three";
 import { audio } from "./game/audio";
+import { useT } from "./game/i18n";
 import { getEngine, input, nextLevel, retryRun, setMuted, skipIntro, startRun, togglePause, toMenu } from "./game/session";
 import { useGameStore } from "./game/store";
 import { GameScene } from "./scene/Scene";
@@ -20,6 +21,7 @@ function resetInput(): void {
 }
 
 export default function App() {
+  const { locale } = useT();
   const phase = useGameStore((s) => s.phase);
   const levelIndex = useGameStore((s) => s.levelIndex);
   const engine = getEngine();
@@ -141,7 +143,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app">
+    <div className={`app locale-${locale}`}>
       <Canvas
         shadows
         dpr={[1, 1.75]}

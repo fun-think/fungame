@@ -160,6 +160,13 @@ body {
   text-shadow: 0 2px 0 rgba(20, 45, 12, 0.8);
 }
 
+.subtitle.lead {
+  max-width: min(88vw, 520px);
+  font-size: clamp(13px, 1.9vw, 17px);
+  font-weight: 600;
+  opacity: 0.88;
+}
+
 .hint {
   display: inline-flex;
   align-items: center;

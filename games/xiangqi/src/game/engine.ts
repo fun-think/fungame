@@ -412,6 +412,74 @@ export function moveToChinese(boardBefore: Int8Array, move: Move): string {
   return `${subject}${action}`;
 }
 
+/* ------------------------------------------------------------------ */
+/* 英文记谱                                                            */
+/* ------------------------------------------------------------------ */
+
+const EN_PIECE_NAME: Record<number, string> = {
+  [KING]: "General",
+  [ADVISOR]: "Advisor",
+  [ELEPHANT]: "Elephant",
+  [HORSE]: "Horse",
+  [CHARIOT]: "Chariot",
+  [CANNON]: "Cannon",
+  [SOLDIER]: "Soldier",
+};
+
+function enFile(side: Side, x: number): string {
+  // 与中文记谱的数字一致：红方从右向左 1..9，黑方从其右侧 1..9
+  return String(side === RED ? 9 - x : x + 1);
+}
+
+function ordinal(n: number): string {
+  const mod100 = n % 100;
+  const suffix = mod100 >= 11 && mod100 <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th";
+  return `${n}${suffix}`;
+}
+
+/** 把着法转成英文记谱（如 Cannon 2→5、Horse 8+7、Chariot 9+1）。 */
+export function moveToEnglish(boardBefore: Int8Array, move: Move): string {
+  const side = sideOf(move.piece);
+  const t = typeOf(move.piece);
+  const fx = fileOf(move.from);
+  const fy = rankOf(move.from);
+  const tx = fileOf(move.to);
+  const ty = rankOf(move.to);
+  const name = EN_PIECE_NAME[t];
+
+  // 同列同兵种（含自身）
+  const sameFile: number[] = [];
+  for (let y = 0; y < RANKS; y++) {
+    if (boardBefore[sq(fx, y)] === move.piece) sameFile.push(y);
+  }
+  sameFile.sort((a, b) => b * side - a * side); // 靠近对方九宫者为“前”
+
+  let subject: string;
+  if (sameFile.length <= 1) {
+    subject = `${name} ${enFile(side, fx)}`;
+  } else {
+    const idx = sameFile.indexOf(fy);
+    let pos: string;
+    if (sameFile.length === 2) pos = idx === 0 ? "Front" : "Rear";
+    else if (sameFile.length === 3) pos = idx === 0 ? "Front" : idx === 1 ? "Middle" : "Rear";
+    else pos = idx === 0 ? "Front" : idx === sameFile.length - 1 ? "Rear" : ordinal(idx + 1);
+    subject = `${pos} ${name}`;
+  }
+
+  const dx = tx - fx;
+  const dy = ty - fy;
+  const forward = dy * side > 0;
+  let action: string;
+  if (t === HORSE || t === ADVISOR || t === ELEPHANT) {
+    action = `${forward ? "+" : "-"}${enFile(side, tx)}`;
+  } else if (dx === 0) {
+    action = `${forward ? "+" : "-"}${Math.abs(dy)}`;
+  } else {
+    action = `→${enFile(side, tx)}`;
+  }
+  return `${subject}${action.startsWith("→") || sameFile.length <= 1 ? "" : " "}${action}`;
+}
+
 /** 紧凑局面键（用于三次重复局面判和） */
 export function positionKey(board: Int8Array, side: Side): string {
   let key = side === RED ? "r" : "b";

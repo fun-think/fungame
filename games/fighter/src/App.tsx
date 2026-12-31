@@ -5,6 +5,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { audio } from "./game/audio";
 import { DIFFICULTY_ORDER } from "./game/constants";
+import { useT } from "./game/i18n";
 import { input } from "./game/input";
 import { debugApi, retryMatch, startMatch, tickSession, toMenu, toggleMuted, togglePause } from "./game/session";
 import { useGameStore } from "./game/store";
@@ -22,6 +23,7 @@ const PREVENT = new Set([
 ]);
 
 export default function App() {
+  const { locale, t } = useT();
   const phase = useGameStore((s) => s.phase);
   const muted = useGameStore((s) => s.muted);
   const flash = useGameStore((s) => s.flash);
@@ -104,7 +106,7 @@ export default function App() {
     };
   }, []);
 
-  // 触屏控件（仅触屏设备或 ?touch=1 时启用）
+  // 触屏控件（仅触屏设备或 ?touch=1 时启用）；语言切换时按当前语言重建按钮文案
   useEffect(() => {
     const forceTouch = new URLSearchParams(window.location.search).has("touch");
     if (!isTouchDevice() && !forceTouch) return;
@@ -113,14 +115,14 @@ export default function App() {
       enabled: true,
       dpad: { up: "KeyW", down: "KeyS", left: "KeyA", right: "KeyD", repeat: 70 },
       buttons: [
-        { label: "轻拳", key: "KeyJ", size: "sm" },
-        { label: "重拳", key: "KeyK", size: "sm" },
-        { label: "腿法", key: "KeyL", size: "sm" },
-        { label: "气功", key: "Space", size: "sm", primary: true },
-        { label: "升龙", key: "KeyU", size: "sm", primary: true },
-        { label: "超杀", key: "KeyI", size: "sm", primary: true },
+        { label: t("touch.light"), key: "KeyJ", size: "sm" },
+        { label: t("touch.heavy"), key: "KeyK", size: "sm" },
+        { label: t("touch.kick"), key: "KeyL", size: "sm" },
+        { label: t("touch.special"), key: "Space", size: "sm", primary: true },
+        { label: t("touch.uppercut"), key: "KeyU", size: "sm", primary: true },
+        { label: t("touch.super"), key: "KeyI", size: "sm", primary: true },
       ],
-      hint: "左下方向移动 · 后拉或下蹲防御 · 右下出招",
+      hint: t("touch.hint"),
     });
     if (!touch) return;
     touchRef.current = touch;
@@ -129,7 +131,8 @@ export default function App() {
       touch.destroy();
       touchRef.current = null;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
 
   useEffect(() => {
     touchRef.current?.setVisible(phase === "playing");
@@ -154,7 +157,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className={`app ${isTouch ? "is-touch" : ""} phase-${phase}`}>
+    <div className={`app ${isTouch ? "is-touch" : ""} phase-${phase}${locale === "en" ? " lang-en" : ""}`}>
       <Canvas
         shadows
         dpr={LOW ? [1, 1.25] : [1, 1.6]}
@@ -179,8 +182,8 @@ export default function App() {
       <PauseOverlay />
       <ResultOverlay />
       {flash ? <FlashLayer key={flash.id} /> : null}
-      {muted ? <div className="mute-pill" aria-hidden="true">静音 · 按 M 开启</div> : null}
-      {!focused ? <div className="focus-hint" role="status">点击画面以启用键盘操作</div> : null}
+      {muted ? <div className="mute-pill" aria-hidden="true">{t("hud.mutedPill")}</div> : null}
+      {!focused ? <div className="focus-hint" role="status">{t("hud.focusHint")}</div> : null}
     </div>
   );
 }

@@ -231,14 +231,16 @@ button {
   left: 50%;
   top: calc(90px + env(safe-area-inset-top, 0px));
   transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 32px));
   padding: 7px 16px;
-  border-radius: 999px;
+  border-radius: 20px;
   background: rgba(255, 248, 238, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.75);
   color: var(--ink);
   font-size: 13px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.35;
+  text-align: center;
   box-shadow: 0 8px 18px rgba(74, 53, 38, 0.14);
   pointer-events: none;
   animation: toast-in 0.25s ease-out;

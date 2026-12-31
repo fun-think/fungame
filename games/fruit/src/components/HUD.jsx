@@ -1,6 +1,8 @@
 import useGame from '../game/store'
+import { useT } from '../game/i18n'
 
 export default function HUD() {
+  const { locale, t } = useT()
   const status = useGame((s) => s.status)
   const score = useGame((s) => s.score)
   const best = useGame((s) => s.best)
@@ -14,7 +16,7 @@ export default function HUD() {
     <div className="hud">
       <div className="topbar">
         <div className="score-block">
-          <span className="label">SCORE</span>
+          <span className="label">{t('hud.score')}</span>
           <span className="score">{score}</span>
         </div>
         <div className="lives">
@@ -23,26 +25,26 @@ export default function HUD() {
           ))}
         </div>
         <div className="best-block">
-          <span className="label">BEST</span>
+          <span className="label">{t('hud.best')}</span>
           <span className="best">{best}</span>
         </div>
       </div>
 
       {combo > 1 && status === 'playing' && (
         <div className="combo" key={comboKey}>
-          连击 x{combo}
+          {t('hud.combo', { combo })}
         </div>
       )}
 
       {status === 'menu' && (
         <div className="overlay">
           <div className="panel">
-            <p className="subtitle">FRUIT SLICE</p>
-            <h1 className="title">水果切切乐</h1>
-            <p className="tip">滑动鼠标或手指切开水果，连续切割可获得连击加分</p>
-            <p className="tip">每一个炸弹都会结束游戏，别忘了躲开它</p>
+            <h1 className={`title${locale === 'en' ? ' title-en' : ''}`}>{t('brand.title')}</h1>
+            <p className="subtitle">{t('brand.subtitle')}</p>
+            <p className="tip">{t('menu.tipSlice')}</p>
+            <p className="tip">{t('menu.tipBomb')}</p>
             <button className="btn" onClick={start}>
-              开始游戏
+              {t('menu.start')}
             </button>
           </div>
         </div>
@@ -53,11 +55,11 @@ export default function HUD() {
           {reason === 'bomb' && <div className="flash" />}
           <div className="overlay">
             <div className="panel">
-              <h2 className="over-title">{reason === 'bomb' ? '炸弹爆炸了' : '水果溜走了'}</h2>
+              <h2 className="over-title">{reason === 'bomb' ? t('over.bomb') : t('over.miss')}</h2>
               <p className="final-score">{score}</p>
-              <p className="tip">最高分 {best}</p>
+              <p className="tip">{t('over.best', { best })}</p>
               <button className="btn" onClick={start}>
-                再来一局
+                {t('over.retry')}
               </button>
             </div>
           </div>

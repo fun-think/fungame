@@ -304,7 +304,7 @@ export class MoleEngine {
     const pi = phaseAt(this.elapsed);
     if (pi !== this.phaseIndex) {
       this.phaseIndex = pi;
-      this.emitFx({ kind: "phase", slot: -1, x: 0, z: 0, n: pi, text: PHASES[pi].name });
+      this.emitFx({ kind: "phase", slot: -1, x: 0, z: 0, n: pi });
     }
 
     // 出洞调度
@@ -500,7 +500,7 @@ export class MoleEngine {
   }
 
   private comboUp(mult: number): void {
-    this.emitFx({ kind: "combo", slot: -1, x: 0, z: 0, n: mult, text: `连击 ×${mult}`, tone: "gold" });
+    this.emitFx({ kind: "combo", slot: -1, x: 0, z: 0, n: mult, tone: "gold" });
     this.emitSfx("combo");
   }
 
@@ -566,7 +566,7 @@ export class MoleEngine {
   private defuse(m: Mole): void {
     this.defused++;
     this.knock(m, this.rng() < 0.5 ? -1 : 1);
-    this.emitFx({ kind: "defuse", slot: m.slot, x: holeX(m.slot), z: holeZ(m.slot), text: "拆弹", tone: "cyan" });
+    this.emitFx({ kind: "defuse", slot: m.slot, x: holeX(m.slot), z: holeZ(m.slot), tone: "cyan" });
     this.emitSfx("fizzle");
   }
 

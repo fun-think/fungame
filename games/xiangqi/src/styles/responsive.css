@@ -640,3 +640,54 @@
     display: none;
   }
 }
+
+/* ================= 英文文案适配 ================= */
+.app.lang-en .hero-title {
+  flex-wrap: wrap;
+  font-family: var(--font-serif);
+  font-size: clamp(46px, 5vw, 72px);
+  letter-spacing: 0.02em;
+  gap: 0.08em;
+}
+.app.lang-en .hero-eyebrow { letter-spacing: 0.16em; }
+.app.lang-en .hero-sub { margin-top: 18px; }
+.app.lang-en .hero-seal {
+  width: 46px;
+  height: 46px;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+.app.lang-en .hero-poem {
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 1.7vw, 22px);
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+}
+.app.lang-en .hero-desc { font-size: 13px; line-height: 1.65; }
+.app.lang-en .hero-features { gap: 14px 22px; margin-top: 22px; }
+.app.lang-en .hero-features b { letter-spacing: 0.02em; }
+.app.lang-en .panel-kicker { letter-spacing: 0.2em; }
+.app.lang-en .panel-head h2 { font-size: 26px; letter-spacing: 0.03em; }
+.app.lang-en .field-label { align-items: flex-start; }
+.app.lang-en .field-label span { white-space: nowrap; }
+.app.lang-en .field-label small { white-space: normal; line-height: 1.35; max-width: 72%; }
+.app.lang-en .mode-text b { font-size: 13.5px; }
+.app.lang-en .diff-card b { font-size: 13px; letter-spacing: 0.02em; }
+.app.lang-en .start-btn-main { font-size: 23px; letter-spacing: 0.12em; padding-left: 0.12em; }
+.app.lang-en .panel-foot { font-size: 11.5px; }
+.app.lang-en .record { gap: 10px; }
+.app.lang-en .brand-name { letter-spacing: 0.04em; }
+.app.lang-en .player-side { letter-spacing: 0.02em; }
+.app.lang-en .side-panel { width: 304px; }
+.app.lang-en .side-head h3,
+.app.lang-en .sheet-head h3 { letter-spacing: 0.02em; }
+.app.lang-en .move-row { grid-template-columns: 24px 1fr 1fr; gap: 3px; }
+.app.lang-en .move-cell { font-size: 13px; letter-spacing: 0.01em; }
+.app.lang-en .move-empty small { max-width: 230px; }
+.app.lang-en .modal-kicker { letter-spacing: 0.18em; }
+.app.lang-en .modal h2 { letter-spacing: 0.04em; }
+.app.lang-en .over-title-wrap h2 { font-size: clamp(28px, 3.6vw, 40px); }
+.app.lang-en .over-stats .stat span { letter-spacing: 0.04em; }
+.app.lang-en .check-stamp span { font-size: clamp(40px, 5vw, 64px); letter-spacing: 0.08em; }
+.app.lang-en .toast { letter-spacing: 0.02em; }
+.app.lang-en .sheet-body .move-cell { font-size: 15px; }

@@ -29,6 +29,7 @@ import {
   type UpgradeId,
   type WeaponId,
 } from "./constants";
+import { i18n } from "./i18n";
 import { makeRng, pick, range, weighted, type Rng } from "./rng";
 
 export type EngineMode = "playing" | "levelup" | "victory" | "dead";
@@ -369,7 +370,18 @@ export class MowEngine {
       const a = (i / 8) * Math.PI * 2 + 0.3;
       this.spawnEnemy("gloop", Math.cos(a) * 8.2, Math.sin(a) * 8.2, false, 0.45);
     }
-    this.pushNotice(`第一章 · ${CHAPTERS[0].name}`, 3);
+    this.noticeChapter(0);
+  }
+
+  /** 章节开场 / 切换提示（文案随语言切换） */
+  private noticeChapter(i: number): void {
+    this.pushNotice(
+      i18n.t("notice.chapter", {
+        n: i18n.t(`chapter.num.${i + 1}`),
+        name: i18n.t(`chapter.${i + 1}.name`),
+      }),
+      3,
+    );
   }
 
   /* ------------------------------------------------------------ queues */
@@ -472,7 +484,7 @@ export class MowEngine {
       enemies: this.enemies.length,
       bossHp: boss ? Math.max(0, boss.hp) : 0,
       bossMaxHp: boss ? boss.maxHp : 0,
-      bossName: boss ? (boss.isFinalBoss ? "吞星大王 · 星蚀形态" : "吞星大王") : "",
+      bossName: boss ? i18n.t(boss.isFinalBoss ? "boss.finalName" : "boss.name") : "",
       bossFinal: boss ? boss.isFinalBoss : false,
       chapter: chapterAt(this.time).index,
       victoryReason: this.victoryReason,
@@ -654,7 +666,7 @@ export class MowEngine {
     this.sfx("bossroar");
     this.hitstop = Math.max(this.hitstop, 0.08);
     this.trauma = Math.max(this.trauma, 0.65);
-    this.pushNotice(isFinal ? "终焉首领 · 吞星大王〔星蚀形态〕" : "首领降临 · 吞星大王", 1);
+    this.pushNotice(i18n.t(isFinal ? "notice.finalBossSpawn" : "notice.bossSpawn"), 1);
   }
 
   /* ------------------------------------------------------------ combat helpers */
@@ -741,7 +753,7 @@ export class MowEngine {
       this.ultReadyNotified = true;
       this.fx({ kind: "ultReady" });
       this.sfx("nova_ready");
-      this.pushNotice("星爆充能完毕！按 E / 点技能键清屏", 0);
+      this.pushNotice(i18n.t("notice.ultReady"), 0);
     }
   }
 
@@ -786,7 +798,7 @@ export class MowEngine {
         this.finishVictory("boss");
         return;
       }
-      this.pushNotice("吞星大王 · 击破！", 0);
+      this.pushNotice(i18n.t("notice.bossDown"), 0);
       return;
     }
 
@@ -1483,7 +1495,7 @@ export class MowEngine {
             this.trauma = Math.max(this.trauma, 0.7);
             this.fx({ kind: "bossPhase", x: e.x, z: e.z });
             this.sfx("bossroar");
-            this.pushNotice("星蚀觉醒 · 吞星大王进入狂怒！", 1);
+            this.pushNotice(i18n.t("notice.enrage"), 1);
           }
           this.updateBoss(e, dt, nx, nz, dist);
         }
@@ -1720,7 +1732,7 @@ export class MowEngine {
         for (const g of this.gems) if (!g.dead) g.magnet = true;
         this.fx({ kind: "pickup", x: k.x, z: k.z, tone: 2 });
         this.sfx("pickup");
-        this.pushNotice("磁力线圈 · 全图星屑吸取！", 2);
+        this.pushNotice(i18n.t("notice.magnet"), 2);
       } else {
         this.addUltCharge(25);
         this.score += 150;
@@ -1737,7 +1749,7 @@ export class MowEngine {
     for (let i = this.chapterIdx + 1; i < CHAPTERS.length; i++) {
       if (t >= CHAPTERS[i].at) {
         this.chapterIdx = i;
-        this.pushNotice(`第${["一", "二", "三", "四"][i]}章 · ${CHAPTERS[i].name}`, 3);
+        this.noticeChapter(i);
         this.sfx("combo", 0.3);
       }
     }
@@ -1745,7 +1757,7 @@ export class MowEngine {
     // boss warnings & spawns
     if (!this.tFirstWarn && t >= BOSS_FIRST_TIME - BOSS_WARN_LEAD) {
       this.tFirstWarn = true;
-      this.pushNotice("警告 · 吞星大王即将降临！", 1);
+      this.pushNotice(i18n.t("notice.warn"), 1);
       this.sfx("boss_warn", 0.5);
     }
     if (!this.firstBossSpawned && t >= BOSS_FIRST_TIME) {
@@ -1754,7 +1766,7 @@ export class MowEngine {
     }
     if (!this.tFinalWarn && t >= BOSS_FINAL_TIME - BOSS_WARN_LEAD) {
       this.tFinalWarn = true;
-      this.pushNotice("终焉警告 · 星蚀形态即将苏醒！", 1);
+      this.pushNotice(i18n.t("notice.finalWarn"), 1);
       this.sfx("boss_warn", 0.5);
     }
     if (!this.finalBossSpawned && t >= BOSS_FINAL_TIME) {
@@ -1782,7 +1794,7 @@ export class MowEngine {
       this.spawnSurge(t);
       this.fx({ kind: "spawn", x: this.player.x, z: this.player.z, r: 13.5, n: 0 });
       const n = 7 + Math.floor(t / 16);
-      this.pushNotice(`虫潮涌动 · ${Math.min(26, n)} 只敌人来袭`, 2);
+      this.pushNotice(i18n.t("notice.surge", { n: Math.min(26, n) }), 2);
     }
   }
 

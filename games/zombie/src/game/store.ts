@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { audio } from "./audio";
+import { i18n } from "./i18n";
 import { CARDS, LEVELS, MOWER_X, ROWS, START_SUN, laneX, laneZ } from "./config";
 import type {
   Cell,
@@ -92,6 +94,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   start: (level) => {
     const index = level ?? get().level;
     const def = LEVELS[index];
+    audio.sfx("ui");
     set({
       status: "playing",
       runId: get().runId + 1,
@@ -110,7 +113,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
       explosions: [],
       cooldowns: {},
       hovered: null,
-      announcement: { text: def ? `第 ${index + 1} 关 · ${def.name}` : "准备迎战！", at: 0 },
+      announcement: {
+        text: def
+          ? i18n.t("announce.levelStart", { n: index + 1, name: i18n.t(`level.${index}`) })
+          : i18n.t("announce.ready"),
+        at: 0,
+      },
     });
   },
 
@@ -121,14 +129,21 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   pause: () => {
-    if (get().status === "playing") set({ status: "paused" });
+    if (get().status !== "playing") return;
+    audio.sfx("ui");
+    set({ status: "paused" });
   },
 
   resume: () => {
-    if (get().status === "paused") set({ status: "playing" });
+    if (get().status !== "paused") return;
+    audio.sfx("ui");
+    set({ status: "playing" });
   },
 
-  select: (id) => set({ selected: id }),
+  select: (id) => {
+    audio.sfx(id ? "select" : "ui");
+    set({ selected: id });
+  },
 
   setHovered: (cell) => set({ hovered: cell }),
 
@@ -137,10 +152,20 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (state.status !== "playing" || !state.selected) return;
     const def = CARDS[state.selected];
     if (!def) return;
-    if (state.sun < def.cost) return;
-    if ((state.cooldowns[def.id] ?? 0) > state.gameTime) return;
-    if (state.plants.some((plant) => plant.row === row && plant.col === col)) return;
+    if (state.sun < def.cost) {
+      audio.sfx("deny");
+      return;
+    }
+    if ((state.cooldowns[def.id] ?? 0) > state.gameTime) {
+      audio.sfx("deny");
+      return;
+    }
+    if (state.plants.some((plant) => plant.row === row && plant.col === col)) {
+      audio.sfx("deny");
+      return;
+    }
 
+    audio.sfx("plant");
     const plant: PlantEntity = {
       id: newId(),
       defId: def.id,
@@ -168,6 +193,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const state = get();
     const sun = state.suns.find((item) => item.id === id);
     if (!sun) return;
+    audio.sfx("sun");
     if (!screen) {
       set({ sun: state.sun + sun.value, suns: state.suns.filter((item) => item.id !== id) });
       return;
@@ -228,21 +254,30 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set((state) => ({ suns: state.suns.filter((item) => !dead.has(item.id)) }));
   },
 
-  activateMower: (id) =>
+  activateMower: (id) => {
+    audio.sfx("mower");
     set((state) => ({
       mowers: state.mowers.map((mower) => (mower.id === id ? { ...mower, state: "running" } : mower)),
-    })),
+    }));
+  },
 
   removeMower: (id) => set((state) => ({ mowers: state.mowers.filter((mower) => mower.id !== id) })),
 
-  setVictory: () =>
+  setVictory: () => {
+    audio.sfx("victory");
+    audio.duck(2.2, 0.07);
     set((state) => ({
       status: "won",
       // 通关即解锁下一关
       maxLevel: Math.max(state.maxLevel, Math.min(state.level + 1, LEVELS.length - 1)),
-    })),
+    }));
+  },
 
-  setDefeat: () => set({ status: "lost" }),
+  setDefeat: () => {
+    audio.sfx("defeat");
+    audio.duck(2, 0.07);
+    set({ status: "lost" });
+  },
 
   setWave: (wave) => set({ wave }),
 

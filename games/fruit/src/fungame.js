@@ -1,4 +1,5 @@
 import { bindGameBridge } from "@fungame/game-sdk";
+import { i18n } from "./game/i18n";
 import useGame from "./game/store";
 
 /** 接入趣游盒子宿主：水果切切乐 */
@@ -10,6 +11,18 @@ export const bridge = bindGameBridge("fruit", useGame, {
     extra: (s) => ({ lives: s.lives, combo: s.combo }),
   },
   onCommand(command) {
-    if (command.type === "restart") useGame.getState().start();
+    switch (command.type) {
+      case "init":
+        i18n.setLocale(command.settings.locale);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
+        break;
+      case "restart":
+        useGame.getState().start();
+        break;
+      default:
+        break;
+    }
   },
 });

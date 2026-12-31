@@ -93,113 +93,22 @@ export const PASSIVE_MAX: Record<PassiveId, number> = {
   haste: 4,
 };
 
+/** 强化/武器的展示配色；名称、图标与描述文案见 i18n.ts（按 id 取键） */
 export interface UpgradeDef {
-  name: string;
-  icon: string;
-  en: string;
   color: string;
-  desc: (nextLevel: number) => string;
 }
 
 export const UPGRADE_DEFS: Record<UpgradeId, UpgradeDef> = {
-  orbit: {
-    name: "回旋月刃",
-    icon: "刃",
-    en: "ORBIT BLADES",
-    color: "#5eead4",
-    desc: (lv) =>
-      [
-        "解锁：两枚月刃绕身回旋，持续切割靠近的虫群。",
-        "月刃 +1（共 3 枚），伤害 15 → 18。",
-        "月刃 +1（共 4 枚），轨道更大、转速更快，伤害 22。",
-        "伤害 28，月刃附带灼烧，命中后持续掉血。",
-        "月刃 +1（共 5 枚），轨道最大、转速最快，伤害 35，灼烧更强。",
-      ][lv - 1] ?? "",
-  },
-  bolt: {
-    name: "星能飞弹",
-    icon: "弹",
-    en: "STAR BOLTS",
-    color: "#fde047",
-    desc: (lv) =>
-      [
-        "解锁：自动向最近的敌人发射追踪星弹。",
-        "每次多射 1 枚，射速更快，伤害 17。",
-        "星弹可贯穿 1 个敌人，伤害 20。",
-        "每次多射 1 枚并附带小范围溅射，伤害 24。",
-        "每次 4 连发、贯穿 2 个敌人、更大溅射，伤害 29。",
-      ][lv - 1] ?? "",
-  },
-  nova: {
-    name: "震地新星",
-    icon: "星",
-    en: "NOVA PULSE",
-    color: "#a78bfa",
-    desc: (lv) =>
-      [
-        "解锁：蓄能后向四周释放震地冲击波，击退并伤害周围敌人。",
-        "范围 4.1 米，伤害 28，冷却缩短。",
-        "范围 4.6 米，伤害 36，击退更强。",
-        "范围 5.1 米，伤害 46，冷却 2.2 秒。",
-        "范围 5.7 米，伤害 60，并追加第二段冲击波。",
-      ][lv - 1] ?? "",
-  },
-  meteor: {
-    name: "流星火雨",
-    icon: "陨",
-    en: "METEOR RAIN",
-    color: "#fb923c",
-    desc: (lv) =>
-      [
-        "解锁：周期性召唤流星砸向敌群，范围爆炸。",
-        "每次召唤 2 颗流星，伤害 44。",
-        "爆炸范围与伤害提升，附带灼烧。",
-        "每次 3 颗流星，冷却缩短至 2 秒，伤害 70。",
-        "每次 4 颗流星，更大爆炸范围，伤害 88，灼烧更强。",
-      ][lv - 1] ?? "",
-  },
-  speed: {
-    name: "疾风涡轮",
-    icon: "靴",
-    en: "TURBO WHEELS",
-    color: "#38bdf8",
-    desc: () => "移动速度 +9%。",
-  },
-  vitality: {
-    name: "活力核心",
-    icon: "心",
-    en: "VITAL CORE",
-    color: "#f87171",
-    desc: () => "最大生命 +25，并立刻回复 25 点生命。",
-  },
-  magnet: {
-    name: "磁力线圈",
-    icon: "磁",
-    en: "MAGNET COIL",
-    color: "#22d3ee",
-    desc: () => "星屑拾取范围 +35%。",
-  },
-  crit: {
-    name: "暴击电容",
-    icon: "暴",
-    en: "CRIT CAPACITOR",
-    color: "#fb7185",
-    desc: () => "暴击率 +7%（暴击造成 2 倍伤害）。",
-  },
-  power: {
-    name: "星能增幅",
-    icon: "力",
-    en: "POWER AMP",
-    color: "#f472b6",
-    desc: () => "所有武器伤害 +12%。",
-  },
-  haste: {
-    name: "急速齿轮",
-    icon: "速",
-    en: "OVERCLOCK",
-    color: "#facc15",
-    desc: () => "所有武器冷却与攻击频率加快 10%。",
-  },
+  orbit: { color: "#5eead4" },
+  bolt: { color: "#fde047" },
+  nova: { color: "#a78bfa" },
+  meteor: { color: "#fb923c" },
+  speed: { color: "#38bdf8" },
+  vitality: { color: "#f87171" },
+  magnet: { color: "#22d3ee" },
+  crit: { color: "#fb7185" },
+  power: { color: "#f472b6" },
+  haste: { color: "#facc15" },
 };
 
 export const WEAPON_IDS: WeaponId[] = ["orbit", "bolt", "nova", "meteor"];
@@ -210,7 +119,6 @@ export const PASSIVE_IDS: PassiveId[] = ["speed", "vitality", "magnet", "crit", 
 export type EnemyKind = "gloop" | "spikebug" | "gloomstone" | "spitter" | "boss";
 
 export interface EnemyDef {
-  name: string;
   hp: number;
   speed: number;
   radius: number;
@@ -221,11 +129,11 @@ export interface EnemyDef {
 }
 
 export const ENEMY_DEFS: Record<EnemyKind, EnemyDef> = {
-  gloop: { name: "咕噜团", hp: 24, speed: 2.75, radius: 0.46, dmg: 8, xp: 1, score: 10, color: "#a855f7" },
-  spikebug: { name: "刺刺虫", hp: 18, speed: 3.05, radius: 0.4, dmg: 10, xp: 1, score: 14, color: "#fb923c" },
-  gloomstone: { name: "石墩墩", hp: 105, speed: 1.55, radius: 0.68, dmg: 16, xp: 3, score: 35, color: "#818cf8" },
-  spitter: { name: "幽幽眼", hp: 42, speed: 2.8, radius: 0.48, dmg: 10, xp: 3, score: 30, color: "#c084fc" },
-  boss: { name: "吞星大王", hp: 640, speed: 2.2, radius: 1.35, dmg: 22, xp: 30, score: 1200, color: "#d946ef" },
+  gloop: { hp: 24, speed: 2.75, radius: 0.46, dmg: 8, xp: 1, score: 10, color: "#a855f7" },
+  spikebug: { hp: 18, speed: 3.05, radius: 0.4, dmg: 10, xp: 1, score: 14, color: "#fb923c" },
+  gloomstone: { hp: 105, speed: 1.55, radius: 0.68, dmg: 16, xp: 3, score: 35, color: "#818cf8" },
+  spitter: { hp: 42, speed: 2.8, radius: 0.48, dmg: 10, xp: 3, score: 30, color: "#c084fc" },
+  boss: { hp: 640, speed: 2.2, radius: 1.35, dmg: 22, xp: 30, score: 1200, color: "#d946ef" },
 };
 
 export const SWARM_CAP = 160;
@@ -237,16 +145,14 @@ export const PROJ_CAP = 96;
 export interface ChapterDef {
   index: number;
   at: number;
-  name: string;
-  en: string;
   color: string;
 }
 
 export const CHAPTERS: ChapterDef[] = [
-  { index: 1, at: 0, name: "初露锋芒", en: "RISING TIDE", color: "#a3e635" },
-  { index: 2, at: 45, name: "虫潮涌动", en: "SWARM SURGE", color: "#22d3ee" },
-  { index: 3, at: 110, name: "星夜狂潮", en: "STARFALL FRENZY", color: "#f472b6" },
-  { index: 4, at: 180, name: "星蚀终章", en: "ECLIPSE FINALE", color: "#fb923c" },
+  { index: 1, at: 0, color: "#a3e635" },
+  { index: 2, at: 45, color: "#22d3ee" },
+  { index: 3, at: 110, color: "#f472b6" },
+  { index: 4, at: 180, color: "#fb923c" },
 ];
 
 export function chapterAt(t: number): ChapterDef {

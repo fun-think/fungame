@@ -3,6 +3,7 @@ import { audio } from "./audio";
 import { APPROACH, FEVER_TIME, FX_SCORE, LANES, SPEED, WINDOWS } from "./constants";
 import { loadChart, loadManifest } from "./chart";
 import { RhythmEngine, rankFor } from "./engine";
+import { i18n } from "./i18n";
 import { applyResult, loadMuted, loadOffset, loadPick, loadRecords, persistRecords, recordKey, saveMuted, saveOffset, savePick } from "./records";
 import { useGameStore, type JudgePopup, type ResultInfo } from "./store";
 import type { Chart, Difficulty, EngineEvent, EngineResult, PointKind, SongMeta } from "./types";
@@ -186,7 +187,7 @@ export async function startSelected(): Promise<void> {
   } catch (err) {
     if (token !== startToken) return;
     useGameStore.getState().patch({ loading: false });
-    useGameStore.getState().say(`加载失败：${String((err as Error)?.message ?? err)}`, "red");
+    useGameStore.getState().say(i18n.t("toast.loadFailed", { error: String((err as Error)?.message ?? err) }), "red");
   }
 }
 
@@ -410,15 +411,15 @@ function handleEvents(e: RhythmEngine, events: EngineEvent[]): void {
         for (const m of ms) if (ev.combo >= m && m > lastMilestone) crossed = m;
         if (crossed && crossed <= ms[ms.length - 1]) {
           lastMilestone = crossed;
-          store.say(`${crossed} 连击！`, crossed >= 100 ? "gold" : "cyan");
+          store.say(i18n.t("toast.comboMilestone", { n: crossed }), crossed >= 100 ? "gold" : "cyan");
         }
       }
     } else if (ev.kind === "feverStart") {
       audio.sfx("fever");
       store.patch({ flash: { id: (store.flash?.id ?? 0) + 1, kind: "fever" } });
-      store.say("FEVER！得分 ×2", "gold");
+      store.say(i18n.t("toast.feverStart"), "gold");
     } else if (ev.kind === "feverEnd") {
-      store.say("FEVER 结束 · 能量回落到 50", "cyan");
+      store.say(i18n.t("toast.feverEnd"), "cyan");
     }
   }
 }
@@ -463,7 +464,6 @@ function finishRun(e: RhythmEngine): void {
   const store = useGameStore.getState();
   const result: EngineResult = e.result();
   const song = matchSongMeta();
-  const meta = currentChartMeta();
   const rec = store.records[recordKey(result.songId, result.difficulty)];
   const { map, isNew, prevBest } = applyResult(store.records, result);
   if (isNew) persistRecords(map);
@@ -472,7 +472,7 @@ function finishRun(e: RhythmEngine): void {
     ...result,
     songTitle: song?.title ?? result.songId,
     songTitleEn: song?.titleEn ?? "",
-    difficultyLabel: meta?.label ?? (result.difficulty === "hard" ? "困难" : "普通"),
+    difficultyLabel: i18n.t(result.difficulty === "hard" ? "difficulty.hard" : "difficulty.easy"),
     newBest: isNew && result.status === "cleared",
     prevBest,
     record: !!rec,

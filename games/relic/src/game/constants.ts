@@ -20,14 +20,15 @@ export interface ComboTier {
   min: number;
   mult: number;
   label: string;
+  labelKey: string;
 }
 
 /** 连击倍率档位（从高到低匹配）。 */
 export const COMBO_TIERS: ComboTier[] = [
-  { min: 15, mult: 3, label: "琳琅满目" },
-  { min: 10, mult: 2.5, label: "行云流水" },
-  { min: 6, mult: 2, label: "慧眼如炬" },
-  { min: 3, mult: 1.5, label: "渐入佳境" },
+  { min: 15, mult: 3, label: "琳琅满目", labelKey: "combo.tier.dazzling" },
+  { min: 10, mult: 2.5, label: "行云流水", labelKey: "combo.tier.flowing" },
+  { min: 6, mult: 2, label: "慧眼如炬", labelKey: "combo.tier.keen" },
+  { min: 3, mult: 1.5, label: "渐入佳境", labelKey: "combo.tier.zone" },
 ];
 
 export function comboMult(combo: number): number {

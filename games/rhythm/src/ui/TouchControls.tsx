@@ -1,6 +1,7 @@
 /** 触屏 / 鼠标操作区：四轨透明点按区（支持按住拖动滑过轨道）+ 右下角星拍按钮。 */
 import { useRef } from "react";
 import { LANE_COLORS } from "../game/constants";
+import { useT } from "../game/i18n";
 import { pressLane, pressStar, releaseLane } from "../game/session";
 import { useGameStore } from "../game/store";
 import { StarIcon } from "./icons";
@@ -11,6 +12,7 @@ function laneFromX(clientX: number, rect: DOMRect): number {
 }
 
 export function TouchControls() {
+  const { t } = useT();
   const phase = useGameStore((s) => s.phase);
   const laneMask = useGameStore((s) => s.laneMask);
   const ref = useRef<HTMLDivElement>(null);
@@ -76,10 +78,10 @@ export function TouchControls() {
           e.preventDefault();
           if (active) pressStar();
         }}
-        aria-label="星拍"
+        aria-label={t("starButton.aria")}
       >
         <StarIcon />
-        <span>星拍</span>
+        <span>{t("starButton.label")}</span>
         <em>SPACE</em>
       </button>
     </>

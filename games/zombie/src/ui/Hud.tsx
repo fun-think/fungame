@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { CARDS, CARD_ORDER, LEVELS } from "../game/config";
 import { useCardArt } from "../game/cardArt";
+import { useT } from "../game/i18n";
 import { useGameStore } from "../game/store";
 import type { FlyingSun } from "../game/types";
 
@@ -33,6 +34,7 @@ function FlyingSunOrb({ flight }: { flight: FlyingSun }) {
 }
 
 export function Hud() {
+  const { t } = useT();
   const status = useGameStore((state) => state.status);
   const level = useGameStore((state) => state.level);
   const maxLevel = useGameStore((state) => state.maxLevel);
@@ -78,10 +80,13 @@ export function Hud() {
         <div className="wave-panel">
           <div className="wave-row">
             <span className="wave-label">
-              第 {level + 1} 关 · {levelDef?.name ?? ""} ·{" "}
-              {wave === 0 ? "准备阶段" : `第 ${wave} / ${totalWaves} 波`}
+              {t("hud.stage", {
+                level: level + 1,
+                name: t(`level.${level}`),
+                phase: wave === 0 ? t("hud.prepare") : t("hud.wave", { wave, total: totalWaves }),
+              })}
             </span>
-            <span className="wave-alive">场上僵尸 {zombiesAlive}</span>
+            <span className="wave-alive">{t("hud.alive", { alive: zombiesAlive })}</span>
           </div>
           <div className="wave-track">
             <div className="wave-fill" style={{ width: `${(wave / totalWaves) * 100}%` }} />
@@ -89,10 +94,10 @@ export function Hud() {
         </div>
         <div className="top-actions">
           <button className="icon-btn" onClick={togglePause}>
-            {status === "paused" ? "继续" : "暂停"}
+            {status === "paused" ? t("hud.resume") : t("hud.pause")}
           </button>
           <button className="icon-btn" onClick={() => start()}>
-            重开
+            {t("hud.restart")}
           </button>
         </div>
       </div>
@@ -110,10 +115,10 @@ export function Hud() {
                 className={`seed${active ? " active" : ""}${affordable ? "" : " expensive"}`}
                 onClick={() => select(active ? null : id)}
                 disabled={remaining > 0.01 || closed}
-                title={`${def.name} · ${def.cost} 阳光`}
+                title={t("hud.cardTitle", { name: t(`card.${id}`), cost: def.cost })}
               >
                 <span className="seed-bar" style={{ background: def.color }} />
-                <span className="seed-name">{def.name}</span>
+                <span className="seed-name">{t(`card.${id}`)}</span>
                 {art[id] ? (
                   <img className="seed-art" src={art[id]} alt="" draggable={false} />
                 ) : (
@@ -133,9 +138,7 @@ export function Hud() {
         </div>
         {status === "playing" && (
           <div className="hint">
-            {selected
-              ? `已选择 ${CARDS[selected].name}，点击草坪空格放置`
-              : "植物负责生产阳光，坦克与炮塔负责射击 · 点击阳光收集"}
+            {selected ? t("hud.hintSelected", { name: t(`card.${selected}`) }) : t("hud.hintIdle")}
           </div>
         )}
       </div>
@@ -152,17 +155,17 @@ export function Hud() {
 
       {status === "menu" && (
         <Overlay>
-          <div className="brand">植物守卫战</div>
-          <p className="lead">植物生产阳光，坦克和炮塔发射炮弹与子弹，守住房子别让僵尸走过草坪。</p>
+          <div className="brand">{t("brand.title")}</div>
+          <p className="lead">{t("menu.lead")}</p>
           <div className="rules">
             <div>
-              <b>1</b> 选择卡片，再点击草坪格子放置植物或炮塔
+              <b>1</b> {t("menu.rule1")}
             </div>
             <div>
-              <b>2</b> 点击从天而降或植物产出的阳光，积攒资源
+              <b>2</b> {t("menu.rule2")}
             </div>
             <div>
-              <b>3</b> 僵尸越过草坪会触发割草机，每一行只有一次机会
+              <b>3</b> {t("menu.rule3")}
             </div>
           </div>
 
@@ -175,12 +178,12 @@ export function Hud() {
                   className={`level-btn${index === level ? " active" : ""}`}
                   disabled={locked}
                   onClick={() => start(index)}
-                  title={`可用卡 ${item.cards.length} 张 · 起始阳光 ${item.startSun}`}
+                  title={t("menu.levelAttr", { cards: item.cards.length, sun: item.startSun })}
                 >
-                  <span className="level-no">第 {index + 1} 关</span>
-                  <span className="level-name">{item.name}</span>
+                  <span className="level-no">{t("menu.levelNo", { n: index + 1 })}</span>
+                  <span className="level-name">{t(`level.${index}`)}</span>
                   <span className={`level-diff lv-${index}`}>
-                    {locked ? "未解锁" : item.difficulty}
+                    {locked ? t("menu.locked") : t(`diff.${index}`)}
                   </span>
                 </button>
               );
@@ -188,22 +191,22 @@ export function Hud() {
           </div>
 
           <button className="primary" onClick={() => start(level)}>
-            {level === 0 ? "开始游戏" : `继续第 ${level + 1} 关`}
+            {level === 0 ? t("menu.start") : t("menu.continue", { n: level + 1 })}
           </button>
-          <p className="tip">快捷键：1-9 选择卡片，空格暂停，Esc 取消选择</p>
+          <p className="tip">{t("menu.tip")}</p>
         </Overlay>
       )}
 
       {status === "paused" && (
         <Overlay>
-          <h2>游戏暂停</h2>
-          <p>草坪暂时安静了下来。</p>
+          <h2>{t("pause.title")}</h2>
+          <p>{t("pause.desc")}</p>
           <div className="row-btns">
             <button className="primary" onClick={resume}>
-              继续
+              {t("pause.resume")}
             </button>
             <button className="ghost" onClick={() => start()}>
-              重新开始
+              {t("pause.restart")}
             </button>
           </div>
         </Overlay>
@@ -211,15 +214,20 @@ export function Hud() {
 
       {status === "won" && (
         <Overlay>
-          <h2>{level + 1 >= LEVELS.length ? "全部通关！" : `第 ${level + 1} 关通过`}</h2>
+          <h2>
+            {level + 1 >= LEVELS.length ? t("won.titleAll") : t("won.titleLevel", { n: level + 1 })}
+          </h2>
           <p>
             {level + 1 >= LEVELS.length
-              ? "你守住了所有关卡，房子安然无恙。"
-              : `你击退了 ${levelDef?.name ?? ""} 的全部 ${totalWaves} 波僵尸。`}
+              ? t("won.descAll")
+              : t("won.descLevel", { name: t(`level.${level}`), waves: totalWaves })}
             {level + 1 < LEVELS.length && (
               <>
                 <br />
-                下一关「{LEVELS[level + 1].name}」解锁 {LEVELS[level + 1].cards.length} 张卡。
+                {t("won.unlock", {
+                  name: t(`level.${level + 1}`),
+                  cards: LEVELS[level + 1].cards.length,
+                })}
               </>
             )}
           </p>
@@ -227,15 +235,15 @@ export function Hud() {
             {level + 1 < LEVELS.length ? (
               <>
                 <button className="primary" onClick={() => start(level + 1)}>
-                  进入第 {level + 2} 关
+                  {t("won.next", { n: level + 2 })}
                 </button>
                 <button className="ghost" onClick={() => start()}>
-                  再打一次
+                  {t("won.again")}
                 </button>
               </>
             ) : (
               <button className="primary" onClick={() => start(0)}>
-                从第一关重来
+                {t("won.restart")}
               </button>
             )}
           </div>
@@ -244,16 +252,14 @@ export function Hud() {
 
       {status === "lost" && (
         <Overlay>
-          <h2>防线失守</h2>
-          <p>
-            第 {level + 1} 关「{levelDef?.name ?? ""}」没守住。调整植物与炮塔搭配，再守一次。
-          </p>
+          <h2>{t("lost.title")}</h2>
+          <p>{t("lost.desc", { n: level + 1, name: t(`level.${level}`) })}</p>
           <div className="row-btns">
             <button className="primary" onClick={() => start()}>
-              重新开始
+              {t("lost.again")}
             </button>
             <button className="ghost" onClick={() => start(0)}>
-              回第一关
+              {t("lost.first")}
             </button>
           </div>
         </Overlay>

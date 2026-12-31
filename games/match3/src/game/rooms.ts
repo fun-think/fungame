@@ -19,10 +19,11 @@ export interface RoomKindCount {
 
 export interface RoomSpec {
   id: RoomId;
-  /** 中文房间名，例如「卧室」 */
+  /** 房间名文案键，例如「room.bedroom.name」 */
   name: string;
-  /** 完整标题，例如「温馨卧室」 */
+  /** 完整标题文案键，例如「room.bedroom.title」 */
   title: string;
+  /** 入场提示文案键 */
   blurb: string;
   seed: number;
   kinds: RoomKindCount[];
@@ -64,9 +65,9 @@ const JITTER_ROT = 0.36;
 export const ROOM_SPECS: RoomSpec[] = [
   {
     id: "bedroom",
-    name: "卧室",
-    title: "温馨卧室",
-    blurb: "先把床上的抱枕收起来吧",
+    name: "room.bedroom.name",
+    title: "room.bedroom.title",
+    blurb: "room.bedroom.blurb",
     seed: 0x0bed01,
     kinds: [
       { kind: "pillow", count: 6 },
@@ -95,9 +96,9 @@ export const ROOM_SPECS: RoomSpec[] = [
   },
   {
     id: "kitchen",
-    name: "厨房",
-    title: "明亮厨房",
-    blurb: "碗碟、锅具和瓶瓶罐罐都要归位",
+    name: "room.kitchen.name",
+    title: "room.kitchen.title",
+    blurb: "room.kitchen.blurb",
     seed: 0x0c17c4e,
     kinds: [
       { kind: "pot", count: 6 },
@@ -127,9 +128,9 @@ export const ROOM_SPECS: RoomSpec[] = [
   },
   {
     id: "living",
-    name: "客厅",
-    title: "惬意客厅",
-    blurb: "客厅的杂物最多，想好顺序再收纳",
+    name: "room.living.name",
+    title: "room.living.title",
+    blurb: "room.living.blurb",
     seed: 0x117e1c3,
     kinds: [
       { kind: "cushion", count: 6 },

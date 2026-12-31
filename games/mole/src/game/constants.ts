@@ -44,8 +44,6 @@ export function comboMult(combo: number): number {
 
 export interface PhaseDef {
   id: string;
-  name: string;
-  nameEn: string;
   until: number;
   interval: [number, number];
   up: number;
@@ -53,13 +51,11 @@ export interface PhaseDef {
   weights: [MoleKind, number][];
 }
 
-/** 60 秒内的 4 个阶段：热身 → 地鼠出洞（双鼠 + 铁盔 + 炸弹）→ 越敲越凶 → 地鼠狂欢。 */
+/** 60 秒内的 4 个阶段：热身 → 地鼠出洞（双鼠 + 铁盔 + 炸弹）→ 越敲越凶 → 地鼠狂欢。阶段名文案见 i18n`phase.N.name`。 */
 export const PHASES: PhaseDef[] = [
-  { id: "1", name: "热身", nameEn: "WARM-UP", until: 15, interval: [0.95, 1.3], up: 1.75, maxUp: 1, weights: [["mole", 1]] },
+  { id: "1", until: 15, interval: [0.95, 1.3], up: 1.75, maxUp: 1, weights: [["mole", 1]] },
   {
     id: "2",
-    name: "地鼠出洞",
-    nameEn: "THEY'RE HERE",
     until: 35,
     interval: [0.72, 1.04],
     up: 1.38,
@@ -73,8 +69,6 @@ export const PHASES: PhaseDef[] = [
   },
   {
     id: "3",
-    name: "越敲越凶",
-    nameEn: "FASTER",
     until: 50,
     interval: [0.54, 0.82],
     up: 1.12,
@@ -88,8 +82,6 @@ export const PHASES: PhaseDef[] = [
   },
   {
     id: "4",
-    name: "地鼠狂欢",
-    nameEn: "MOLE MAYHEM",
     until: 60,
     interval: [0.42, 0.66],
     up: 0.92,

@@ -1,6 +1,6 @@
-import { bindGameBridge } from "@fungame/game-sdk";
-import type { PlayState } from "@fungame/shared-types";
+import { bindGameBridge, type PlayState } from "@fungame/game-sdk";
 import { sfx } from "./game/audio";
+import { i18n } from "./game/i18n";
 import { useGame } from "./game/store";
 
 function mapState(s: { phase: string; settled: boolean; paused: boolean }): PlayState {
@@ -34,7 +34,11 @@ export const bridge = bindGameBridge("flappy", useGame, {
         applyMute(command.muted);
         break;
       case "init":
+        i18n.setLocale(command.settings.locale);
         if (store.muted !== command.settings.muted) applyMute(command.settings.muted);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
         break;
       default:
         break;

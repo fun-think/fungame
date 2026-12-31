@@ -12,6 +12,7 @@ import {
 import StartMenu from "./components/StartMenu.tsx";
 import { QaHooks } from "./debug.tsx";
 import { audio } from "./game/audio.ts";
+import { useT } from "./game/i18n.ts";
 import { detectQualityTier } from "./game/quality.ts";
 import { useGame } from "./game/store.ts";
 import { useView } from "./three/CameraRig.tsx";
@@ -24,10 +25,15 @@ if (typeof window !== "undefined") preloadPieceModels();
 const tier = detectQualityTier();
 
 export default function App() {
+  const { locale } = useT();
   const phase = useGame((s) => s.phase);
   const [overOpen, setOverOpen] = useState(false);
   const [confirm, setConfirm] = useState<null | "resign" | "restart">(null);
   const [moveSheetOpen, setMoveSheetOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
+  }, [locale]);
 
   // 终局先让最后一手动画与「将军」印章落地，再弹出结算
   useEffect(() => {
@@ -130,7 +136,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app">
+    <div className={`app${locale === "en" ? " lang-en" : ""}`}>
       <div className="scene-layer">
         <Canvas
           shadows={tier.shadows}

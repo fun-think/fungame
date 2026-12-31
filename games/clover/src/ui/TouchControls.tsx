@@ -1,5 +1,6 @@
 /** 触屏虚拟按键（仅在触屏 / 细指针设备显示）：左 · 右 · 奔跑 · 跳跃。 */
 import { useRef } from "react";
+import { useT } from "../game/i18n";
 import { input } from "../game/session";
 import { useGameStore } from "../game/store";
 
@@ -35,25 +36,26 @@ function useShowTouch(): boolean {
 }
 
 export function TouchControls() {
+  const { t } = useT();
   const show = useShowTouch();
   const ref = useRef<HTMLDivElement>(null);
   if (!show) return null;
   return (
     <div className="touch" ref={ref}>
       <div className="touch-left">
-        <button type="button" className="tbtn" aria-label="向左" {...bind("left")}>
+        <button type="button" className="tbtn" aria-label={t("touch.left")} {...bind("left")}>
           ◀
         </button>
-        <button type="button" className="tbtn" aria-label="向右" {...bind("right")}>
+        <button type="button" className="tbtn" aria-label={t("touch.right")} {...bind("right")}>
           ▶
         </button>
       </div>
       <div className="touch-right">
-        <button type="button" className="tbtn small" aria-label="奔跑" {...bind("run")}>
-          跑
+        <button type="button" className="tbtn small" aria-label={t("touch.run")} {...bind("run")}>
+          {t("touch.runShort")}
         </button>
-        <button type="button" className="tbtn jump" aria-label="跳跃" {...bind("jump")}>
-          跳
+        <button type="button" className="tbtn jump" aria-label={t("touch.jump")} {...bind("jump")}>
+          {t("touch.jumpShort")}
         </button>
       </div>
     </div>

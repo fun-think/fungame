@@ -1012,6 +1012,41 @@ canvas {
   pointer-events: none;
 }
 
+/* ---------------- English copy fit ---------------- */
+
+.locale-en .hero-title {
+  font-size: clamp(46px, 5.6vw, 82px);
+  letter-spacing: 0.02em;
+}
+
+.locale-en .hero-title .accent {
+  margin-left: 0.04em;
+}
+
+.locale-en .hero-eyebrow {
+  letter-spacing: 0.16em;
+}
+
+.locale-en .cta-main {
+  letter-spacing: 0.04em;
+}
+
+.locale-en .panel-head h2 {
+  letter-spacing: 0.04em;
+}
+
+.locale-en .panel h2 {
+  letter-spacing: 0.04em;
+}
+
+.locale-en .eyebrow {
+  letter-spacing: 0.16em;
+}
+
+.locale-en .stat-label {
+  letter-spacing: 0.08em;
+}
+
 /* ---------------- touch controls ---------------- */
 
 .touch {
@@ -1127,6 +1162,12 @@ canvas {
 
   .score-chip b {
     font-size: 17px;
+  }
+}
+
+@media (max-width: 900px) {
+  .locale-en .power-chip {
+    display: none;
   }
 }
 
@@ -1259,6 +1300,10 @@ canvas {
   .hero-title {
     margin: 4px 0 0;
     font-size: 44px;
+  }
+
+  .locale-en .hero-title {
+    font-size: 42px;
   }
 
   .hero-en {

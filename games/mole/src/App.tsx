@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { audio } from "./game/audio";
 import { holeX, holeZ } from "./game/constants";
 import { hover, moveHover, setHover } from "./game/hover";
+import { i18n, useT } from "./game/i18n";
 import { getEngine, input, retryRun, setMuted, startRun, togglePause, toMenu } from "./game/session";
 import { useGameStore } from "./game/store";
 import { debugCam } from "./scene/debugCam";
@@ -50,6 +51,7 @@ const HOLE_KEYS: Record<string, number> = {
 const FRENZY_KEYS = new Set(["KeyF", "ShiftLeft", "ShiftRight"]);
 
 export default function App() {
+  const { locale } = useT();
   const phase = useGameStore((s) => s.phase);
   const flash = useGameStore((s) => s.flash);
 
@@ -193,7 +195,7 @@ export default function App() {
           starReady: s.starReady,
           frenzy: s.frenzy,
           phaseIndex: s.phaseIndex,
-          phaseName: s.phaseName,
+          phaseName: i18n.t(`phase.${s.phaseIndex + 1}.name`),
           hover: hover.slot,
           moles: e ? e.moles.map((m) => ({ slot: m.slot, kind: m.kind, state: m.state, helmet: m.helmet, t: +m.t.toFixed(2), upDur: m.upDur })) : [],
           engine: e
@@ -228,7 +230,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app">
+    <div className={`app locale-${locale}`}>
       <Canvas
         shadows
         dpr={[1, 1.75]}

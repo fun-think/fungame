@@ -1,17 +1,19 @@
 /** 开屏主菜单：ComfyUI 主视觉 + 标题 + 核心玩法亮点 + 操作速查 + 最高分。 */
+import { useT } from "../game/i18n";
 import { setMuted, startRun } from "../game/session";
 import { useGameStore } from "../game/store";
 import { ART } from "../scene/assets";
 import { ArrowRightIcon, BurstIcon, SoundIcon } from "./icons";
 
 const FEATURES = [
-  { icon: "刃", name: "回旋月刃", desc: "绕身自动切割", tone: "teal" },
-  { icon: "弹", name: "星能飞弹", desc: "追踪四连发", tone: "gold" },
-  { icon: "星", name: "震地新星", desc: "冲击波击退", tone: "violet" },
-  { icon: "陨", name: "流星火雨", desc: "范围爆炸灼烧", tone: "orange" },
-];
+  { id: "orbit", tone: "teal" },
+  { id: "bolt", tone: "gold" },
+  { id: "nova", tone: "violet" },
+  { id: "meteor", tone: "orange" },
+] as const;
 
 export function StartMenu() {
+  const { locale, t } = useT();
   const best = useGameStore((s) => s.best);
   const muted = useGameStore((s) => s.muted);
 
@@ -27,14 +29,20 @@ export function StartMenu() {
       <header className="menu-top">
         <div className="brand-chip">
           <span className="brand-dot" />
-          <span>FUNGAME 原创 · 2.5D 俯视爽感割草</span>
+          <span>{t("menu.brandChip")}</span>
         </div>
         <div className="menu-top-right">
           <div className="best-chip">
-            <span className="best-label">最高分</span>
+            <span className="best-label">{t("menu.bestLabel")}</span>
             <b>{best > 0 ? best.toLocaleString("en-US") : "—"}</b>
           </div>
-          <button type="button" className="icon-btn" onClick={() => setMuted(!muted)} aria-label={muted ? "开启音效" : "静音"} title={muted ? "开启音效 [M]" : "静音 [M]"}>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setMuted(!muted)}
+            aria-label={muted ? t("a11y.soundOn") : t("a11y.mute")}
+            title={muted ? t("hud.soundTitle") : t("hud.muteTitle")}
+          >
             <SoundIcon muted={muted} size={18} />
           </button>
         </div>
@@ -44,27 +52,25 @@ export function StartMenu() {
         <section className="menu-hero">
           <div className="hero-kicker">
             <span className="kicker-line" />
-            <span>星野花园 · 4 分钟解压无双</span>
+            <span>{t("menu.kicker")}</span>
           </div>
 
-          <h1 className="hero-title" aria-label="星野大割草 MOWSTAR 3D">
-            <span className="title-cn">星野</span>
-            <span className="title-cn accent">大割草</span>
+          <h1 className={`hero-title${locale === "en" ? " is-en" : ""}`} aria-label={t("brand.title")}>
+            <span className="title-cn">{t("brand.title1")}</span>
+            <span className="title-cn accent">{t("brand.title2")}</span>
             <span className="title-star" aria-hidden="true">✦</span>
           </h1>
-          <p className="hero-en">MOWSTAR 3D</p>
-          <p className="hero-poem">一机在手，草海清空！</p>
-          <p className="hero-desc">
-            驾驶星割机冲进黄昏星野：旋刃绕身、飞弹追踪、新星震荡、流星天降，四件武器全自动开火。冲刺穿潮、攒满星能一口气<span>星爆清屏</span>，升级三选一越割越猛，迎战吞星大王与它的星蚀形态。
-          </p>
+          <p className={`hero-en${locale === "en" ? " is-en" : ""}`}>{t("brand.subtitle")}</p>
+          <p className="hero-poem">{t("menu.poem")}</p>
+          <p className="hero-desc">{t("menu.desc")}</p>
 
-          <div className="feature-row" aria-label="自动武器">
+          <div className="feature-row" aria-label={t("menu.featureAria")}>
             {FEATURES.map((f) => (
-              <div key={f.name} className={`feature-chip tone-${f.tone}`}>
-                <span className="feature-ico">{f.icon}</span>
+              <div key={f.id} className={`feature-chip tone-${f.tone}`}>
+                <span className="feature-ico">{t(`upgrade.${f.id}.icon`)}</span>
                 <span className="feature-txt">
-                  <b>{f.name}</b>
-                  <small>{f.desc}</small>
+                  <b>{t(`upgrade.${f.id}.name`)}</b>
+                  <small>{t(`menu.feature.${f.id}`)}</small>
                 </span>
               </div>
             ))}
@@ -75,27 +81,27 @@ export function StartMenu() {
               <span className="cta-glow" aria-hidden="true" />
               <span className="cta-main">
                 <BurstIcon size={24} />
-                开始割草
+                {t("menu.start")}
               </span>
-              <span className="cta-sub">PRESS ENTER · 4 MIN RUN</span>
+              <span className="cta-sub">{t("menu.startSub")}</span>
               <ArrowRightIcon className="cta-arrow" size={22} />
             </button>
-            <div className="menu-quickkeys" aria-label="操作速查">
-              <span><kbd>WASD</kbd> 移动</span>
-              <span><kbd>空格</kbd> 冲刺</span>
-              <span><kbd>E</kbd> 星爆</span>
-              <span><kbd>1 2 3</kbd> 选强化</span>
-              <span><kbd>Esc</kbd> 暂停</span>
+            <div className="menu-quickkeys" aria-label={t("menu.quickAria")}>
+              <span><kbd>WASD</kbd> {t("menu.quickMove")}</span>
+              <span><kbd>{t("menu.quickSpace")}</kbd> {t("menu.quickDash")}</span>
+              <span><kbd>E</kbd> {t("menu.quickUlt")}</span>
+              <span><kbd>1 2 3</kbd> {t("menu.quickPick")}</span>
+              <span><kbd>Esc</kbd> {t("menu.quickPause")}</span>
             </div>
           </div>
 
-          <div className="menu-foes" aria-label="敌潮与首领">
-            <span className="foes-label">敌潮</span>
-            <span className="foe-dot violet">咕噜团</span>
-            <span className="foe-dot orange">刺刺虫</span>
-            <span className="foe-dot blue">石墩墩</span>
-            <span className="foe-dot magenta">幽幽眼</span>
-            <span className="foe-dot boss">吞星大王 ×2 形态</span>
+          <div className="menu-foes" aria-label={t("menu.foesAria")}>
+            <span className="foes-label">{t("menu.foesLabel")}</span>
+            <span className="foe-dot violet">{t("enemy.gloop")}</span>
+            <span className="foe-dot orange">{t("enemy.spikebug")}</span>
+            <span className="foe-dot blue">{t("enemy.gloomstone")}</span>
+            <span className="foe-dot magenta">{t("enemy.spitter")}</span>
+            <span className="foe-dot boss">{t("menu.bossFoe", { name: t("boss.name") })}</span>
           </div>
         </section>
       </main>

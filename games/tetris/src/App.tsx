@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import Scene from "./three/Scene";
 import { useGame } from "./game/useGame";
+import { useT } from "./game/i18n";
 import type { TetrisEngine } from "./game/engine";
 import { unlockAudio } from "./game/audio";
 import { COLORS, SHAPES, shapeCells, type PieceType } from "./game/pieces";
@@ -89,6 +90,7 @@ function MiniPiece({ type, cell = 15 }: { type: PieceType; cell?: number }) {
 
 export default function App() {
   const { state, engine } = useGame();
+  const { locale, t } = useT();
   useControls(engine);
 
   useEffect(() => {
@@ -102,6 +104,7 @@ export default function App() {
   }, []);
 
   const { status, score, lines, level, hold, queue, canHold } = state;
+  const formatScore = (value: number) => value.toLocaleString(locale === "zh" ? "zh-CN" : "en-US");
 
   return (
     <div className="app">
@@ -109,44 +112,44 @@ export default function App() {
 
       <div className="hud">
         <header className="brand">
-          <h1>CUBEFALL</h1>
-          <p>3D BLOCK DROP</p>
+          <h1>{t("brand.title")}</h1>
+          <p>{t("brand.subtitle")}</p>
         </header>
 
         <section className="side side-left">
           <div className={`panel ${canHold ? "" : "panel-dim"}`}>
-            <span className="label">HOLD</span>
+            <span className="label">{t("hud.hold")}</span>
             <div className="preview">{hold ? <MiniPiece type={hold} /> : <span className="dash">—</span>}</div>
           </div>
 
           <div className="panel keys">
-            <span className="label">操作</span>
+            <span className="label">{t("hud.controls")}</span>
             <ul>
               <li>
                 <kbd>←</kbd>
                 <kbd>→</kbd>
-                <em>移动</em>
+                <em>{t("keys.move")}</em>
               </li>
               <li>
                 <kbd>↑</kbd>
                 <kbd>Z</kbd>
-                <em>旋转</em>
+                <em>{t("keys.rotate")}</em>
               </li>
               <li>
                 <kbd>↓</kbd>
-                <em>软降</em>
+                <em>{t("keys.softDrop")}</em>
               </li>
               <li>
                 <kbd>Space</kbd>
-                <em>硬降</em>
+                <em>{t("keys.hardDrop")}</em>
               </li>
               <li>
                 <kbd>C</kbd>
-                <em>暂存</em>
+                <em>{t("keys.hold")}</em>
               </li>
               <li>
                 <kbd>P</kbd>
-                <em>暂停</em>
+                <em>{t("keys.pause")}</em>
               </li>
             </ul>
           </div>
@@ -155,21 +158,21 @@ export default function App() {
         <section className="side side-right">
           <div className="stats">
             <div className="stat">
-              <span className="label">SCORE</span>
-              <strong>{score.toLocaleString()}</strong>
+              <span className="label">{t("hud.score")}</span>
+              <strong>{formatScore(score)}</strong>
             </div>
             <div className="stat">
-              <span className="label">LINES</span>
+              <span className="label">{t("hud.lines")}</span>
               <strong>{lines}</strong>
             </div>
             <div className="stat">
-              <span className="label">LEVEL</span>
+              <span className="label">{t("hud.level")}</span>
               <strong>{level}</strong>
             </div>
           </div>
 
           <div className="panel">
-            <span className="label">NEXT</span>
+            <span className="label">{t("hud.next")}</span>
             <div className="preview preview-next">
               {queue.slice(0, 3).map((type, i) => (
                 <MiniPiece key={i} type={type} cell={i === 0 ? 15 : 11} />
@@ -179,34 +182,46 @@ export default function App() {
         </section>
 
         <footer className="touch">
-          <button onPointerDown={() => engine.hold()}>HOLD</button>
-          <button onPointerDown={() => engine.rotate(-1)}>⟲</button>
-          <button onPointerDown={() => engine.move(-1)}>←</button>
-          <button onPointerDown={() => engine.softDrop()}>↓</button>
-          <button onPointerDown={() => engine.move(1)}>→</button>
-          <button onPointerDown={() => engine.rotate(1)}>⟳</button>
-          <button className="wide" onPointerDown={() => engine.hardDrop()}>
-            DROP
+          <button onPointerDown={() => engine.hold()} aria-label={t("aria.hold")}>
+            {t("touch.hold")}
           </button>
-          <button onPointerDown={() => engine.togglePause()}>Ⅱ</button>
+          <button onPointerDown={() => engine.rotate(-1)} aria-label={t("aria.rotateLeft")}>
+            ⟲
+          </button>
+          <button onPointerDown={() => engine.move(-1)} aria-label={t("aria.moveLeft")}>
+            ←
+          </button>
+          <button onPointerDown={() => engine.softDrop()} aria-label={t("aria.softDrop")}>
+            ↓
+          </button>
+          <button onPointerDown={() => engine.move(1)} aria-label={t("aria.moveRight")}>
+            →
+          </button>
+          <button onPointerDown={() => engine.rotate(1)} aria-label={t("aria.rotateRight")}>
+            ⟳
+          </button>
+          <button className="wide" onPointerDown={() => engine.hardDrop()} aria-label={t("aria.hardDrop")}>
+            {t("touch.drop")}
+          </button>
+          <button onPointerDown={() => engine.togglePause()} aria-label={t("aria.pause")}>
+            Ⅱ
+          </button>
         </footer>
 
         {status !== "playing" && (
           <div className="overlay">
             <div className="dialog">
-              <h2>{status === "paused" ? "已暂停" : "游戏结束"}</h2>
+              <h2>{status === "paused" ? t("state.paused") : t("state.over")}</h2>
               {status === "over" ? (
-                <p className="result">
-                  得分 <strong>{score.toLocaleString()}</strong> · 消除 {lines} 行
-                </p>
+                <p className="result">{t("over.result", { score: formatScore(score), lines })}</p>
               ) : (
-                <p className="result">按 P 或下方按钮继续</p>
+                <p className="result">{t("paused.hint")}</p>
               )}
               <button
                 className="primary"
                 onPointerDown={() => (status === "paused" ? engine.togglePause() : engine.start())}
               >
-                {status === "paused" ? "继续游戏" : "再来一局"}
+                {status === "paused" ? t("action.resume") : t("action.retry")}
               </button>
             </div>
           </div>

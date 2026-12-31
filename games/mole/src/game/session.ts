@@ -1,7 +1,8 @@
 /** 会话控制：持有当前引擎、固定步进循环（含命中定格）、UI 阶段切换、事件分发与最高分同步。 */
 import { audio } from "./audio";
-import { PHASES, TICK, type PhaseDef } from "./constants";
+import { TICK } from "./constants";
 import { MoleEngine, type FxEvent, type InputState } from "./engine";
+import { i18n } from "./i18n";
 import { useGameStore, type ResultInfo } from "./store";
 
 export const input: InputState = { swingSlot: -1, frenzy: false };
@@ -51,8 +52,6 @@ export function initSession(): void {
     best: initialBest,
     muted,
     phaseIndex: 0,
-    phaseName: PHASES[0].name,
-    phaseNameEn: PHASES[0].nameEn,
     time: 60,
     hearts: 3,
   });
@@ -91,8 +90,6 @@ export function startRun(seed?: number): void {
     starReady: false,
     frenzy: 0,
     phaseIndex: 0,
-    phaseName: PHASES[0].name,
-    phaseNameEn: PHASES[0].nameEn,
     result: null,
     toast: null,
     flash: null,
@@ -138,7 +135,6 @@ function pushHud(force = false): void {
   if (!e) return;
   const s = useGameStore.getState();
   const timeShown = Math.max(0, Math.ceil(e.timeLeft));
-  const ph: PhaseDef = e.phase;
   const frenzyShown = Math.round(e.frenzyT * 10) / 10;
   if (
     !force &&
@@ -164,8 +160,6 @@ function pushHud(force = false): void {
     starReady: e.starReady,
     frenzy: frenzyShown,
     phaseIndex: e.phaseIndex,
-    phaseName: ph.name,
-    phaseNameEn: ph.nameEn,
   });
 }
 
@@ -185,8 +179,10 @@ function handleEvents(e: MoleEngine): void {
     if (ev.kind === "bomb") store.patch({ flash: { id: fid, kind: "bomb" } });
     else if (ev.kind === "frenzy") store.patch({ flash: { id: fid, kind: "gold" } });
     else if (ev.kind === "over") store.patch({ flash: { id: fid, kind: ev.tone === "red" ? "red" : "gold" } });
-    if (ev.kind === "phase") store.say(`阶段 ${(ev.n ?? 0) + 1} · ${ev.text ?? ""}`, "green");
-    else if (ev.kind === "frenzy") store.say("星锤狂热！全部敲飞！", "gold");
+    if (ev.kind === "phase") {
+      const n = (ev.n ?? 0) + 1;
+      store.say(i18n.t("toast.phase", { n, name: i18n.t(`phase.${n}.name`) }), "green");
+    } else if (ev.kind === "frenzy") store.say(i18n.t("toast.frenzy"), "gold");
   }
 }
 

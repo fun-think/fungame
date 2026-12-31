@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { installTouchControls } from "@fungame/game-sdk";
 import App from "./App";
+import { i18n } from "./game/i18n";
 import "./styles.css";
 import "./fungame";
 
@@ -10,7 +11,7 @@ installTouchControls({
   joystick: {
     keys: { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight" },
   },
-  hint: "左侧摇杆控制蛇的转向",
+  hint: i18n.t("touch.hint"),
 });
 
 createRoot(document.getElementById("root")!).render(

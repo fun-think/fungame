@@ -1,6 +1,7 @@
 /** 开屏菜单：ComfyUI 主视觉 + 三首曲目卡片（封面 / BPM / 难度 / 最高纪录）+ 难度切换 + 登台指南。 */
 import { assetUrl } from "../game/chart";
-import { LANE_COLORS, LANE_KEYS, LANE_NAMES } from "../game/constants";
+import { LANE_COLORS, LANE_KEYS } from "../game/constants";
+import { i18n, useT } from "../game/i18n";
 import { recordKey } from "../game/records";
 import { selectDifficulty, selectSong, setMuted, setOffset, startSelected } from "../game/session";
 import { useGameStore } from "../game/store";
@@ -18,8 +19,9 @@ function fmtTime(sec: number): string {
 }
 
 function Pips({ level, max = 6 }: { level: number; max?: number }) {
+  const { t } = useT();
   return (
-    <span className="pips" aria-label={`等级 ${level}`}>
+    <span className="pips" aria-label={t("pips.aria", { level })}>
       {Array.from({ length: max }, (_, i) => (
         <i key={i} className={i < level ? "on" : ""} />
       ))}
@@ -28,6 +30,7 @@ function Pips({ level, max = 6 }: { level: number; max?: number }) {
 }
 
 export function StartMenu() {
+  const { locale, t } = useT();
   const songs = useGameStore((s) => s.songs);
   const songsReady = useGameStore((s) => s.songsReady);
   const songsError = useGameStore((s) => s.songsError);
@@ -39,9 +42,11 @@ export function StartMenu() {
   const offset = useGameStore((s) => s.offset);
   const song = songs.find((x) => x.id === songId) ?? songs[0] ?? null;
   const meta = song?.charts.find((c) => c.difficulty === difficulty) ?? null;
+  const laneNames = [0, 1, 2, 3].map((i) => t(`lane.${i}`)).join(" / ");
+  const selectedSongTitle = song ? (locale === "zh" ? song.title : song.titleEn || song.title) : null;
 
   return (
-    <div className="menu-screen" style={{ backgroundImage: `url(${TEX.backdrop})` }}>
+    <div className="menu-screen" style={{ backgroundImage: `url(${TEX.backdrop})` }} data-locale={locale}>
       <div className="menu-shade" aria-hidden="true" />
       <div className="menu-bg-notes" aria-hidden="true">
         {LANE_COLORS.map((c, i) => (
@@ -55,44 +60,67 @@ export function StartMenu() {
             <StarIcon />
           </div>
           <div>
-            <p className="brand-eyebrow">3D 音游 · 太空演唱会 · 60 秒舞台</p>
+            <p className="brand-eyebrow">{t("brand.eyebrow")}</p>
             <h1>
-              节奏<span>星球</span>
+              {t("brand.titleLead")}
+              <span>{t("brand.titleAccent")}</span>
             </h1>
-            <p className="brand-en">RHYTHM PLANET 3D</p>
+            <p className="brand-en">{t("brand.subtitle")}</p>
           </div>
         </div>
         <div className="menu-tools">
-          <div className="offset-tool" title="判定校准：画面与声音不同步时微调">
-            <span>偏移</span>
-            <button onClick={() => setOffset(offset - 0.01)} aria-label="提前 10 毫秒">−</button>
-            <b>{offset >= 0 ? "+" : ""}{Math.round(offset * 1000)}ms</b>
-            <button onClick={() => setOffset(offset + 0.01)} aria-label="延后 10 毫秒">+</button>
+          <div className="offset-tool" title={t("menu.offsetTitle")}>
+            <span>{t("menu.offset")}</span>
+            <button onClick={() => setOffset(offset - 0.01)} aria-label={t("menu.offsetEarlier")}>
+              −
+            </button>
+            <b>
+              {offset >= 0 ? "+" : ""}
+              {Math.round(offset * 1000)}ms
+            </b>
+            <button onClick={() => setOffset(offset + 0.01)} aria-label={t("menu.offsetLater")}>
+              +
+            </button>
           </div>
-          <button className="sound-btn" onClick={() => setMuted(!muted)}>
+          <button
+            className="sound-btn"
+            onClick={() => setMuted(!muted)}
+            aria-label={muted ? t("menu.soundOffAria") : t("menu.soundOnAria")}
+          >
             <SoundIcon muted={muted} />
-            {muted ? "静音" : "音效"}
+            {muted ? t("menu.soundOff") : t("menu.soundOn")}
           </button>
         </div>
       </header>
 
       <div className="menu-grid">
         <section className="menu-left">
-          <p className="menu-tagline">跟着节拍敲响四件乐器，把星环舞台点亮！</p>
+          <p className="menu-tagline">{t("menu.tagline")}</p>
           <p className="menu-blurb">
-            四轨音阶从乐队脚下延伸到你的指尖：<b>D F J K</b> 对应鼓手 / 贝斯 / 键盘 / 吉他，长按拖住光束、顺着菱形滑动链横扫，<b>空格</b> 在乐句重音打响星拍。别让能量见底——攒满就进入 <b>FEVER ×2</b>！
+            {t("menu.blurb1")}
+            <b>D F J K</b>
+            {t("menu.blurb2")}
+            <b>{t("menu.keySpace")}</b>
+            {t("menu.blurb3")}
+            <b>FEVER ×2</b>
+            {t("menu.blurb4")}
           </p>
 
-          <div className="song-list" role="listbox" aria-label="选择曲目">
+          <div className="song-list" role="listbox" aria-label={t("menu.songListAria")}>
             {!songsReady && !songsError ? (
-              <div className="song-loading">正在连接舞台音响…</div>
+              <div className="song-loading">{t("menu.songLoading")}</div>
             ) : songsError ? (
-              <div className="song-error">曲目加载失败：{songsError}</div>
+              <div className="song-error">{t("menu.songError", { error: songsError })}</div>
             ) : (
               songs.map((s, idx) => {
                 const sel = s.id === songId;
                 const bestEasy = records[recordKey(s.id, "easy")];
                 const bestHard = records[recordKey(s.id, "hard")];
+                const title = locale === "zh" ? s.title : s.titleEn || s.title;
+                const tagKey = `song.${s.id}.tag`;
+                const tag = i18n.has(tagKey) ? t(tagKey) : locale === "zh" ? s.titleEn : "";
+                const hintKey = `song.${s.id}.hint`;
+                const hint = i18n.has(hintKey) ? t(hintKey) : s.difficultyHint;
                 return (
                   <button
                     key={s.id}
@@ -105,14 +133,14 @@ export function StartMenu() {
                     <span className="song-num">{idx + 1}</span>
                     <span className="song-body">
                       <span className="song-title">
-                        {s.title}
-                        <em>{s.titleEn}</em>
+                        {title}
+                        {tag ? <em>{tag}</em> : null}
                       </span>
                       <span className="song-meta">
-                        {s.bpm} BPM · {fmtTime(s.duration)} · 难度{s.difficultyHint}
+                        {t("menu.songMeta", { bpm: s.bpm, time: fmtTime(s.duration), hint })}
                       </span>
                       <span className="song-best">
-                        <i className="diff-chip easy">普通</i>
+                        <i className="diff-chip easy">{t("difficulty.easy")}</i>
                         {bestEasy ? (
                           <b>
                             <span className={`rank-mini r-${bestEasy.rank.replace("+", "p")}`}>{bestEasy.rank}</span>
@@ -120,9 +148,9 @@ export function StartMenu() {
                             {bestEasy.fullCombo ? <u>FC</u> : null}
                           </b>
                         ) : (
-                          <b className="none">未登台</b>
+                          <b className="none">{t("menu.songBestNone")}</b>
                         )}
-                        <i className="diff-chip hard">困难</i>
+                        <i className="diff-chip hard">{t("difficulty.hard")}</i>
                         {bestHard ? (
                           <b>
                             <span className={`rank-mini r-${bestHard.rank.replace("+", "p")}`}>{bestHard.rank}</span>
@@ -130,7 +158,7 @@ export function StartMenu() {
                             {bestHard.fullCombo ? <u>FC</u> : null}
                           </b>
                         ) : (
-                          <b className="none">未登台</b>
+                          <b className="none">{t("menu.songBestNone")}</b>
                         )}
                       </span>
                     </span>
@@ -141,12 +169,12 @@ export function StartMenu() {
           </div>
 
           <div className="start-row">
-            <div className="diff-toggle" role="group" aria-label="选择难度">
+            <div className="diff-toggle" role="group" aria-label={t("menu.diffAria")}>
               {(["easy", "hard"] as Difficulty[]).map((d) => {
                 const cm = song?.charts.find((c) => c.difficulty === d);
                 return (
                   <button key={d} className={`diff-btn ${difficulty === d ? "on" : ""} ${d}`} onClick={() => selectDifficulty(d)}>
-                    <span>{d === "easy" ? "普通" : "困难"}</span>
+                    <span>{t(`difficulty.${d}`)}</span>
                     <em>{d === "easy" ? "NORMAL" : "HARD"}</em>
                     {cm ? <Pips level={cm.level} /> : null}
                   </button>
@@ -154,23 +182,24 @@ export function StartMenu() {
               })}
             </div>
             <button className="cta" onClick={() => void startSelected()} disabled={!songsReady || loading}>
-              <span className="cta-main">{loading ? "正在调音…" : "开始演出"}</span>
+              <span className="cta-main">{loading ? t("menu.tuning") : t("menu.start")}</span>
               <span className="cta-sub">
-                {song ? `${song.title} · ${difficulty === "easy" ? "普通" : "困难"}` : "按 ENTER 开始"} · {meta ? `${meta.noteCount} 音符` : ""}
+                {selectedSongTitle ? `${selectedSongTitle} · ${t(`difficulty.${difficulty}`)}` : t("menu.enter")}
+                {meta ? ` · ${t("menu.noteCount", { n: meta.noteCount })}` : ""}
               </span>
             </button>
           </div>
           <p className="menu-keys">
             <kbd>←</kbd>
-            <kbd>→</kbd> 选曲 · <kbd>↑</kbd>
-            <kbd>↓</kbd> 换难度 · <kbd>Enter</kbd> 开演
+            <kbd>→</kbd> {t("menu.keysSong")} · <kbd>↑</kbd>
+            <kbd>↓</kbd> {t("menu.keysDiff")} · <kbd>Enter</kbd> {t("menu.keysStart")}
           </p>
         </section>
 
         <aside className="guide-panel">
           <div className="guide-head">
-            <span className="eyebrow">登台指南</span>
-            <span className="guide-badge">4K · 音游</span>
+            <span className="eyebrow">{t("guide.eyebrow")}</span>
+            <span className="guide-badge">{t("guide.badge")}</span>
           </div>
           <div className="guide-row">
             <span className="keys">
@@ -181,7 +210,9 @@ export function StartMenu() {
               ))}
             </span>
             <span className="desc">
-              四个轨道依次是<b>鼓手 · 贝斯 · 键盘 · 吉他</b>（{LANE_NAMES.join(" / ")}）
+              {t("guide.lanesDescPrefix")}
+              <b>{t("guide.lanesBold")}</b>
+              {t("guide.lanesDescSuffix", { names: laneNames })}
             </span>
           </div>
           <div className="guide-row">
@@ -189,49 +220,59 @@ export function StartMenu() {
               <kbd className="wide">Space</kbd>
             </span>
             <span className="desc">
-              <b>星拍</b>：乐句重音落下时按下，+1500 分与大量能量；也可以点右下角星钮
+              <b>{t("guide.starName")}</b>
+              {t("guide.starDesc")}
             </span>
           </div>
           <div className="guide-row">
             <span className="keys">
-              <span className="touch-key">点 / 滑</span>
+              <span className="touch-key">{t("guide.touchKey")}</span>
             </span>
-            <span className="desc">触屏 / 鼠标直接点按轨道区，按住拖动可连续命中滑动链</span>
+            <span className="desc">{t("guide.touchDesc")}</span>
           </div>
           <div className="guide-row">
             <span className="keys">
               <kbd>Esc</kbd>
               <kbd>M</kbd>
             </span>
-            <span className="desc">暂停 / 静音 · 手柄：A B X Y 四轨，LB / RB 星拍，Start 暂停</span>
+            <span className="desc">{t("guide.pauseDesc")}</span>
           </div>
           <div className="guide-legend">
             <span>
               <NoteIcon kind="tap" color={LANE_COLORS[0]} />
-              点击
+              {t("guide.legendTap")}
             </span>
             <span>
               <NoteIcon kind="hold" color={LANE_COLORS[1]} />
-              长按到光条结束
+              {t("guide.legendHold")}
             </span>
             <span>
               <NoteIcon kind="slide" color={LANE_COLORS[3]} />
-              滑动 · 沿菱形依次按下
+              {t("guide.legendSlide")}
             </span>
             <span>
               <NoteIcon kind="star" />
-              星拍重音
+              {t("guide.legendStar")}
             </span>
           </div>
           <ol className="guide-rules">
             <li>
-              <b>判定</b>：PERFECT ±45ms · GREAT ±90ms · GOOD ±135ms；漏掉音符会清空连击并扣 7 点能量。
+              <b>{t("guide.ruleTimingTitle")}</b>
+              {t("guide.ruleTimingDesc")}
             </li>
             <li>
-              <b>能量与 FEVER</b>：开局 50 能量，命中回能、星拍 +12；满 100 进入 8 秒 <b>FEVER（得分 ×2、不掉能量）</b>，结束时回落到 50；能量归零演出中断。
+              <b>{t("guide.ruleEnergyTitle")}</b>
+              {t("guide.ruleEnergyDesc1")}
+              <b>{t("guide.ruleEnergyHi")}</b>
+              {t("guide.ruleEnergyDesc2")}
             </li>
             <li>
-              <b>评级</b>：准确率 98% S+ · 95% S · 90% A · 80% B · 70% C；全程无 MISS 即 <b>FC</b>，全 PERFECT 为 <b>AP</b>。
+              <b>{t("guide.ruleRankTitle")}</b>
+              {t("guide.ruleRankDesc1")}
+              <b>FC</b>
+              {t("guide.ruleRankDesc2")}
+              <b>AP</b>
+              {t("guide.ruleRankDesc3")}
             </li>
           </ol>
         </aside>

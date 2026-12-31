@@ -1,5 +1,6 @@
 /** 运行时 Canvas 贴图：滑道水花条纹、车道虚线、粒子光晕、起点横幅。 */
 import * as THREE from "three";
+import { i18n } from "../game/i18n";
 
 function mulberry(seed: number): () => number {
   let a = seed >>> 0;
@@ -112,8 +113,8 @@ export function makeGlowTexture(): THREE.CanvasTexture {
   return t;
 }
 
-/** 起点拱门横幅：浪花滑道 · SPLASH RUSH 3D */
-export function makeStartBannerTexture(): THREE.CanvasTexture {
+/** 起点拱门横幅：浪花滑道 / SPLASH RUSH（随语言切换） */
+export function makeStartBannerTexture(locale: "zh" | "en" = "zh"): THREE.CanvasTexture {
   const W = 1024;
   const H = 192;
   const [c, ctx] = canvas(W, H);
@@ -145,15 +146,24 @@ export function makeStartBannerTexture(): THREE.CanvasTexture {
   ctx.shadowColor = "rgba(4,50,80,0.55)";
   ctx.shadowBlur = 8;
   ctx.shadowOffsetY = 4;
-  ctx.font = '900 84px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-  ctx.fillText("浪花滑道", W / 2 - 170, 118);
-  ctx.font = '900 46px "Segoe UI", "Arial Black", sans-serif';
-  ctx.fillText("SPLASH RUSH 3D", W / 2 + 250, 112);
+  if (locale === "en") {
+    ctx.font = '900 84px "Segoe UI", "Arial Black", sans-serif';
+    ctx.fillText("SPLASH RUSH", W / 2, 118);
+  } else {
+    ctx.font = '900 84px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
+    ctx.fillText(i18n.t("brand.title"), W / 2 - 170, 118);
+    ctx.font = '900 44px "Segoe UI", "Arial Black", sans-serif';
+    ctx.fillText("SPLASH RUSH", W / 2 + 255, 112);
+  }
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
   ctx.fillStyle = "#ffe27a";
   ctx.font = '800 26px "Segoe UI", sans-serif';
-  ctx.fillText("★  TROPICAL WATER PARK SLIDE RUNNER  ★", W / 2, 160);
+  ctx.fillText(
+    locale === "en" ? "★  3D WATER-PARK SLIDE RUNNER  ★" : "★  TROPICAL WATER PARK SLIDE RUNNER  ★",
+    W / 2,
+    160,
+  );
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;

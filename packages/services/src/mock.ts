@@ -44,7 +44,7 @@ const DEFAULT_CONFIG: Omit<RemoteConfig, "serverMode"> = {
     {
       id: "welcome",
       title: "趣游盒子 0.1.0 上线",
-      body: "18 款 3D 游戏已全部接入，支持 Web、Windows 桌面与 Android。选一款开始吧！",
+      body: "19 款 3D 游戏已全部接入，支持 Web、Windows 桌面与 Android。选一款开始吧！",
       tone: "info",
     },
   ],
@@ -66,7 +66,6 @@ const SCORE_RANGE: Record<string, [number, number]> = {
   mole: [800, 15000],
   relic: [6000, 36000],
   rhythm: [120000, 268000],
-  rift: [2500, 14000],
   snake: [6, 58],
   splash: [400, 4200],
   tetris: [1500, 36000],
@@ -170,7 +169,7 @@ const DEFAULT_ANNOUNCEMENT_EN: RemoteConfig["announcements"] = [
   {
     id: "welcome",
     title: "FunGame 0.1.0 is live",
-    body: "All 18 3D games are ready to play on Web, Windows desktop and Android. Pick one and jump in!",
+    body: "All 19 3D games are ready to play on Web, Windows desktop and Android. Pick one and jump in!",
     tone: "info",
   },
 ];

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { i18n } from "./i18n";
 import type { BestRecord } from "./records";
 
 export type Phase = "menu" | "playing" | "paused" | "over";
@@ -24,6 +25,8 @@ export interface ResultInfo {
   best: number;
   prevBest: number;
   isRecord: boolean;
+  /** 本局最高速度档索引 */
+  tier: number;
   tierName: string;
   heartsLost: number;
 }
@@ -71,7 +74,7 @@ export const useGameStore = create<GameStore>((set) => ({
   mult: 1,
   comboRatio: 0,
   speedTier: 0,
-  speedTierName: "碧波顺流",
+  speedTierName: i18n.t("tier.0"),
   tierProgress: 0,
   maxCombo: 0,
   best: { score: 0, distance: 0, starfish: 0, maxCombo: 0 },

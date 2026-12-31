@@ -30,6 +30,7 @@ export function GameCard({ game }: { game: GameMeta }) {
           go();
         }
       }}
+      aria-label={game.title}
       style={{
         background: SURFACE,
         borderColor: SURFACE_BORDER,
@@ -57,14 +58,6 @@ export function GameCard({ game }: { game: GameMeta }) {
           accent2={game.accent2}
           ratio={16 / 10}
         />
-        <Box
-          pos="absolute"
-          inset={0}
-          style={{
-            background: "linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(6,10,20,0.88) 100%)",
-            pointerEvents: "none",
-          }}
-        />
         <Group pos="absolute" top={10} left={10} gap={6}>
           {game.featured && (
             <Badge size="xs" variant="filled" color="violet">
@@ -89,9 +82,6 @@ export function GameCard({ game }: { game: GameMeta }) {
         >
           {game.rating.toFixed(1)}
         </Badge>
-        <Text pos="absolute" bottom={8} left={12} right={12} fw={800} fz="md" c="white" lineClamp={1}>
-          {game.title}
-        </Text>
       </Box>
       <Stack gap={6} p="sm" style={{ flex: 1 }}>
         <Text size="xs" c="dimmed" lineClamp={1}>

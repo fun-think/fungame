@@ -1,5 +1,6 @@
 /** 战斗 HUD：等级 / 生命 / 经验、章节倒计时与首领血条、分数击破、连击倍率、武器构筑与冲刺 / 星爆技能。 */
 import { RUN_DURATION, UPGRADE_DEFS, WEAPON_IDS, comboNext } from "../game/constants";
+import { useT } from "../game/i18n";
 import { setMuted, triggerDash, triggerUlt, togglePause } from "../game/session";
 import { useGameStore } from "../game/store";
 import { BurstIcon, DashIcon, PauseIcon, SoundIcon } from "./icons";
@@ -20,6 +21,7 @@ function Pips({ level, max, color }: { level: number; max: number; color: string
 }
 
 export function Hud() {
+  const { t } = useT();
   const phase = useGameStore((s) => s.phase);
   const score = useGameStore((s) => s.score);
   const best = useGameStore((s) => s.best);
@@ -27,8 +29,6 @@ export function Hud() {
   const enemies = useGameStore((s) => s.enemies);
   const time = useGameStore((s) => s.time);
   const chapter = useGameStore((s) => s.chapter);
-  const chapterName = useGameStore((s) => s.chapterName);
-  const chapterEn = useGameStore((s) => s.chapterEn);
   const chapterColor = useGameStore((s) => s.chapterColor);
   const hp = useGameStore((s) => s.hp);
   const maxHp = useGameStore((s) => s.maxHp);
@@ -59,6 +59,10 @@ export function Hud() {
   const comboPct = combo > 0 ? Math.min(100, (combo / comboNext(combo)) * 100) : 0;
   const passiveCount = Object.values(passives).reduce((a, b) => a + b, 0);
   const inGame = phase === "playing" && !levelUpOpen;
+  const nextMult = comboMult >= 5 ? 5 : comboMult === 4 ? 5 : comboMult === 3 ? 4 : comboMult === 2 ? 3 : comboMult === 1.5 ? 2 : 1.5;
+  const chapterName = t(`chapter.${chapter}.name`);
+  const chapterTag = t(`chapter.${chapter}.tag`);
+  const bossName = boss ? t(boss.final ? "boss.finalName" : "boss.name") : "";
 
   return (
     <div className={`hud ${inGame ? "" : "hud-dim"} ${boss ? "has-boss" : ""}`}>
@@ -71,7 +75,7 @@ export function Hud() {
           </div>
           <div className="vitals">
             <div className="vital-line">
-              <span className="vital-label">生命</span>
+              <span className="vital-label">{t("hud.hp")}</span>
               <div className={`bar hp ${hpPct <= 32 ? "low" : ""}`}>
                 <i style={{ width: `${hpPct}%` }} />
                 <span className="bar-sheen" />
@@ -82,7 +86,7 @@ export function Hud() {
               </span>
             </div>
             <div className="vital-line xp-line">
-              <span className="vital-label xp">星能</span>
+              <span className="vital-label xp">{t("hud.xp")}</span>
               <div className="bar xp">
                 <i style={{ width: `${xpPct}%` }} />
               </div>
@@ -98,12 +102,12 @@ export function Hud() {
         <div className="center-stack">
           <div className="timer-card glass" style={{ ["--chapter" as string]: chapterColor }}>
             <div className="chapter-line">
-              <span className="chapter-idx">第 {chapter} 章</span>
+              <span className="chapter-idx">{t("hud.chapter", { n: chapter })}</span>
               <b>{chapterName}</b>
-              <small>{chapterEn}</small>
+              <small>{chapterTag}</small>
             </div>
             <div className="timer-main">
-              <span className="timer-label">破晓倒计时</span>
+              <span className="timer-label">{t("hud.dawn")}</span>
               <b className={remaining <= 15 ? "urgent" : ""}>{fmtTime(remaining)}</b>
             </div>
             <div className="chapter-pips" aria-hidden="true">
@@ -116,8 +120,8 @@ export function Hud() {
           {boss ? (
             <div className={`boss-bar glass ${boss.final ? "final" : ""}`}>
               <div className="boss-head">
-                <span className="boss-tag">{boss.final ? "终焉首领" : "首领"}</span>
-                <b>{boss.name}</b>
+                <span className="boss-tag">{boss.final ? t("hud.bossFinalTag") : t("hud.bossTag")}</span>
+                <b>{bossName}</b>
                 <span className="boss-pct">{Math.ceil((boss.hp / Math.max(1, boss.maxHp)) * 100)}%</span>
               </div>
               <div className="boss-track">
@@ -132,26 +136,32 @@ export function Hud() {
         <div className="right-stack">
           <div className="score-card glass">
             <div className="score-head">
-              <span>SCORE</span>
-              <small>最高 {Math.max(best, score).toLocaleString("en-US")}</small>
+              <span>{t("hud.score")}</span>
+              <small>{t("hud.best", { best: Math.max(best, score).toLocaleString("en-US") })}</small>
             </div>
             <b className="score-val">{score.toLocaleString("en-US")}</b>
             <div className="score-sub">
               <span>
                 <i className="ico-dot gold" />
-                击破 <b>{kills}</b>
+                {t("hud.kills")} <b>{kills}</b>
               </span>
               <span>
                 <i className="ico-dot violet" />
-                场上 <b>{enemies}</b>
+                {t("hud.enemies")} <b>{enemies}</b>
               </span>
             </div>
           </div>
           <div className="util-btns">
-            <button type="button" className="icon-btn glass" onClick={() => togglePause()} aria-label="暂停" title="暂停 [Esc]">
+            <button type="button" className="icon-btn glass" onClick={() => togglePause()} aria-label={t("hud.pauseTitle")} title={t("hud.pauseTitle")}>
               <PauseIcon size={16} />
             </button>
-            <button type="button" className="icon-btn glass" onClick={() => setMuted(!muted)} aria-label={muted ? "开启音效" : "静音"} title={muted ? "开启音效 [M]" : "静音 [M]"}>
+            <button
+              type="button"
+              className="icon-btn glass"
+              onClick={() => setMuted(!muted)}
+              aria-label={muted ? t("a11y.soundOn") : t("a11y.mute")}
+              title={muted ? t("hud.soundTitle") : t("hud.muteTitle")}
+            >
               <SoundIcon size={16} muted={muted} />
             </button>
           </div>
@@ -166,8 +176,8 @@ export function Hud() {
             {comboMult % 1 === 0 ? comboMult.toFixed(0) : comboMult.toFixed(1)}
           </div>
           <div className="combo-info">
-            <b>{combo} 连击</b>
-            <span>下一档 ×{comboMult >= 5 ? 5 : comboMult === 4 ? 5 : comboMult === 3 ? 4 : comboMult === 2 ? 3 : comboMult === 1.5 ? 2 : 1.5}</span>
+            <b>{t("hud.combo", { n: combo })}</b>
+            <span>{t("hud.comboNext", { next: nextMult })}</span>
           </div>
           <div className="combo-track">
             <i style={{ width: `${comboPct}%` }} />
@@ -184,14 +194,14 @@ export function Hud() {
         </div>
       ) : null}
 
-      {inGame && ultReady ? <div className="ult-callout">星爆充能完毕 · 按 E 清屏！</div> : null}
+      {inGame && ultReady ? <div className="ult-callout">{t("hud.ultReady")}</div> : null}
 
       {/* ---------- bottom dock ---------- */}
       <div className="hud-bottom">
         <div className="weapon-dock glass">
           <div className="dock-title">
-            <span>武装构筑</span>
-            <small>{passiveCount > 0 ? `被动强化 +${passiveCount}` : "自动开火"}</small>
+            <span>{t("hud.dock")}</span>
+            <small>{passiveCount > 0 ? t("hud.passiveCount", { n: passiveCount }) : t("hud.autoFire")}</small>
           </div>
           <div className="weapon-list">
             {WEAPON_IDS.map((id) => {
@@ -199,9 +209,9 @@ export function Hud() {
               const def = UPGRADE_DEFS[id];
               return (
                 <div key={id} className={`weapon-slot ${lv > 0 ? "owned" : "locked"} ${lv >= 5 ? "maxed" : ""}`} style={{ ["--wc" as string]: def.color }}>
-                  <span className="w-ico">{def.icon}</span>
+                  <span className="w-ico">{t(`upgrade.${id}.icon`)}</span>
                   <span className="w-meta">
-                    <b>{def.name}</b>
+                    <b>{t(`upgrade.${id}.name`)}</b>
                     <Pips level={lv} max={5} color={def.color} />
                   </span>
                   {lv >= 5 ? <span className="w-max">MAX</span> : null}
@@ -216,24 +226,24 @@ export function Hud() {
             type="button"
             className={`skill-btn dash ${dashReady ? "ready" : ""}`}
             onClick={() => inGame && triggerDash()}
-            aria-label="冲刺"
-            title="冲刺（空格 / Shift / 右键 / 手柄 B）"
+            aria-label={t("skill.dash")}
+            title={t("skill.dashTitle")}
           >
             <span className="skill-cd" style={{ background: `conic-gradient(rgba(5,4,20,0.78) ${(1 - dashRatio) * 360}deg, transparent 0deg)` }} />
             <DashIcon size={24} />
-            <span className="skill-name">冲刺</span>
-            <span className="skill-key">空格</span>
+            <span className="skill-name">{t("skill.dash")}</span>
+            <span className="skill-key">{t("skill.dashKey")}</span>
           </button>
           <button
             type="button"
             className={`skill-btn ult ${ultReady ? "ready" : ""}`}
             onClick={() => inGame && triggerUlt()}
-            aria-label="星爆"
-            title="星爆清场（E / F / Q / 手柄 A）"
+            aria-label={t("skill.ultAria")}
+            title={t("skill.ultTitle")}
           >
             <span className="skill-cd" style={{ background: `conic-gradient(rgba(5,4,20,0.8) ${(1 - ultRatio) * 360}deg, transparent 0deg)` }} />
             <BurstIcon size={28} />
-            <span className="skill-name">{ultReady ? "星爆！" : `星爆 ${Math.floor(ult)}%`}</span>
+            <span className="skill-name">{ultReady ? t("skill.ultReady") : `${t("skill.ultShort")} ${Math.floor(ult)}%`}</span>
             <span className="skill-key">E</span>
           </button>
         </div>

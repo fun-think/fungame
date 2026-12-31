@@ -1,7 +1,9 @@
 import { PHASE, useGame } from '../game/store'
 import { releaseInput } from '../game/input'
+import { useT } from '../game/i18n'
 
 export default function Overlays() {
+  const { t } = useT()
   const phase = useGame((state) => state.phase)
   const coins = useGame((state) => state.coins)
   const elapsed = useGame((state) => state.elapsed)
@@ -10,13 +12,21 @@ export default function Overlays() {
   if (phase === PHASE.INIT) {
     return (
       <div className="overlay">
-        <div className="loading">资源加载中...</div>
+        <div className="loading">{t('loading')}</div>
       </div>
     )
   }
 
   if (phase === PHASE.READY) {
-    return <div className="hint">W/A/S/D 或摇杆开始 · Space/A 跳跃 · Shift/RT 加速</div>
+    return (
+      <>
+        <div className="brand">
+          <h1>{t('brand.title')}</h1>
+          <p>{t('brand.subtitle')}</p>
+        </div>
+        <div className="hint">{t('ready.hint')}</div>
+      </>
+    )
   }
 
   if (phase === PHASE.PLAYING) return null
@@ -24,14 +34,14 @@ export default function Overlays() {
   return (
     <div className="overlay">
       <div className="panel">
-        <h2>挑战失败</h2>
-        <p className="panel-sub">小球跌入了平台间隙</p>
+        <h2>{t('over.title')}</h2>
+        <p className="panel-sub">{t('over.subtitle')}</p>
         <div className="panel-row">
-          <span>用时</span>
+          <span>{t('over.time')}</span>
           <strong>{elapsed.toFixed(2)}s</strong>
         </div>
         <div className="panel-row">
-          <span>金币</span>
+          <span>{t('over.coins')}</span>
           <strong>{coins}</strong>
         </div>
         <button
@@ -42,7 +52,7 @@ export default function Overlays() {
             restart()
           }}
         >
-          重新开始
+          {t('over.restart')}
         </button>
       </div>
     </div>

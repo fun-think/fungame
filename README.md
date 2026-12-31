@@ -1,8 +1,8 @@
 # FunGame
 
 <p align="center">
-  <b>A collection of 18 playable 3D games in one arcade shell — built with React 19, Three.js and Tauri 2.</b><br/>
-  18 款可直接游玩的 3D 游戏合集，一套开源的游戏大厅壳子。
+  <b>19 finished, store-ready 3D games in one open arcade shell — built with React 19, Three.js and Tauri 2.</b><br/>
+  19 款完整可玩的 3D 游戏合集，一套开源的游戏大厅壳子。
 </p>
 
 <p align="center">
@@ -20,70 +20,77 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/lobby.jpg" alt="FunGame lobby — 18 playable 3D games in one arcade shell" width="100%" />
+  <img src="docs/images/lobby-en.jpg" alt="FunGame lobby — 19 playable 3D games in one arcade shell" width="100%" />
 </p>
 
 ---
 
 ## Why FunGame?
 
-- **18 finished 3D games, not demos.** Arcade, puzzle, tower defense, platformers, rhythm, board games, water-park runner, a first/third-person sci-fi shooter, a 3D arcade fighter and a 2.5D top-down horde-slayer — each is a self-contained Vite + Three.js app wired into one shell.
+- **19 finished 3D games, not demos.** Arcade, puzzle, tower defense, platformers, rhythm, board games, water-park runner, a 3D arcade fighter, a 2.5D top-down horde-slayer and an anti-gravity kart grand prix — each is a self-contained Vite + Three.js app wired into one shell.
 - **One shell, many surfaces.** The same codebase runs as a **Web page**, a **Windows desktop app** (Tauri 2) and a **mobile-friendly** responsive web app, with keyboard + mouse + touch + gamepad support.
 - **Real game platform features.** Accounts, coins wallet, daily leaderboards, cloud saves, rewarded ads (pluggable provider), invite/share rewards, score posters, favorites and per-game best scores are all implemented.
-- **Bilingual out of the box.** Full Simplified Chinese / English UI, localized game metadata, posters and share texts — switch languages live in the header or Settings.
+- **Bilingual end to end.** The host UI, game metadata, store covers, posters, share copy and **the in-game UI of all 19 games** are localized in Simplified Chinese and English, and switch live from the header or Settings.
 - **Zero-backend by default.** Ships with a complete Mock service layer (localStorage / Tauri Store) so `pnpm dev` works offline; flip one env var to use the included Rust `axum + SQLite` server.
 - **Open and MIT licensed.** Fork it, swap the games, keep the shell, or ship your own arcade.
 
-## Screenshots
+## Store Covers
 
-Real in-game captures — 14 of the 18 games. The lobby is up top.
+Every game ships a professionally composed store cover (1536×960) in both Simplified Chinese (`covers/<id>.jpg`) and English (`covers/<id>.en.jpg`), plus a text-free hero banner (`covers/<id>.hero.jpg`) used on the lobby and detail pages.
 
-| | | |
-| :---: | :---: | :---: |
-| <img src="docs/images/plant-defense.jpg" alt="Plant Defense gameplay" width="260" /><br/><sub><b>Plant Defense</b> · Lawn tower defense</sub> | <img src="docs/images/xiangqi.jpg" alt="Chu He Han Jie 3D Chinese Chess gameplay" width="260" /><br/><sub><b>Chu He Han Jie</b> · 3D Chinese chess</sub> | <img src="docs/images/slingshot-birds.jpg" alt="Slingshot Birds 3D gameplay" width="260" /><br/><sub><b>Slingshot Birds 3D</b> · Slingshot physics</sub> |
-| <img src="docs/images/fruit-slice.jpg" alt="Fruit Slice 3D gameplay" width="260" /><br/><sub><b>Fruit Slice 3D</b> · 3D fruit slicing</sub> | <img src="docs/images/roll-and-roll.jpg" alt="3D Roll &amp; Roll gameplay" width="260" /><br/><sub><b>3D Roll &amp; Roll</b> · Marble platformer</sub> | <img src="docs/images/wingdash-3d.jpg" alt="WINGDASH 3D gameplay" width="260" /><br/><sub><b>WINGDASH 3D</b> · Low-poly flyer</sub> |
-| <img src="docs/images/clover.jpg" alt="Clover Quest gameplay" width="260" /><br/><sub><b>Clover Quest</b> · 3D cartoon platformer</sub> | <img src="docs/images/mole.jpg" alt="Whack-a-Mole 3D gameplay" width="260" /><br/><sub><b>Whack-a-Mole 3D</b> · 3D cartoon whack-a-mole</sub> | <img src="docs/images/rhythm.jpg" alt="Rhythm Planet 3D gameplay" width="260" /><br/><sub><b>Rhythm Planet 3D</b> · 3D cosmic concert rhythm</sub> |
-| <img src="docs/images/relic.jpg" alt="Relic Link 3D gameplay" width="260" /><br/><sub><b>Relic Link 3D</b> · 3D Chinese treasure link puzzle</sub> | <img src="docs/images/splash.jpg" alt="Splash Rush 3D gameplay" width="260" /><br/><sub><b>Splash Rush 3D</b> · 3D tropical water-park slide runner</sub> | <img src="docs/images/rift.jpg" alt="Rift Raid 3D gameplay" width="260" /><br/><sub><b>Rift Raid 3D</b> · First/third-person sci-fi shooter</sub> |
-| <img src="docs/images/topdown.jpg" alt="Mowstar 3D gameplay" width="260" /><br/><sub><b>Mowstar 3D</b> · 2.5D top-down horde-slayer</sub> | <img src="docs/images/fighter.jpg" alt="Blaze &amp; Thunder 3D gameplay" width="260" /><br/><sub><b>Blaze &amp; Thunder 3D</b> · 3D arcade fighter</sub> | |
+| | | | |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/games/3dball.en.jpg" alt="Roll &amp; Roll cover" width="200" /><br/><sub><b>Roll &amp; Roll</b> · 3D physics marble adventure</sub> | <img src="docs/images/games/bird.en.jpg" alt="Slingshot Birds cover" width="200" /><br/><sub><b>Slingshot Birds</b> · 3D physics destruction</sub> | <img src="docs/images/games/flappy.en.jpg" alt="Wingdash cover" width="200" /><br/><sub><b>Wingdash</b> · Low-poly 3D arcade flyer</sub> | <img src="docs/images/games/fruit.en.jpg" alt="Fruit Slice cover" width="200" /><br/><sub><b>Fruit Slice</b> · 3D slicing arcade</sub> |
+| <img src="docs/images/games/jumper.en.jpg" alt="Leap Blocks cover" width="200" /><br/><sub><b>Leap Blocks</b> · 3D charge-and-hop arcade</sub> | <img src="docs/images/games/match3.en.jpg" alt="Tidy Home cover" width="200" /><br/><sub><b>Tidy Home</b> · 3D tidy-up match-3</sub> | <img src="docs/images/games/snake.en.jpg" alt="Snake 3D cover" width="200" /><br/><sub><b>Snake 3D</b> · Classic arcade reborn</sub> | <img src="docs/images/games/tetris.en.jpg" alt="Cubefall cover" width="200" /><br/><sub><b>Cubefall</b> · 3D block-stacking puzzle</sub> |
+| <img src="docs/images/games/zombie.en.jpg" alt="Plant Defense cover" width="200" /><br/><sub><b>Plant Defense</b> · 3D lawn tower defense</sub> | <img src="docs/images/games/xiangqi.en.jpg" alt="Chu He Han Jie cover" width="200" /><br/><sub><b>Chu He Han Jie</b> · 3D Chinese chess</sub> | <img src="docs/images/games/clover.en.jpg" alt="Clover Quest cover" width="200" /><br/><sub><b>Clover Quest</b> · 3D cartoon platform adventure</sub> | <img src="docs/images/games/mole.en.jpg" alt="Whack-a-Mole cover" width="200" /><br/><sub><b>Whack-a-Mole</b> · 3D cartoon whack-a-mole</sub> |
+| <img src="docs/images/games/rhythm.en.jpg" alt="Rhythm Planet cover" width="200" /><br/><sub><b>Rhythm Planet</b> · 3D cosmic concert rhythm</sub> | <img src="docs/images/games/relic.en.jpg" alt="Relic Link cover" width="200" /><br/><sub><b>Relic Link</b> · 3D Chinese treasure link puzzle</sub> | <img src="docs/images/games/splash.en.jpg" alt="Splash Rush cover" width="200" /><br/><sub><b>Splash Rush</b> · 3D water-park slide runner</sub> |
+| <img src="docs/images/games/topdown.en.jpg" alt="Mowstar cover" width="200" /><br/><sub><b>Mowstar</b> · 2.5D top-down horde-slayer</sub> | <img src="docs/images/games/fighter.en.jpg" alt="Blaze &amp; Thunder cover" width="200" /><br/><sub><b>Blaze &amp; Thunder</b> · 3D arcade fighting</sub> | <img src="docs/images/games/doudizhu.en.jpg" alt="Teahouse Dou Dizhu cover" width="200" /><br/><sub><b>Teahouse Dou Dizhu</b> · 3D classic card table</sub> | <img src="docs/images/games/kart.en.jpg" alt="Cosmic Kart GP cover" width="200" /><br/><sub><b>Cosmic Kart GP</b> · 3D anti-gravity kart grand prix</sub> |
+
+<p align="center">
+  <img src="docs/images/library-en.jpg" alt="Game library — localized covers and metadata" width="49%" />
+  <img src="docs/images/detail-en.jpg" alt="Game detail page — hero banner, stats and leaderboard" width="49%" />
+</p>
+<p align="center"><sub>Game Library and Game Detail pages in English — the same shell in Simplified Chinese swaps to localized covers, titles and UI.</sub></p>
 
 ## Games
 
 | # | Game | Genre | Input | Scoring |
 | - | ---- | ----- | ----- | ------- |
-| 1 | **3D Roll & Roll** — physics marble platformer | Arcade | KB / Mouse / Gamepad | Coins |
-| 2 | **Slingshot Birds 3D** — slingshot physics destruction | Arcade | Mouse / Touch | High score |
-| 3 | **WINGDASH 3D** — low-poly one-button flyer | Arcade | Keyboard / Mouse / Touch | High score |
-| 4 | **Fruit Slice 3D** — 3D fruit slicing with combos | Arcade | Mouse / Touch | High score |
-| 5 | **Jump Jump 3D** — charge and leap with perfect combos | Arcade | Keyboard / Mouse / Touch | High score |
-| 6 | **Tidy Home · 3D Triple Match** — tidy up stacked rooms by matching triples | Puzzle | Mouse / Touch | High score |
-| 7 | **3D Snake** — the classic, reborn in 3D | Arcade | Keyboard / Mouse | High score |
-| 8 | **CUBEFALL · 3D Block Drop** — fixed-perspective 3D block stacking | Puzzle | Keyboard / Touch | High score |
-| 9 | **Plant Defense** — 9×5 lawn tower defense, 4 levels | Action | Mouse / Keyboard | Levels cleared |
-| 10 | **Chu He Han Jie · 3D Chinese Chess** — moonlit pavilion xiangqi vs AI or local 2P | Board | Keyboard / Mouse / Touch | Casual (unranked) |
-| 11 | **Clover Quest** — 3D cartoon side-scrolling platformer across three stages | Action | KB / Gamepad / Touch | High score |
-| 12 | **Whack-a-Mole 3D** — 60-second 3D cartoon whack-a-mole with combos, golden moles, helmet moles and Star Frenzy | Arcade | Mouse / KB / Gamepad / Touch | High score |
-| 13 | **Rhythm Planet 3D** — 4-lane cosmic concert rhythm game: tap, hold, slide chains and Star accents across three original songs and six charts | Arcade | KB / Mouse / Gamepad / Touch | High score |
-| 14 | **Relic Link 3D** — 3D Chinese treasure link puzzle: connect matching relics with a ribbon of at most two turns (around the outer jade walkway if needed) across three timed pavilions | Puzzle | Mouse / KB / Gamepad / Touch | High score |
-| 15 | **Splash Rush 3D** — 3D tropical water-park slide runner: gravity-driven runs down a winding descending flume with buoys, rings, barricades, starfish combo multipliers (up to ×3) and lucky ducks | Arcade | KB / Mouse / Gamepad / Touch | High score |
-| 16 | **Rift Raid 3D** — first/third-person sci-fi roguelike shooter: three floors × six branching rooms (combat / elite / supply / shop / event / rest / boss), pick-one-of-three chip builds, rarity + affix weapons, alloy shop, three two-phase bosses (Sentinel, Reaper, Rift Core), three difficulty tiers, permanent core upgrades and ad revive | Shooter | KB / Mouse / Gamepad / Touch | High score |
-| 17 | **Mowstar 3D** — 2.5D top-down horde-slayer: pilot a star mower with four auto-firing weapons (orbit blades / star bolts / nova pulse / meteor rain), dash through the swarm, unleash a charged Star Burst, pick one of three upgrades every level and face the Glutton King and its Eclipse form across a four-minute run with up to a ×5 combo multiplier | Action | KB / Mouse / Gamepad / Touch | High score |
-| 18 | **Blaze & Thunder 3D** — 3D arcade fighter: Ling Yan the Blazing Fist faces Cang Lei the Thunder Step — chain lights, heavies and kicks and cancel into fireballs, invincible rising dragon uppercuts, sweeping lows and jump kicks, then spend a full gauge on a cinematic Super Art barrage; three AI tiers or local 2P, gamepad and touch in a best-of-three showdown | Action | KB / Mouse / Gamepad / Touch | High score |
+| 1 | **Roll & Roll** — 3D physics marble adventure: roll, jump and boost across floating tracks to collect coins | Arcade | KB / Mouse / Gamepad | Coins |
+| 2 | **Slingshot Birds** — 3D physics destruction: pull the slingshot and topple the pigs' fortresses | Arcade | Mouse / Touch | High score |
+| 3 | **Wingdash** — low-poly 3D arcade flyer: one-button flap through the pipe gaps | Arcade | Keyboard / Mouse / Touch | High score |
+| 4 | **Fruit Slice** — 3D slicing arcade: swipe through flying fruit and chain combos | Arcade | Mouse / Touch | High score |
+| 5 | **Leap Blocks** — 3D charge-and-hop arcade: hold to charge, hop across blocks and land perfect combos | Arcade | Keyboard / Mouse / Touch | High score |
+| 6 | **Tidy Home** — 3D tidy-up match-3: sort stacked rooms layer by layer by matching triples | Puzzle | Mouse / Touch | High score |
+| 7 | **Snake 3D** — classic arcade reborn: the timeless snake game on a 3D board | Arcade | Keyboard / Mouse | High score |
+| 8 | **Cubefall** — 3D block-stacking puzzle: fixed-perspective falling blocks, line clears and levels | Puzzle | Keyboard / Touch | High score |
+| 9 | **Plant Defense** — 3D lawn tower defense: 9×5 lawn, 4 levels, 15 plant & tower cards (9 sun producers, 6 turrets) against 9 zombie types | Action | Mouse / Keyboard | Levels cleared |
+| 10 | **Chu He Han Jie** — 3D Chinese chess: moonlit pavilion xiangqi vs three AI tiers or local 2P | Board | Keyboard / Mouse / Touch | Casual (unranked) |
+| 11 | **Clover Quest** — 3D cartoon platform adventure across three stages: Clover Slope, Sunset Gully and Lantern Hill | Action | KB / Gamepad / Touch | High score |
+| 12 | **Whack-a-Mole** — 3D cartoon whack-a-mole: 60-second sprint with combos, golden moles, helmet moles and Star Frenzy | Arcade | Mouse / KB / Gamepad / Touch | High score |
+| 13 | **Rhythm Planet** — 3D cosmic concert rhythm game: 4-lane tap, hold, slide chains and Star accents across three original songs and six charts | Arcade | KB / Mouse / Gamepad / Touch | High score |
+| 14 | **Relic Link** — 3D Chinese treasure link puzzle: connect matching relics with a ribbon of at most two turns (around the outer jade walkway if needed) across three timed pavilions | Puzzle | Mouse / KB / Gamepad / Touch | High score |
+| 15 | **Splash Rush** — 3D water-park slide runner: gravity-driven runs down a winding descending flume with buoys, rings, barricades, starfish combo multipliers (up to ×3) and lucky ducks | Arcade | KB / Mouse / Gamepad / Touch | High score |
+| 16 | **Mowstar** — 2.5D top-down horde-slayer: pilot a star mower with four auto-firing weapons (orbit blades / star bolts / nova pulse / meteor rain), dash through the swarm, unleash a charged Star Burst, pick one of three upgrades every level and face the Glutton King and its Eclipse form across a four-minute run with up to a ×5 combo multiplier | Action | KB / Mouse / Gamepad / Touch | High score |
+| 17 | **Blaze & Thunder** — 3D arcade fighting: Ling Yan the Blazing Fist faces Cang Lei the Thunder Step — chain lights, heavies and kicks and cancel into fireballs, invincible rising dragon uppercuts, sweeping lows and jump kicks, then spend a full gauge on a cinematic Super Art barrage; three AI tiers or local 2P, gamepad and touch in a best-of-three showdown | Action | KB / Mouse / Gamepad / Touch | High score |
+| 18 | **Teahouse Dou Dizhu** — 3D classic card table: a 3D teahouse Dou Dizhu table — bid for landlord, claim the three bottom cards and play the full rule set (straights, consecutive pairs, airplanes, four-with-two, bombs, rocket) against two AI rivals across three skill tiers, with hints, auto-play and multipliers for bombs, spring and anti-spring | Board | Mouse / KB / Touch | Best single-round bean win |
+| 19 | **Cosmic Kart GP** — 3D anti-gravity kart grand prix: 16 themed circuits across four cups, eight animal racers, nine rank-weighted items, blue / orange / purple drift mini-turbos, glider ramps and 360° air tricks, anti-gravity hover zones with spin boosts, 50 / 100 / 150cc classes, single races and four-race point grand prixs | Racing | KB / Gamepad / Touch | Star points |
 
-Every game also ships a cover, two screenshots and a how-to-play card inside the app.
+Every game also ships a localized store cover (`covers/<id>.jpg` + `covers/<id>.en.jpg`), a text-free hero banner, two in-game screenshots and a how-to-play card inside the app.
 
 ## Features
 
 | Area | What you get |
 | ---- | ------------ |
-| **Lobby** | Featured hero carousel, continue playing, category shortcuts, editor's picks, trending top 5, events center |
+| **Lobby** | Featured hero carousel with text-free key art, continue playing, category shortcuts, editor's picks, trending top 5, events center |
 | **Library** | Full-text search (titles, subtitles, tags, categories), category and input filters, sort by heat / rating, shareable URL state |
-| **Game detail** | Screenshots, scoring rules, input & orientation badges, personal best, global rank, top 5, related games, favorites |
+| **Game detail** | Hero banner, screenshots, scoring rules, input & orientation badges, personal best, global rank, top 5, related games, favorites |
 | **Play shell** | Sandboxed iframe host, loading & timeout fallback, pause / restart / mute / fullscreen bar, landscape hint, SDK bridge (score, game over, save, ads, share, error) |
 | **Results** | New-record detection, leaderboard submission, base coin reward, rewarded-ad coin doubling, poster export (1080×1440), share dialog |
 | **Rankings** | Daily / weekly / all-time boards, personal rank card, top 10, "my rank" divider when outside top 10 |
 | **Profile** | Identity & account binding (simulated), invite code, coin balance, rewarded-ad counter, invites, coin history, cloud saves, favorites |
 | **Growth loop** | Rewarded ads (pluggable `AdProvider` + mock presenter), invite codes with mutual coin rewards, share links carrying `?invite=` and auto-binding |
-| **i18n** | 简体中文 / English, instant switch, persisted in settings, localized metadata / posters / share copy / dates |
+| **i18n** | 简体中文 / English across the host UI, metadata, localized covers, posters, share copy, dates **and the in-game UI of every game**, with live language switching and persisted settings |
 | **Platform** | Web and Tauri 2 desktop adapters (storage, filesystem image save, clipboard, system share, fullscreen, platform info) |
 
 ## Tech Stack
@@ -91,11 +98,11 @@ Every game also ships a cover, two screenshots and a how-to-play card inside the
 | Layer | Technology |
 | ----- | ---------- |
 | Host UI | React 19, Mantine 9, @tabler/icons-react, React Router 7, zustand |
-| 3D games | Three.js (WebGL), vanilla TypeScript + Vite per game, custom physics / gameplay |
+| 3D games | Three.js (WebGL), React Three Fiber, vanilla TypeScript + Vite per game, custom physics / gameplay |
 | Desktop | Tauri 2 (Rust), native storage & image saving |
 | Backend (optional) | Rust, axum 0.8, rusqlite (SQLite), tower-http CORS |
-| Tooling | pnpm 10 workspace, TypeScript 7, Vite 8, Playwright (cover & screenshot capture) |
-| Design | Blender-crafted 3D assets in select titles, procedural low-poly worlds in others |
+| Tooling | pnpm 10 workspace, TypeScript 7, Vite 8, Playwright (screenshot capture), Vitest |
+| Art & audio | ComfyUI (Z-Image key art, ACE-Step music, synthesized SFX), Blender-crafted 3D assets, procedural low-poly worlds |
 
 ## Quick Start
 
@@ -111,9 +118,9 @@ pnpm dev
 
 Open <http://localhost:1420> and pick a game. Data is stored locally (Mock mode) by default.
 
-> **开发预览无需先编译游戏**：`pnpm dev` 下大厅会把 `/__dev/<gameId>/` 按需代理到对应游戏的 Vite 开发服务器（端口 5300+，首次打开某款游戏时懒启动），改完游戏代码直接刷新即可看到效果并享 HMR，无需执行 `pnpm build:games`。只有生产构建（`pnpm build:web` / `pnpm tauri:build`）才需要 `build:games`。
+> **No need to build games for dev preview:** under `pnpm dev` the shell lazily proxies `/__dev/<gameId>/` to that game's own Vite dev server (port 5300+, started on demand), so edits inside a game show up instantly with HMR — no `pnpm build:games` required. Only production builds (`pnpm build:web` / `pnpm tauri:build`) need `build:games`.
 >
-> **移动端预览**：dev server 已监听 `0.0.0.0`，手机与电脑在同一局域网时，浏览器打开 `http://<电脑局域网IP>:1420` 即可体验；触屏设备会自动显示虚拟摇杆与动作按键（桌面端可加 `?touch=1` 强制显示调试）。
+> **Mobile preview:** the dev server listens on `0.0.0.0`; open `http://<your-LAN-IP>:1420` on a phone in the same Wi-Fi network. Touch devices show the virtual stick and action buttons automatically (append `?touch=1` on desktop to force them for debugging).
 
 ### Desktop app (Tauri 2)
 
@@ -139,12 +146,12 @@ Then start the client in HTTP mode:
 
 ```bash
 # PowerShell
-$env:VITE_SERVICE_MODE="http"; $env:VITE_API_BASE_URL="http://localhost:8787"; pnpm dev
+$env:VITE_SERVICES_MODE="http"; $env:VITE_API_BASE="http://localhost:8787"; pnpm dev
 ```
 
 ```bash
 # bash
-VITE_SERVICE_MODE=http VITE_API_BASE_URL=http://localhost:8787 pnpm dev
+VITE_SERVICES_MODE=http VITE_API_BASE=http://localhost:8787 pnpm dev
 ```
 
 ### Other useful scripts
@@ -154,7 +161,9 @@ VITE_SERVICE_MODE=http VITE_API_BASE_URL=http://localhost:8787 pnpm dev
 | `pnpm dev:game <id>` | Run a single game in isolation for fast iteration |
 | `pnpm build:game <id>` | Build only one game into the host |
 | `pnpm typecheck` | Type-check the host app |
-| `pnpm shots` | Capture game covers and in-game screenshots with Playwright |
+| `pnpm --filter @fungame/game-<id> typecheck` | Type-check a single game |
+| `pnpm --filter @fungame/game-<id> test` | Run a game's Vitest suite |
+| `pnpm shots` | Capture in-game screenshots with Playwright (covers are designed key art, not screenshots) |
 
 ## Project Structure
 
@@ -167,19 +176,19 @@ fungame/
 │  │  │  ├─ components/     # AppLayout, GameCard, ResultModal, ShareModal, PosterModal, AdModal
 │  │  │  ├─ i18n/           # zh/en dictionaries, typed t(), locale persistence
 │  │  │  ├─ store/          # zustand app & dialog stores
-│  │  │  └─ lib/            # services bootstrap, formatters
-│  │  ├─ public/            # covers, screenshots, built games (git-ignored)
+│  │  │  └─ lib/            # services bootstrap, formatters, asset URLs
+│  │  ├─ public/            # covers (<id>.jpg / <id>.en.jpg / <id>.hero.jpg), screenshots, built games (git-ignored)
 │  │  └─ src-tauri/         # Tauri 2 Rust shell
 │  └─ server/               # Optional axum + SQLite backend
-├─ games/                   # 18 standalone Three.js games (one Vite app each)
+├─ games/                   # 19 standalone Three.js games (one Vite app each)
 ├─ packages/
-│  ├─ game-registry/        # Game metadata, categories, scores, en translations, helpers
-│  ├─ game-sdk/             # Host ↔ game postMessage bridge (init, pause, mute, score, gameOver, save, ad, share)
+│  ├─ game-registry/        # Game metadata, categories, scores, en translations, localizeGameMeta
+│  ├─ game-sdk/             # Host ↔ game bridge (init, pause, mute, locale, score, gameOver, save, ad, share) + createGameI18n
 │  ├─ platform/             # Platform adapter (Web / Tauri)
 │  ├─ services/             # Auth, wallet, leaderboard, progress, saves, ads, share, poster (Mock + HTTP)
 │  └─ shared-types/         # Shared types, defaults, categories, locale
-├─ docs/images/             # README screenshots & badges
-├─ scripts/                 # Build-all-games, single-game dev, capture covers/screenshots
+├─ docs/images/             # README screenshots, localized game covers & badges
+├─ scripts/                 # Build-all-games, single-game dev, in-game screenshot capture
 └─ package.json             # Workspace scripts
 ```
 
@@ -187,11 +196,12 @@ fungame/
 
 Each folder under `games/` is a normal Vite app that loads the shared SDK:
 
-1. Add a metadata entry in [`packages/game-registry/src/index.ts`](packages/game-registry/src/index.ts) (id, title, categories, tags, input, orientation, scoring, cover, screenshots, controls, how-to-play).
-2. Add its English copy in [`packages/game-registry/src/locales.ts`](packages/game-registry/src/locales.ts).
-3. Create `games/<id>/` with `index.html`, `src/main.ts` and `vite.config.ts` using `defineGameConfig("<id>")` from `@fungame/game-sdk/vite`.
-4. Use the SDK to report score / game over / state / save data and to listen for init (mute, quality) and pause/resume commands.
-5. Run `pnpm dev:game <id>`, then `pnpm build:game <id>` to embed it into the host.
+1. Add a metadata entry in [`packages/game-registry/src/index.ts`](packages/game-registry/src/index.ts) (id, title, subtitle, categories, tags, input, orientation, scoring, cover, screenshots, controls, how-to-play).
+2. Add its English copy in [`packages/game-registry/src/locales.ts`](packages/game-registry/src/locales.ts) — `localizeGameMeta` also swaps `cover` to `covers/<id>.en.jpg`.
+3. Create `games/<id>/` with `index.html`, `src/main.tsx` and `vite.config.ts` using `defineGameConfig("<id>")` from `@fungame/game-sdk/vite`.
+4. Use the SDK to report score / game over / state / save data and to listen for `init` (mute, quality, locale), `setLocale` and pause/resume commands.
+5. Add `src/game/i18n.ts` with `createGameI18n({ zh, en })` from `@fungame/game-sdk` and a `useT()` hook, then drive all in-game copy through `t("key")`.
+6. Run `pnpm dev:game <id>`, then `pnpm build:game <id>` to embed it into the host.
 
 The host owns all platform concerns (coins, leaderboards, saves, ads, sharing, localization); games only need to speak the small postMessage protocol.
 
@@ -200,7 +210,9 @@ The host owns all platform concerns (coins, leaderboards, saves, ads, sharing, l
 - Dictionaries live in [`apps/client/src/i18n/messages.ts`](apps/client/src/i18n/messages.ts); `en` is type-checked against the exact key set of `zh`.
 - `useT()` returns `t(key, vars)` and the active locale; `useGames()` / `useGame(id)` return localized metadata.
 - A compact `中 / EN` switch sits in the header (desktop) and a full selector in **Settings → Language**; the choice persists in `AppSettings.locale` and is auto-detected from the browser on first launch.
-- Game metadata, scoring units, the 1080×1440 poster renderer, share copy, mock wallet/invite messages and time formatting are all locale-aware.
+- Game metadata, scoring units, the 1080×1440 poster renderer, share copy, mock wallet/invite messages, time formatting and the store covers are all locale-aware.
+- **In-game UI:** every game keeps a `src/game/i18n.ts` dictionary built with `createGameI18n({ zh, en })` from [`@fungame/game-sdk`](packages/game-sdk/src/i18n.ts). The host passes `locale` in the `init` command (`settings.locale`) and pushes `{ type: "setLocale", locale }` on every live switch, so menus, HUDs, overlays, item names and announcements all change language without reloading. Standalone dev builds accept `?locale=zh|en`.
+- **Localized covers:** `covers/<id>.jpg` holds the Simplified Chinese cover and `covers/<id>.en.jpg` the English one; `localizeGameMeta` swaps them for English, while `covers/<id>.hero.jpg` (text-free key art) powers the lobby and detail hero banners in both languages.
 
 ## Roadmap
 

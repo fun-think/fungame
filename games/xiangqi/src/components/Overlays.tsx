@@ -1,29 +1,32 @@
 /** 弹层：加载帷幕、暂停、终局结算、确认对话框、移动端棋谱抽屉。 */
 import { useProgress } from "@react-three/drei";
 import { useEffect, useRef, useState } from "react";
+import { moveToEnglish } from "../game/engine.ts";
+import { useT } from "../game/i18n.ts";
 import {
   capturedCount,
   difficultyName,
-  formatDurationZh,
+  formatDuration,
   formatTime,
-  MODE_TEXT,
-  REASON_TEXT,
+  modeText,
+  reasonText,
 } from "../game/labels.ts";
-import { getElapsedMs, useGame } from "../game/store.ts";
-import { RED, sideLabel } from "../game/types.ts";
+import { getElapsedMs, useGame, type MoveRecord } from "../game/store.ts";
+import { KING, RED, pieceChar, type Side } from "../game/types.ts";
 import { useView } from "../three/CameraRig.tsx";
 import { Icon } from "./Icons.tsx";
 
 /* ---------------- 加载帷幕 ---------------- */
 
 export function LoadingVeil() {
+  const { t } = useT();
   const { active, progress } = useProgress();
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     if (!active && progress >= 100) {
-      const t = window.setTimeout(() => setHidden(true), 520);
-      return () => window.clearTimeout(t);
+      const timer = window.setTimeout(() => setHidden(true), 520);
+      return () => window.clearTimeout(timer);
     }
     setHidden(false);
   }, [active, progress]);
@@ -33,9 +36,9 @@ export function LoadingVeil() {
   return (
     <div className={`loading-veil ${done ? "is-done" : ""}`} aria-live="polite">
       <div className="loading-card">
-        <span className="loading-seal">弈</span>
-        <p className="loading-title">正在布阵</p>
-        <p className="loading-sub">点亮灯笼 · 拂拭棋盘 · 陈列棋子</p>
+        <span className="loading-seal">{t("seal.brand")}</span>
+        <p className="loading-title">{t("loading.title")}</p>
+        <p className="loading-sub">{t("loading.sub")}</p>
         <div className="loading-bar">
           <i style={{ width: `${Math.max(6, Math.round(progress))}%` }} />
         </div>
@@ -48,6 +51,7 @@ export function LoadingVeil() {
 /* ---------------- 暂停 ---------------- */
 
 export function PauseOverlay() {
+  const { t } = useT();
   const phase = useGame((s) => s.phase);
   const mode = useGame((s) => s.mode);
   const difficulty = useGame((s) => s.difficulty);
@@ -68,50 +72,50 @@ export function PauseOverlay() {
         className="modal pause-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="棋局暂停"
+        aria-label={t("pause.aria")}
         onPointerDown={(e) => e.stopPropagation()}
       >
         <span className="panel-corner tl" />
         <span className="panel-corner tr" />
         <span className="panel-corner bl" />
         <span className="panel-corner br" />
-        <span className="modal-kicker">暂歇</span>
-        <h2>棋局暂歇</h2>
-        <p className="modal-lead">茶尚温，局未冷。想好了再落子也不迟。</p>
+        <span className="modal-kicker">{t("pause.kicker")}</span>
+        <h2>{t("pause.title")}</h2>
+        <p className="modal-lead">{t("pause.lead")}</p>
         <div className="pause-facts">
-          <span>{MODE_TEXT[mode]}</span>
+          <span>{modeText(mode)}</span>
           <i />
-          <span>{mode === "ai" ? difficultyName(difficulty) : "同屏对弈"}</span>
+          <span>{mode === "ai" ? difficultyName(difficulty) : t("mode.localSame")}</span>
           <i />
-          <span>已行 {history.length} 手</span>
+          <span>{t("pause.moves", { n: history.length })}</span>
           <i />
-          <span>用时 {formatTime(elapsedMs)}</span>
+          <span>{t("pause.time", { time: formatTime(elapsedMs) })}</span>
         </div>
         <div className="modal-actions">
           <button type="button" className="btn primary" onClick={resume} autoFocus>
             <Icon name="play" size={16} />
-            继续对弈
+            {t("pause.resume")}
           </button>
           <button type="button" className="btn" onClick={restart}>
             <Icon name="restart" size={16} />
-            重新开局
+            {t("pause.restart")}
           </button>
           <button type="button" className="btn" onClick={toMenu}>
             <Icon name="home" size={16} />
-            返回开屏
+            {t("pause.menu")}
           </button>
         </div>
         <div className="pause-toggles">
           <button type="button" onClick={toggleMute}>
             <Icon name={muted ? "mute" : "sound"} size={15} />
-            {muted ? "音效已关" : "音效开启"}
+            {muted ? t("pause.soundOff") : t("pause.soundOn")}
           </button>
           <button type="button" onClick={resetCamera}>
             <Icon name="camera" size={15} />
-            重置视角
+            {t("pause.resetView")}
           </button>
         </div>
-        <p className="modal-tip">Esc 返回棋局 · 按右键拖动可绕棋盘观察</p>
+        <p className="modal-tip">{t("pause.tip")}</p>
       </div>
     </div>
   );
@@ -130,6 +134,7 @@ export function GameOverOverlay({
   onRestart: () => void;
   onMenu: () => void;
 }) {
+  const { locale, t } = useT();
   const phase = useGame((s) => s.phase);
   const mode = useGame((s) => s.mode);
   const difficulty = useGame((s) => s.difficulty);
@@ -148,41 +153,51 @@ export function GameOverOverlay({
   const playerWon = !isDraw && winner === playerSide;
   const outcome = isDraw ? "draw" : mode === "local" ? "local" : playerWon ? "win" : "lose";
   const elapsed = getElapsedMs({ phase, elapsedMs, turnStartedAt });
+  const levelName = difficultyName(difficulty);
+  const reasonLabel = reasonText(reason);
+  const sideShort = (side: Side) => t(side === RED ? "side.redShort" : "side.blackShort");
 
   let seal: string;
   let title: string;
   let lead: string;
-  if (isDraw) {
-    seal = "和";
-    title = "握手言和";
-    lead = `${REASON_TEXT[reason]}，棋逢对手，各留一分敬意。`;
+  if (winner === 0) {
+    seal = t("result.drawSeal");
+    title = t("result.titleDraw");
+    lead = t("result.leadDraw", { reason: reasonLabel });
   } else if (mode === "local") {
-    seal = winner === RED ? "帥" : "將";
-    title = `${sideLabel(winner)}胜`;
-    lead = `玩家${winner === RED ? "一" : "二"}执${winner === RED ? "红" : "黑"}取胜 · ${REASON_TEXT[reason]}`;
+    seal = pieceChar(KING * winner);
+    title = winner === RED ? t("result.titleRed") : t("result.titleBlack");
+    lead = t("result.leadLocal", {
+      player: t(winner === RED ? "result.playerOne" : "result.playerTwo"),
+      side: sideShort(winner),
+      reason: reasonLabel,
+    });
   } else if (playerWon) {
-    seal = "胜";
-    title = "你赢了";
-    lead = `你执${winner === RED ? "红" : "黑"}击败了「${difficultyName(difficulty)}」· ${REASON_TEXT[reason]}`;
+    seal = t("result.winSeal");
+    title = t("result.titleWin");
+    lead = t("result.leadWin", { side: sideShort(winner), level: levelName, reason: reasonLabel });
   } else {
-    seal = "负";
-    title = "惜败";
-    lead = `「${difficultyName(difficulty)}」执${winner === RED ? "红" : "黑"}取胜 · ${REASON_TEXT[reason]}`;
+    seal = t("result.loseSeal");
+    title = t("result.titleLose");
+    lead = t("result.leadLose", { level: levelName, side: sideShort(winner), reason: reasonLabel });
   }
+
+  // 英文模式下「和 / 胜 / 负」用单词印章，需要缩小字号；本地双人仍用帥/將棋子字
+  const wordSeal = locale === "en" && (isDraw || mode !== "local");
 
   return (
     <div className="modal-backdrop">
-      <div className={`modal over-modal outcome-${outcome}`} role="dialog" aria-modal="true" aria-label="对局结算">
+      <div className={`modal over-modal outcome-${outcome}`} role="dialog" aria-modal="true" aria-label={t("result.aria")}>
         <span className="panel-corner tl" />
         <span className="panel-corner tr" />
         <span className="panel-corner bl" />
         <span className="panel-corner br" />
         <div className="over-head">
-          <div className={`over-seal ${winner === RED ? "red" : ""}`}>
+          <div className={`over-seal ${winner === RED ? "red" : ""}${wordSeal ? " is-word" : ""}`}>
             <span>{seal}</span>
           </div>
           <div className="over-title-wrap">
-            <span className="modal-kicker">{MODE_TEXT[mode]} · 终局</span>
+            <span className="modal-kicker">{t("result.kicker", { mode: modeText(mode) })}</span>
             <h2>{title}</h2>
             <p className="modal-lead">{lead}</p>
           </div>
@@ -190,45 +205,51 @@ export function GameOverOverlay({
 
         <div className="over-stats">
           <div className="stat">
-            <span>手数</span>
+            <span>{t("result.moves")}</span>
             <b>{history.length}</b>
-            <small>手</small>
+            <small>{t("result.movesUnit")}</small>
           </div>
           <div className="stat">
-            <span>用时</span>
+            <span>{t("result.time")}</span>
             <b>{formatTime(elapsed)}</b>
-            <small>{formatDurationZh(elapsed)}</small>
+            <small>{formatDuration(elapsed)}</small>
           </div>
           <div className="stat">
-            <span>吃子</span>
+            <span>{t("result.captures")}</span>
             <b>
               {capturedCount(capturedByRed)}
               <em> : </em>
               {capturedCount(capturedByBlack)}
             </b>
-            <small>红 : 黑</small>
+            <small>{t("result.capturesSub")}</small>
           </div>
           <div className="stat">
-            <span>对手</span>
-            <b className="stat-text">{mode === "ai" ? difficultyName(difficulty) : "同屏双人"}</b>
-            <small>{mode === "ai" ? `你执${playerSide === RED ? "红" : "黑"}` : "红方先行"}</small>
+            <span>{t("result.opponent")}</span>
+            <b className="stat-text">{mode === "ai" ? levelName : t("mode.localTwo")}</b>
+            <small>
+              {mode === "ai"
+                ? playerSide === RED
+                  ? t("result.youPlayRed")
+                  : t("result.youPlayBlack")
+                : t("result.redFirst")}
+            </small>
           </div>
         </div>
 
         <div className="modal-actions">
           <button type="button" className="btn primary" onClick={onRestart} autoFocus>
             <Icon name="restart" size={16} />
-            再来一局
+            {t("result.again")}
           </button>
           <button type="button" className="btn" onClick={onDismiss}>
-            查看棋盘
+            {t("result.viewBoard")}
           </button>
           <button type="button" className="btn" onClick={onMenu}>
             <Icon name="home" size={16} />
-            返回开屏
+            {t("result.menu")}
           </button>
         </div>
-        <p className="modal-tip">按 Enter 再来一局 · Esc 收起结算查看棋盘</p>
+        <p className="modal-tip">{t("result.tip")}</p>
       </div>
     </div>
   );
@@ -247,6 +268,7 @@ export function ConfirmDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const { t } = useT();
   const confirmRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (open) confirmRef.current?.focus();
@@ -259,7 +281,7 @@ export function ConfirmDialog({
         className="modal confirm-modal"
         role="alertdialog"
         aria-modal="true"
-        aria-label={resign ? "确认认输" : "确认重新开局"}
+        aria-label={resign ? t("confirm.resignAria") : t("confirm.restartAria")}
         onPointerDown={(e) => e.stopPropagation()}
       >
         <span className="panel-corner tl" />
@@ -269,15 +291,13 @@ export function ConfirmDialog({
         <div className="confirm-mark">
           <Icon name={resign ? "flag" : "restart"} size={22} />
         </div>
-        <h2>{resign ? "确认认输？" : "重新开局？"}</h2>
+        <h2>{resign ? t("confirm.resignTitle") : t("confirm.restartTitle")}</h2>
         <p className="modal-lead">
-          {resign
-            ? "认输将直接判定本局告负，棋谱与用时不再保留。"
-            : "当前棋局与棋谱将被清空，双方回到初始阵型重新对弈。"}
+          {resign ? t("confirm.resignDesc") : t("confirm.restartDesc")}
         </p>
         <div className="modal-actions">
           <button type="button" className="btn" onClick={onCancel}>
-            再想想
+            {t("confirm.cancel")}
           </button>
           <button
             ref={confirmRef}
@@ -285,7 +305,7 @@ export function ConfirmDialog({
             className={`btn ${resign ? "danger" : "primary"}`}
             onClick={onConfirm}
           >
-            {resign ? "确认认输" : "重新开局"}
+            {resign ? t("confirm.resign") : t("confirm.restart")}
           </button>
         </div>
       </div>
@@ -296,6 +316,7 @@ export function ConfirmDialog({
 /* ---------------- 移动端棋谱抽屉 ---------------- */
 
 export function MoveSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { locale, t } = useT();
   const history = useGame((s) => s.history);
   const mode = useGame((s) => s.mode);
   const difficulty = useGame((s) => s.difficulty);
@@ -311,15 +332,21 @@ export function MoveSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
   if (!open) return null;
   const elapsed = getElapsedMs({ phase, elapsedMs, turnStartedAt });
+  const notationOf = (record?: MoveRecord) =>
+    !record ? "" : locale === "en" ? moveToEnglish(record.before.board, record.move) : record.notation;
 
-  const rows: { n: number; red?: string; black?: string; redCheck?: boolean; blackCheck?: boolean; redLast?: boolean; blackLast?: boolean }[] = [];
+  const rows: {
+    n: number;
+    red?: MoveRecord;
+    black?: MoveRecord;
+    redLast?: boolean;
+    blackLast?: boolean;
+  }[] = [];
   for (let i = 0; i < history.length; i += 2) {
     rows.push({
       n: i / 2 + 1,
-      red: history[i]?.notation,
-      black: history[i + 1]?.notation,
-      redCheck: history[i]?.gaveCheck,
-      blackCheck: history[i + 1]?.gaveCheck,
+      red: history[i],
+      black: history[i + 1],
       redLast: i === history.length - 1,
       blackLast: i + 1 === history.length - 1,
     });
@@ -331,53 +358,61 @@ export function MoveSheet({ open, onClose }: { open: boolean; onClose: () => voi
         className="move-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label="棋谱"
+        aria-label={t("sheet.aria")}
         onPointerDown={(e) => e.stopPropagation()}
       >
         <div className="sheet-handle" />
         <header className="sheet-head">
           <div>
-            <h3>棋谱</h3>
+            <h3>{t("sheet.title")}</h3>
             <span>
-              {MODE_TEXT[mode]} · {mode === "ai" ? difficultyName(difficulty) : "同屏对弈"} · 第 {history.length} 手
+              {t("sheet.sub", {
+                mode: modeText(mode),
+                detail: mode === "ai" ? difficultyName(difficulty) : t("mode.localSame"),
+                n: history.length,
+              })}
             </span>
           </div>
           <div className="sheet-right">
             <div className="clock">
               <span>{formatTime(elapsed)}</span>
-              <small>用时</small>
+              <small>{t("sheet.time")}</small>
             </div>
-            <button type="button" className="util-btn" aria-label="关闭棋谱" onClick={onClose}>
+            <button type="button" className="util-btn" aria-label={t("sheet.closeAria")} onClick={onClose}>
               <Icon name="close" size={18} />
             </button>
           </div>
         </header>
         <div className="sheet-meta">
-          <span>锦囊剩余 {hintsLeft} 次</span>
-          <span>{rows.length ? `共 ${rows.length} 回合` : "尚未落子"}</span>
+          <span>{t("sheet.hintsLeft", { n: hintsLeft })}</span>
+          <span>{rows.length ? t("sheet.turns", { n: rows.length }) : t("sheet.noMoves")}</span>
         </div>
         <div className="sheet-body" ref={listRef}>
           {rows.length === 0 ? (
             <div className="move-empty compact">
-              <span className="seal-mini">弈</span>
-              <p>枰间未落一子</p>
-              <small>点击己方棋子，再点金色落点即可行棋</small>
+              <span className="seal-mini">{t("seal.brand")}</span>
+              <p>{t("hud.moveEmptyTitle")}</p>
+              <small>{t("hud.moveEmptySheetHint")}</small>
             </div>
           ) : (
             <div className="move-table compact">
-              {rows.map((row) => (
-                <div key={row.n} className="move-row">
-                  <span className="move-no">{row.n}</span>
-                  <span className={`move-cell red ${row.redLast ? "is-last" : ""}`}>
-                    {row.red ?? ""}
-                    {row.redCheck ? <em>将</em> : null}
-                  </span>
-                  <span className={`move-cell black ${row.blackLast ? "is-last" : ""}`}>
-                    {row.black ?? ""}
-                    {row.blackCheck ? <em>将</em> : null}
-                  </span>
-                </div>
-              ))}
+              {rows.map((row) => {
+                const redText = notationOf(row.red);
+                const blackText = notationOf(row.black);
+                return (
+                  <div key={row.n} className="move-row">
+                    <span className="move-no">{row.n}</span>
+                    <span className={`move-cell red ${row.redLast ? "is-last" : ""}`} title={redText || undefined}>
+                      {redText}
+                      {row.red?.gaveCheck ? <em>{t("move.check")}</em> : null}
+                    </span>
+                    <span className={`move-cell black ${row.blackLast ? "is-last" : ""}`} title={blackText || undefined}>
+                      {blackText}
+                      {row.black?.gaveCheck ? <em>{t("move.check")}</em> : null}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

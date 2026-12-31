@@ -15,6 +15,8 @@ import {
   plantRadius,
   zombieRadius,
 } from "./config";
+import { audio } from "./audio";
+import { i18n } from "./i18n";
 import { Effects, EXPLOSION_LIFE } from "./Effects";
 import { CardThumbnails } from "./CardThumbnails";
 import { Lawn } from "./Lawn";
@@ -37,6 +39,8 @@ interface Runtime {
   time: number;
   skyTimer: number;
   uiTimer: number;
+  /** 场上僵尸偶尔发出的低吼间隔计时 */
+  groanTimer: number;
   wave: WaveRuntime;
 }
 
@@ -44,8 +48,11 @@ const makeRuntime = (): Runtime => ({
   time: 0,
   skyTimer: 6,
   uiTimer: 0,
+  groanTimer: 4.5,
   wave: { phase: "prepare", index: 0, timer: 5, startedAt: 0, queue: [], lastRows: [] },
 });
+
+const GROANS = ["groan1", "groan2", "groan3"] as const;
 
 /** 当前关卡的波次表。关卡在 start() 时就写进 store 了，这里直接读 */
 const levelWaves = () => LEVELS[useGameStore.getState().level]?.waves ?? [];
@@ -140,6 +147,9 @@ export function Game() {
       }
     }
 
+    const groan = GROANS[Math.floor(Math.random() * GROANS.length)];
+    audio.sfx(groan, { rate: 0.86 + Math.random() * 0.28, gain: 0.8 });
+
     store.addZombie({
       id: newId(),
       defId: type,
@@ -159,6 +169,40 @@ export function Game() {
     });
   };
 
+  // 仅 ?debug=1 时暴露的调试钩子：用于自动化 QA 批量摆放僵尸 / 查看状态
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("debug")) return;
+    const api = {
+      state: () => useGameStore.getState(),
+      start: (level: number) => useGameStore.getState().start(level),
+      spawn: (type: string, row = 2, x = 0, state: ZombieEntity["state"] = "walk") => {
+        const def = ZOMBIES[type];
+        if (!def) return false;
+        useGameStore.getState().addZombie({
+          id: newId(),
+          defId: type,
+          row,
+          x,
+          z: laneZ(row),
+          hp: def.hp,
+          maxHp: def.hp,
+          state,
+          targetId: null,
+          attackTimer: 0,
+          deadTimer: 0,
+          flash: 0,
+          fallY: 0,
+          fallSpeed: 0,
+        });
+        return true;
+      },
+    };
+    (window as unknown as { __zombie?: typeof api }).__zombie = api;
+    return () => {
+      delete (window as unknown as { __zombie?: typeof api }).__zombie;
+    };
+  }, []);
+
   const beginWave = () => {
     const rt = runtime.current;
     const waves = levelWaves();
@@ -177,8 +221,12 @@ export function Game() {
       type,
     }));
     store.setWave(number);
+    audio.sfx("wave");
+    if (number === waves.length) audio.duck(1.4, 0.12);
     store.announce(
-      number === waves.length ? `第 ${number} 波来袭，最后一波！` : `第 ${number} 波来袭！`
+      number === waves.length
+        ? i18n.t("announce.finalWave", { n: number })
+        : i18n.t("announce.wave", { n: number })
     );
   };
 
@@ -222,6 +270,16 @@ export function Game() {
     updateSuns(dt);
     updateExplosions(dt);
 
+    // 偶尔让场上的一只僵尸低吼一声，增加氛围
+    rt.groanTimer -= dt;
+    if (rt.groanTimer <= 0) {
+      rt.groanTimer = 3.6 + Math.random() * 4.2;
+      if (finalAliveZombies().length > 0) {
+        const groan = GROANS[Math.floor(Math.random() * GROANS.length)];
+        audio.sfx(groan, { rate: 0.8 + Math.random() * 0.3, gain: 0.42 });
+      }
+    }
+
     const finalStore = useGameStore.getState();
     if (
       rt.wave.phase === "active" &&
@@ -233,7 +291,7 @@ export function Game() {
       } else {
         rt.wave.phase = "prepare";
         rt.wave.timer = 6;
-        finalStore.announce(`第 ${rt.wave.index} 波已清除`);
+        finalStore.announce(i18n.t("announce.waveCleared", { n: rt.wave.index }));
       }
     }
 
@@ -262,9 +320,20 @@ export function Game() {
   );
 }
 
+function finalAliveZombies(): ZombieEntity[] {
+  return useGameStore.getState().zombies.filter((zombie) => zombie.state === "walk");
+}
+
+/** 铁甲 / 巨力 / 巨兽挨打时是金属撞击声，其余是皮肉命中声 */
+const ARMORED_ZOMBIES = new Set(["armored", "brute", "titan"]);
+
 /** 在僵尸所在位置生成一团爆炸特效，体型越大爆炸越大 */
 function explodeZombie(zombie: ZombieEntity) {
   const height = ZOMBIES[zombie.defId]?.height ?? 1.6;
+  audio.sfx("explode", {
+    rate: Math.max(0.72, 1.18 - height * 0.13),
+    gain: 0.72 + Math.min(0.36, height * 0.09),
+  });
   useGameStore
     .getState()
     .spawnExplosion(zombie.x, height * 0.5, zombie.z, 0.75 + height * 0.4);
@@ -274,10 +343,40 @@ function explodeZombie(zombie: ZombieEntity) {
 function damageZombie(zombie: ZombieEntity, damage: number) {
   zombie.hp -= damage;
   zombie.flash = 0.15;
+  const height = ZOMBIES[zombie.defId]?.height ?? 1.6;
+  audio.sfx(ARMORED_ZOMBIES.has(zombie.defId) ? "hit_armor" : "hit", {
+    rate: Math.max(0.78, 1.12 - height * 0.1) + Math.random() * 0.06,
+  });
   if (zombie.hp <= 0 && zombie.state !== "dead") {
     zombie.state = "dead";
     zombie.deadTimer = 0;
     explodeZombie(zombie);
+  }
+}
+
+/** 炮塔开火音效 */
+function fireSfx(defId: string) {
+  switch (defId) {
+    case "gatling":
+      audio.sfx("shoot_bolt", { rate: 0.94 + Math.random() * 0.12 });
+      break;
+    case "tank":
+      audio.sfx("shoot_shell", { rate: 0.8 });
+      break;
+    case "cannon":
+      audio.sfx("shoot_shell", { rate: 1.05 });
+      break;
+    case "laser":
+      audio.sfx("shoot_laser", { rate: 0.96 + Math.random() * 0.08 });
+      break;
+    case "rocket":
+      audio.sfx("shoot_rocket");
+      break;
+    case "omni":
+      audio.sfx("omni");
+      break;
+    default:
+      break;
   }
 }
 
@@ -322,6 +421,7 @@ function updatePlants(dt: number) {
         if (target) {
           plant.fireTimer = def.fireRate ?? 1;
           plant.recoil = 0.22;
+          fireSfx(def.id);
           if (def.allLanes) {
             // 直接命中，不发射子弹
             damageZombie(target, def.damage ?? 20);
@@ -403,6 +503,8 @@ function updateZombies(dt: number) {
         zombie.fallY = 0;
         zombie.fallSpeed = 0;
         zombie.state = "walk";
+        const h = ZOMBIES[zombie.defId]?.height ?? 1.6;
+        audio.sfx("land", { rate: Math.max(0.7, 1.15 - h * 0.12), gain: 0.55 + Math.min(0.4, h * 0.12) });
       }
       continue;
     }
@@ -433,7 +535,14 @@ function updateZombies(dt: number) {
         target.hp -= def.damage;
         target.recoil = 0.3;
         zombie.attackTimer = def.attackRate;
-        if (target.hp <= 0) store.removePlant(target.id);
+        audio.sfx("chomp", {
+          rate: Math.max(0.72, 1.16 - def.height * 0.12) + Math.random() * 0.06,
+          gain: 0.9,
+        });
+        if (target.hp <= 0) {
+          store.removePlant(target.id);
+          audio.sfx("plant_die");
+        }
       }
     } else {
       zombie.state = "walk";

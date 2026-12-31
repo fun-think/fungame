@@ -351,6 +351,11 @@ i {
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 6px 0 rgba(4, 42, 72, 0.86)) drop-shadow(0 0 24px rgba(255, 170, 60, 0.36));
 }
+.hero__title.is-en {
+  gap: 0.16em;
+  font-size: clamp(50px, 6.8vw, 98px);
+  letter-spacing: 0.01em;
+}
 .hero__en {
   margin: 10px 0 0;
   font-size: clamp(17px, 1.9vw, 26px);
@@ -358,6 +363,10 @@ i {
   letter-spacing: 0.36em;
   color: #eefcff;
   text-shadow: 0 2px 10px rgba(0, 26, 48, 0.65);
+}
+.hero__en.is-en {
+  font-size: clamp(12px, 1.25vw, 17px);
+  letter-spacing: 0.2em;
 }
 .hero__en b {
   display: inline-block;
@@ -423,7 +432,7 @@ i {
   display: block;
   font-size: 10.5px;
   color: #a9d6ea;
-  white-space: nowrap;
+  line-height: 1.35;
   margin-top: 1px;
 }
 .hazard--gold {
@@ -478,6 +487,7 @@ i {
   letter-spacing: 0.16em;
   color: #06283f;
   line-height: 1.15;
+  white-space: nowrap;
 }
 .cta__main svg {
   font-size: 20px;
@@ -600,6 +610,9 @@ i {
   font-weight: 600;
   color: #d7edf8;
   line-height: 1.35;
+}
+.keys li > span:last-child {
+  text-align: right;
 }
 .keys li:last-child {
   border-bottom: none;
@@ -947,7 +960,7 @@ i {
   letter-spacing: 0.08em;
   color: #ffe17a;
   text-shadow: 0 4px 0 rgba(4, 42, 72, 0.82), 0 0 28px rgba(255, 200, 80, 0.45), 0 6px 18px rgba(0, 20, 40, 0.55);
-  white-space: nowrap;
+  white-space: normal;
 }
 .callout__sub {
   margin-top: 5px;
@@ -956,7 +969,7 @@ i {
   letter-spacing: 0.14em;
   color: #f0fbff;
   text-shadow: 0 2px 7px rgba(3, 30, 50, 0.85);
-  white-space: nowrap;
+  white-space: normal;
 }
 .callout--cyan .callout__title {
   color: #8ff4ff;
@@ -996,6 +1009,7 @@ i {
   bottom: max(16px, env(safe-area-inset-bottom));
   left: 50%;
   translate: -50% 0;
+  max-width: 92vw;
   padding: 8px 18px;
   border-radius: 999px;
   background: rgba(4, 34, 58, 0.6);
@@ -1005,7 +1019,8 @@ i {
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #dff6ff;
-  white-space: nowrap;
+  text-align: center;
+  line-height: 1.35;
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 0.35s ease, transform 0.35s ease;
@@ -1141,11 +1156,13 @@ i {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 3px;
   font-size: 10.5px;
   font-weight: 700;
+  line-height: 1.2;
   color: #a9d6ea;
-  white-space: nowrap;
+  text-align: center;
 }
 .result-stat span svg {
   font-size: 13px;
@@ -1311,10 +1328,18 @@ i {
     font-size: clamp(40px, 10.5vh, 58px);
     letter-spacing: 0.04em;
   }
+  .hero__title.is-en {
+    font-size: clamp(38px, 10vh, 54px);
+    letter-spacing: 0.01em;
+  }
   .hero__en {
     margin-top: 3px;
     font-size: 12px;
     letter-spacing: 0.24em;
+  }
+  .hero__en.is-en {
+    font-size: 10px;
+    letter-spacing: 0.14em;
   }
   .hero__tagline {
     margin: 5px 0 6px;

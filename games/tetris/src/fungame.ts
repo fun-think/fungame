@@ -1,9 +1,22 @@
-import { createGameBridge } from "@fungame/game-sdk";
-import type { PlayState } from "@fungame/shared-types";
+import { createGameBridge, type PlayState } from "@fungame/game-sdk";
 import type { TetrisEngine } from "./game/engine";
+import { i18n } from "./game/i18n";
 
-/** 方块坠落 3D：游戏状态由 TetrisEngine（非 zustand）维护，这里通过 engine.subscribe 订阅快照并转发给宿主。 */
-export const bridge = createGameBridge("tetris");
+/** 方块坠落：游戏状态由 TetrisEngine（非 zustand）维护，这里通过 engine.subscribe 订阅快照并转发给宿主。 */
+export const bridge = createGameBridge("tetris", {
+  onCommand(command) {
+    switch (command.type) {
+      case "init":
+        i18n.setLocale(command.settings.locale);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
+        break;
+      default:
+        break;
+    }
+  },
+});
 // 通知宿主已就绪（否则大厅会一直停留在加载遮罩）
 bridge.ready();
 
@@ -33,7 +46,7 @@ export function attachTetrisBridge(engine: TetrisEngine): void {
     }
     if (state === "over" && !overReported) {
       overReported = true;
-      bridge.reportGameOver({ score: snap.score, extra: { lines: snap.lines, level: snap.level } });
+      bridge.reportGameOver({ score: snap.score, isRecord: false, extra: { lines: snap.lines, level: snap.level } });
     }
   };
 

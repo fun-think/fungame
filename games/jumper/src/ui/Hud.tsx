@@ -1,7 +1,9 @@
 import { useGame } from "../game/store";
+import { useT } from "../game/i18n";
 import { PawnGlyph, SoundOffIcon, SoundOnIcon } from "./icons";
 
 function PowerMeter() {
+  const { t } = useT();
   const power = useGame((state) => state.power);
   const charging = useGame((state) => state.phase === "charging");
   const percent = Math.round(power * 100);
@@ -10,7 +12,7 @@ function PowerMeter() {
     <div className={`power-meter ${charging ? "is-charging" : ""}`}>
       <div className="power-head">
         <span className="power-instruction">
-          {charging ? "松手起跳" : "按住蓄力"}
+          {charging ? t("hud.powerRelease") : t("hud.powerHold")}
         </span>
         <span className="power-percent">
           {percent}
@@ -23,7 +25,7 @@ function PowerMeter() {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        aria-label="蓄力强度"
+        aria-label={t("hud.powerAria")}
       >
         <span className="power-fill" style={{ width: `${power * 100}%` }} />
         <span
@@ -32,15 +34,16 @@ function PowerMeter() {
         />
       </div>
       <div className="power-foot">
-        <span>轻点 · 短跳</span>
+        <span>{t("hud.powerShort")}</span>
         <kbd>SPACE</kbd>
-        <span>长按 · 远跳</span>
+        <span>{t("hud.powerLong")}</span>
       </div>
     </div>
   );
 }
 
 export function Hud() {
+  const { t } = useT();
   const phase = useGame((state) => state.phase);
   const score = useGame((state) => state.score);
   const best = useGame((state) => state.best);
@@ -57,16 +60,17 @@ export function Hud() {
             <PawnGlyph />
           </span>
           <span className="brand-name">
-            跳一跳<em>3D</em>
+            {t("brand.title")}
+            <em>3D</em>
           </span>
         </div>
         <button
           type="button"
           className="icon-button"
           onClick={toggleMute}
-          aria-label={muted ? "打开声音" : "关闭声音"}
+          aria-label={muted ? t("hud.soundOn") : t("hud.soundOff")}
           aria-pressed={muted}
-          title={muted ? "打开声音" : "关闭声音"}
+          title={muted ? t("hud.soundOn") : t("hud.soundOff")}
         >
           {muted ? <SoundOffIcon /> : <SoundOnIcon />}
         </button>
@@ -74,14 +78,14 @@ export function Hud() {
 
       {showScore && (
         <div className="score-hud">
-          <span className="score-caption">本局得分</span>
+          <span className="score-caption">{t("hud.score")}</span>
           <span className="score-number" key={score} aria-live="polite">
             {score}
           </span>
-          <span className="score-best">最高 {best}</span>
+          <span className="score-best">{t("hud.best", { best })}</span>
           {combo > 1 && (
             <span className="combo-pill" key={`combo-${combo}`}>
-              完美 ×{combo}
+              {t("hud.perfectCombo", { combo })}
             </span>
           )}
         </div>

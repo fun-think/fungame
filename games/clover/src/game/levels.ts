@@ -420,8 +420,9 @@ export function buildLevel(index: number): LevelDef {
   return level13();
 }
 
+/** 关卡选择卡片数据：显示名称与主题文案见 i18n `level.<id>`、`theme.<theme>`。 */
 export const LEVEL_META = [
-  { id: "1-1", name: "青草坡", nameEn: "Clover Slope", theme: "day" as Theme },
-  { id: "1-2", name: "落日溪谷", nameEn: "Sunset Gully", theme: "sunset" as Theme },
-  { id: "1-3", name: "星灯山丘", nameEn: "Lantern Hill", theme: "night" as Theme },
+  { id: "1-1", theme: "day" as Theme },
+  { id: "1-2", theme: "sunset" as Theme },
+  { id: "1-3", theme: "night" as Theme },
 ];

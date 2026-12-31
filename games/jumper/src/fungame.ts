@@ -1,5 +1,5 @@
-import { bindGameBridge } from "@fungame/game-sdk";
-import type { PlayState } from "@fungame/shared-types";
+import { bindGameBridge, type PlayState } from "@fungame/game-sdk";
+import { i18n } from "./game/i18n";
 import { useGame } from "./game/store";
 
 function mapPhase(phase: string): PlayState {
@@ -22,7 +22,10 @@ export const bridge = bindGameBridge("jumper", useGame, {
       store.startGame();
     } else if (command.type === "setMute") {
       if (store.muted !== command.muted) store.toggleMute();
+    } else if (command.type === "setLocale") {
+      i18n.setLocale(command.locale);
     } else if (command.type === "init") {
+      i18n.setLocale(command.settings.locale);
       if (store.muted !== command.settings.muted) store.toggleMute();
     }
   },

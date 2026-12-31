@@ -72,8 +72,6 @@ function beginLevel(index: number, carry: { lives: number; score: number; coinCo
     phase,
     levelIndex: index,
     levelId: meta.id,
-    levelName: meta.name,
-    levelNameEn: meta.nameEn,
     theme: meta.theme,
     score: carry.score,
     coins: carry.coinCount,

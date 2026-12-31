@@ -1,10 +1,11 @@
 /** 对局会话：驱动引擎固定步进、AI、输入、音频、UI 快照与视觉事件队列 */
 import { FightAi } from "./ai";
 import { audio } from "./audio";
-import { DT, FIGHTERS, MAX_HP, METER_START, ROUNDS_TO_WIN, emptyInput } from "./constants";
+import { DT, MAX_HP, METER_START, ROUNDS_TO_WIN, emptyInput } from "./constants";
 import { FightEngine } from "./engine";
 import { input } from "./input";
 import { saveBest, useGameStore } from "./store";
+import type { BannerVar } from "./store";
 import type { FighterId, GameEvent, InputFrame, MatchConfig } from "./types";
 
 export interface FxEvent {
@@ -51,9 +52,15 @@ function stripEdges(inp: InputFrame): InputFrame {
   return { ...inp, light: false, heavy: false, kick: false, special: false, uppercut: false, super: false };
 }
 
-function showBanner(kind: "round" | "fight" | "ko" | "perfect" | "timeup" | "super" | "draw", text: string, sub: string | undefined, ms: number): void {
+function showBanner(
+  kind: "round" | "fight" | "ko" | "perfect" | "timeup" | "super" | "draw",
+  text: string,
+  ms: number,
+  subKey?: string,
+  subVars?: Record<string, BannerVar>,
+): void {
   const id = ++bannerSeq;
-  useGameStore.getState().patch({ banner: { id, kind, text, sub } });
+  useGameStore.getState().patch({ banner: { id, kind, text, subKey, subVars } });
   if (bannerTimer !== null) window.clearTimeout(bannerTimer);
   bannerTimer = window.setTimeout(() => {
     if (useGameStore.getState().banner?.id === id) useGameStore.getState().patch({ banner: null });
@@ -104,13 +111,18 @@ function handleEvents(): void {
     switch (ev.type) {
       case "round-announce": {
         audio.sfx("gong");
-        showBanner("round", `ROUND ${ev.round}`, ev.round === 1 ? "第一回合 · 准备战斗" : ev.round === 2 ? "第二回合 · 乘胜追击" : "决胜回合 · 全力以赴", 1050);
+        showBanner(
+          "round",
+          `ROUND ${ev.round}`,
+          1050,
+          ev.round === 1 ? "banner.round1" : ev.round === 2 ? "banner.round2" : "banner.roundFinal",
+        );
         updateMusicScene();
         break;
       }
       case "fight": {
         audio.sfx("round_start");
-        showBanner("fight", "FIGHT!", `第 ${ev.round} 回合 · 开战`, 950);
+        showBanner("fight", "FIGHT!", 950, "banner.fightSub", { round: ev.round });
         break;
       }
       case "whoosh": {
@@ -188,11 +200,12 @@ function handleEvents(): void {
         audio.duck(1.5, 0.28);
         triggerFlash("ko");
         cameraFx.add(0.85);
-        const winName = ev.winner === null ? undefined : FIGHTERS[engine.fighters[ev.winner].id].name;
+        const winId = ev.winner === null ? null : engine.fighters[ev.winner].id;
+        const winVar = winId ? { name: { key: `fighter.${winId}.name` } } : undefined;
         if (ev.reason === "time") {
-          showBanner("timeup", "TIME UP", ev.winner === null ? "平局 · 加赛一回合" : `${winName} 判定获胜`, 1500);
+          showBanner("timeup", "TIME UP", 1500, ev.winner === null ? "banner.timeDraw" : "banner.timeWin", winVar);
         } else {
-          showBanner("ko", "K.O.", ev.winner === null ? undefined : `${winName} 击倒对手`, 1500);
+          showBanner("ko", "K.O.", 1500, ev.winner === null ? undefined : "banner.koSub", winVar);
         }
         setCutIn(0, null);
         break;
@@ -202,7 +215,7 @@ function handleEvents(): void {
         if (ev.perfect && store.phase !== "over") {
           window.setTimeout(() => {
             if (useGameStore.getState().phase === "playing" || useGameStore.getState().phase === "paused") {
-              showBanner("perfect", "PERFECT", "无伤完胜！", 1100);
+              showBanner("perfect", "PERFECT", 1100, "banner.perfectSub");
             }
           }, 700);
         }

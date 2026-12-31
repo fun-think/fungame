@@ -34,7 +34,7 @@ export interface CreateGameBridgeOptions {
 
 export function createGameBridge(gameId: string, options: CreateGameBridgeOptions = {}): GameBridge {
   const standalone = typeof window === "undefined" || window.parent === window;
-  let settings: HostSettings = { muted: false, quality: "high" };
+  let settings: HostSettings = { muted: false, quality: "high", locale: "zh" };
   const commandListeners = new Set<(command: HostCommand) => void>();
   const pendingAds = new Map<string, (result: AdResult) => void>();
   let adCounter = 0;
@@ -59,6 +59,8 @@ export function createGameBridge(gameId: string, options: CreateGameBridgeOption
       settings = { ...settings, ...command.settings };
     } else if (command.type === "setMute") {
       settings = { ...settings, muted: command.muted };
+    } else if (command.type === "setLocale") {
+      settings = { ...settings, locale: command.locale };
     }
     commandListeners.forEach((listener) => {
       try {

@@ -1,4 +1,5 @@
 /** HUD：关卡 / 能力状态、分数、金币、生命、倒计时与提示条。 */
+import { useT } from "../game/i18n";
 import { useGameStore } from "../game/store";
 
 function CloverIcon() {
@@ -44,9 +45,9 @@ function formatTime(sec: number): string {
 }
 
 export function Hud() {
+  const { t } = useT();
   const phase = useGameStore((s) => s.phase);
   const levelId = useGameStore((s) => s.levelId);
-  const levelName = useGameStore((s) => s.levelName);
   const score = useGameStore((s) => s.score);
   const best = useGameStore((s) => s.best);
   const coins = useGameStore((s) => s.coins);
@@ -58,6 +59,7 @@ export function Hud() {
 
   if (phase === "menu") return null;
   const lowTime = time <= 30;
+  const levelName = t(`level.${levelId}`);
 
   return (
     <div className="hud">
@@ -67,35 +69,35 @@ export function Hud() {
             <span className="level-id-badge">{levelId}</span>
             <span className="level-name-text">{levelName}</span>
           </div>
-          <div className="capsule power-chip" title="能力状态">
+          <div className="capsule power-chip" title={t("hud.powerTitle")}>
             <FruitIcon />
-            <span className={big ? "on" : ""}>变大</span>
+            <span className={big ? "on" : ""}>{t("hud.big")}</span>
             <span className="sep" />
             <BellIcon />
-            <span className={star ? "on gold" : ""}>无敌</span>
+            <span className={star ? "on gold" : ""}>{t("hud.invincible")}</span>
           </div>
         </div>
 
         <div className="hud-center">
           <div className="capsule score-chip">
-            <span className="label">SCORE</span>
+            <span className="label">{t("hud.scoreLabel")}</span>
             <b>{String(score).padStart(6, "0")}</b>
-            <small>BEST {String(Math.max(best, score)).padStart(6, "0")}</small>
+            <small>{t("hud.best", { score: String(Math.max(best, score)).padStart(6, "0") })}</small>
           </div>
           <div className="objective">
             <span className="dot" />
-            {time <= 30 ? "时间不多了！" : "冲向终点旗杆"}
+            {time <= 30 ? t("hud.objectiveLow") : t("hud.objective")}
           </div>
         </div>
 
         <div className="hud-group end">
           <div className="capsule counters">
-            <span className="stat coin" title="四叶金币">
+            <span className="stat coin" title={t("hud.coinTitle")}>
               <CloverIcon />
               <b>×{String(coins % 100).padStart(2, "0")}</b>
             </span>
             <span className="sep" />
-            <span className="stat lives" title="剩余生命">
+            <span className="stat lives" title={t("hud.livesTitle")}>
               {Array.from({ length: Math.min(5, Math.max(0, lives)) }, (_, i) => (
                 <HeartIcon key={i} filled />
               ))}
@@ -103,7 +105,7 @@ export function Hud() {
             </span>
             <span className="sep" />
             <span className={`stat time ${lowTime ? "low" : ""}`}>
-              <span className="label">TIME</span>
+              <span className="label">{t("hud.timeLabel")}</span>
               {formatTime(time)}
             </span>
           </div>

@@ -1,7 +1,9 @@
 import { useGame } from "../game/store";
+import { useT } from "../game/i18n";
 import { ArrowIcon } from "./icons";
 
 export function StartScreen() {
+  const { locale, t } = useT();
   const phase = useGame((state) => state.phase);
   const best = useGame((state) => state.best);
   const bestCombo = useGame((state) => state.bestCombo);
@@ -9,22 +11,28 @@ export function StartScreen() {
 
   if (phase !== "ready") return null;
 
+  const title = t("brand.title");
+  const titleParts = locale === "en" ? title.split(" ") : Array.from(title);
+
   return (
     <section className="overlay start-screen" data-ui>
       <div className="start-card">
         <div className="eyebrow">
           <span className="eyebrow-dot" />
-          3D · 微信跳一跳
+          {t("brand.subtitle")}
         </div>
-        <h1 className="game-title" aria-label="跳一跳">
-          <span>跳</span>
-          <span>一</span>
-          <span>跳</span>
+        <h1
+          className={`game-title${locale === "en" ? " is-en" : ""}`}
+          aria-label={title}
+        >
+          {titleParts.map((part, index) => (
+            <span key={index}>{part}</span>
+          ))}
         </h1>
         <p className="game-subtitle">
-          按住蓄力，松手起跳
+          {t("start.subtitleLine1")}
           <br />
-          踩准中心，连击加倍
+          {t("start.subtitleLine2")}
         </p>
 
         <button
@@ -32,40 +40,44 @@ export function StartScreen() {
           className="primary-button"
           onClick={startGame}
         >
-          <span>开始游戏</span>
+          <span>{t("start.button")}</span>
           <ArrowIcon className="button-arrow" />
         </button>
 
         <div className="start-meta">
           <div>
-            <span>最高分</span>
+            <span>{t("start.best")}</span>
             <b>{best > 0 ? best : "—"}</b>
           </div>
           <i className="meta-separator" />
           <div>
-            <span>最高连击</span>
+            <span>{t("start.bestCombo")}</span>
             <b>{bestCombo > 0 ? bestCombo : "—"}</b>
           </div>
         </div>
 
-        <div className="how-to" aria-label="玩法">
+        <div className="how-to" aria-label={t("start.howToLabel")}>
           <span>
-            <i>1</i>按住
+            <i>1</i>
+            {t("start.stepHold")}
           </span>
           <span>
-            <i>2</i>松手
+            <i>2</i>
+            {t("start.stepRelease")}
           </span>
           <span>
-            <i>3</i>落中心
+            <i>3</i>
+            {t("start.stepAim")}
           </span>
         </div>
       </div>
-      <p className="start-footnote">点击 / 触屏 / 空格均可操作</p>
+      <p className="start-footnote">{t("start.footnote")}</p>
     </section>
   );
 }
 
 export function GameOverScreen() {
+  const { t } = useT();
   const phase = useGame((state) => state.phase);
   const score = useGame((state) => state.score);
   const best = useGame((state) => state.best);
@@ -82,43 +94,41 @@ export function GameOverScreen() {
     <section className="overlay gameover-screen" data-ui>
       <div className="over-card">
         <div className={`over-topline ${isNewRecord ? "is-record" : ""}`}>
-          {isNewRecord ? "NEW RECORD" : "GAME OVER"}
+          {isNewRecord ? t("over.toplineRecord") : t("over.topline")}
         </div>
         <h2 className="over-title">
-          {isNewRecord ? "新纪录！" : "哎呀，掉下去了"}
+          {isNewRecord ? t("over.titleRecord") : t("over.title")}
         </h2>
 
         <div className="final-score">
           <span>{score}</span>
-          <small>分</small>
+          <small>{t("over.points")}</small>
         </div>
         <p className="over-note">
-          {isNewRecord
-            ? "这一局手感在线，再来一次？"
-            : `历史最高 ${best} 分，下一跳会更远`}
+          {isNewRecord ? t("over.noteRecord") : t("over.note", { best })}
         </p>
 
         <div className="result-grid">
           <div>
             <b>{perfects}</b>
-            <span>完美落点</span>
+            <span>{t("over.statPerfect")}</span>
           </div>
           <div>
             <b>{bestCombo}</b>
-            <span>最高连击</span>
+            <span>{t("over.statBestCombo")}</span>
           </div>
           <div>
             <b>{best}</b>
-            <span>历史最高</span>
+            <span>{t("over.statBest")}</span>
           </div>
         </div>
 
         <button type="button" className="primary-button" onClick={startGame}>
-          <span>再来一局</span>
+          <span>{t("over.retry")}</span>
           <ArrowIcon className="button-arrow" />
         </button>
         <button type="button" className="ghost-button" onClick={goHome}>
-          回到首页
+          {t("over.home")}
         </button>
       </div>
     </section>
@@ -126,6 +136,7 @@ export function GameOverScreen() {
 }
 
 export function PerfectToast() {
+  const { t } = useT();
   const event = useGame((state) => state.lastEvent);
   const combo = useGame((state) => state.combo);
 
@@ -133,9 +144,9 @@ export function PerfectToast() {
 
   return (
     <div className="perfect-toast" key={event.id} aria-live="polite">
-      <span className="toast-kicker">PERFECT</span>
-      <span className="toast-main">完美 +{event.points}</span>
-      {combo > 1 && <span className="toast-combo">连击 ×{combo}</span>}
+      <span className="toast-kicker">{t("toast.kicker")}</span>
+      <span className="toast-main">{t("toast.main", { points: event.points })}</span>
+      {combo > 1 && <span className="toast-combo">{t("toast.combo", { combo })}</span>}
     </div>
   );
 }

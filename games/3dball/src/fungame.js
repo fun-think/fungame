@@ -1,4 +1,5 @@
 import { bindGameBridge } from "@fungame/game-sdk";
+import { i18n } from "./game/i18n";
 import { PHASE, useGame } from "./game/store";
 
 const STATE_MAP = {
@@ -8,7 +9,7 @@ const STATE_MAP = {
   [PHASE.GAMEOVER]: "over",
 };
 
-/** 接入趣游盒子宿主：3D 滚球闯关 */
+/** 接入趣游盒子宿主：滚球奇旅 */
 bindGameBridge("3dball", useGame, {
   mapping: {
     state: (s) => STATE_MAP[s.phase] ?? "menu",
@@ -16,6 +17,18 @@ bindGameBridge("3dball", useGame, {
     extra: (s) => ({ elapsed: Math.round(s.elapsed), runs: s.runId }),
   },
   onCommand(command) {
-    if (command.type === "restart") useGame.getState().restart();
+    switch (command.type) {
+      case "init":
+        i18n.setLocale(command.settings.locale);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
+        break;
+      case "restart":
+        useGame.getState().restart();
+        break;
+      default:
+        break;
+    }
   },
 });

@@ -1,5 +1,5 @@
-import { bindGameBridge } from "@fungame/game-sdk";
-import type { PlayState } from "@fungame/shared-types";
+import { bindGameBridge, type PlayState } from "@fungame/game-sdk";
+import { i18n } from "./game/i18n";
 import { useGame, type Status } from "./game/store";
 
 const STATE_MAP: Record<Status, PlayState> = {
@@ -19,6 +19,12 @@ export const bridge = bindGameBridge("snake", useGame, {
   onCommand(command) {
     const store = useGame.getState();
     switch (command.type) {
+      case "init":
+        i18n.setLocale(command.settings.locale);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
+        break;
       case "pause":
         if (store.status === "running") store.togglePause();
         break;

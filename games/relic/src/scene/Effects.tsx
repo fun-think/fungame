@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RELICS, cellToWorldX, cellToWorldZ, type RelicKind } from "../game/constants";
+import { i18n } from "../game/i18n";
 import type { CellPos } from "../game/path";
 import { fxQueue } from "../game/session";
 import { useGameStore } from "../game/store";
@@ -265,7 +266,7 @@ export function Effects() {
         const mx = (cellToWorldX(ev.a.c, cols) + cellToWorldX(ev.b.c, cols)) / 2;
         const mz = (cellToWorldZ(ev.a.r, rows) + cellToWorldZ(ev.b.r, rows)) / 2;
         const tone: "gold" | "green" | "red" = ev.mult >= 2 ? "green" : "gold";
-        const sub = ev.combo >= 2 ? `${ev.combo} 连击${ev.mult > 1 ? ` · ×${ev.mult}` : ""}` : "";
+        const sub = ev.combo >= 2 ? `${i18n.t("hud.comboCount", { n: ev.combo })}${ev.mult > 1 ? ` · ×${ev.mult}` : ""}` : "";
         spawnText(mx, 1.55, mz, `+${ev.gained}`, sub, tone);
       } else if (ev.type === "shuffle") {
         for (let i = 0; i < 46; i++) {

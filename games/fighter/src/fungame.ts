@@ -1,4 +1,5 @@
 import { bindGameBridge, type PlayState } from "@fungame/game-sdk";
+import { i18n } from "./game/i18n";
 import { initSession, setMuted, startMatch, togglePause } from "./game/session";
 import { useGameStore, type Phase } from "./game/store";
 
@@ -28,8 +29,12 @@ export const bridge = bindGameBridge("fighter", useGameStore, {
     const s = useGameStore.getState();
     switch (command.type) {
       case "init":
+        i18n.setLocale(command.settings.locale);
         initSession();
         setMuted(command.settings.muted);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
         break;
       case "setMute":
         setMuted(command.muted);

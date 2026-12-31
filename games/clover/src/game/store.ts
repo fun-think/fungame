@@ -17,8 +17,6 @@ interface GameStore {
   phase: Phase;
   levelIndex: number;
   levelId: string;
-  levelName: string;
-  levelNameEn: string;
   theme: Theme;
   score: number;
   coins: number;
@@ -39,8 +37,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   phase: "menu",
   levelIndex: 0,
   levelId: "1-1",
-  levelName: "青草坡",
-  levelNameEn: "Clover Slope",
   theme: "day",
   score: 0,
   coins: 0,

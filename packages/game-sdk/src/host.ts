@@ -7,6 +7,7 @@ import {
   type HostCommand,
   type HostEnvelope,
   type HostSettings,
+  type Locale,
   type PlayState,
 } from "@fungame/shared-types";
 
@@ -30,6 +31,8 @@ export interface GameHost {
   /** 进入下一关（仅支持关卡推进的游戏响应） */
   nextLevel(): void;
   setMute(muted: boolean): void;
+  /** 切换游戏内界面语言（简体中文 / English） */
+  setLocale(locale: Locale): void;
   restore(data: unknown): void;
   destroy(): void;
 }
@@ -116,6 +119,7 @@ export function createGameHost(
     restart: () => sendCommand({ type: "restart" }),
     nextLevel: () => sendCommand({ type: "nextLevel" }),
     setMute: (muted) => sendCommand({ type: "setMute", muted }),
+    setLocale: (locale) => sendCommand({ type: "setLocale", locale }),
     restore: (data) => sendCommand({ type: "restore", data }),
     destroy() {
       window.removeEventListener("message", onMessage);

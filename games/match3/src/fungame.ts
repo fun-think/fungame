@@ -1,4 +1,5 @@
 import { bindGameBridge, type PlayState } from "@fungame/game-sdk";
+import { i18n } from "./game/i18n";
 import { useGameStore, type GameStore } from "./game/store";
 
 /** 接入趣游盒子宿主：归位小屋 · 3D 收纳三消 */
@@ -39,7 +40,11 @@ export const bridge = bindGameBridge("match3", useGameStore, {
         store.setMuted(command.muted);
         break;
       case "init":
+        i18n.setLocale(command.settings.locale);
         store.setMuted(command.settings.muted);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
         break;
       default:
         break;

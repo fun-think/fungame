@@ -289,6 +289,11 @@
   animation: sealDrop 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) both;
 }
 
+.over-seal.is-word {
+  font-size: 26px;
+  letter-spacing: 0.04em;
+}
+
 .over-seal.red {
   background: linear-gradient(145deg, #c63229, #8e1714);
   color: #fbe9c8;

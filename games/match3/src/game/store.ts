@@ -20,7 +20,9 @@ import * as sound from "./sound";
 
 export interface Floater {
   id: number;
-  text: string;
+  /** i18n 文案键 */
+  key: string;
+  vars?: Record<string, string | number>;
   tone: "score" | "combo" | "bonus";
 }
 
@@ -32,7 +34,8 @@ export interface ClearingRecord {
 
 export interface Toast {
   id: number;
-  text: string;
+  /** i18n 文案键 */
+  key: string;
 }
 
 export interface GameStore {
@@ -125,7 +128,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         set({
           hinted: outcome.blockers ?? [],
           blockedPulse: { id, nonce: ++pulseSeq },
-          toast: { id: toastId, text: "先收纳压在上面的物品" },
+          toast: { id: toastId, key: "toast.blocked" },
         });
         sound.playDenied();
         addTrauma(0.12);
@@ -162,11 +165,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
       const newFloaters: Floater[] = [];
       if (outcome.bonus) {
-        newFloaters.push({ id: ++floaterSeq, text: `整理完成 +${outcome.bonus}`, tone: "bonus" });
+        newFloaters.push({
+          id: ++floaterSeq,
+          key: "floater.bonus",
+          vars: { bonus: outcome.bonus },
+          tone: "bonus",
+        });
       }
       newFloaters.push({
         id: ++floaterSeq,
-        text: matched.combo > 1 ? `+${matched.score} 连击 ×${matched.combo}` : `+${matched.score}`,
+        key: matched.combo > 1 ? "floater.combo" : "floater.score",
+        vars: { score: matched.score, combo: matched.combo },
         tone: matched.combo > 1 ? "combo" : "score",
       });
       patch.floaters = [...get().floaters, ...newFloaters];

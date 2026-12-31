@@ -1,5 +1,5 @@
-import { bindGameBridge } from "@fungame/game-sdk";
-import type { PlayState } from "@fungame/shared-types";
+import { bindGameBridge, type PlayState } from "@fungame/game-sdk";
+import { i18n } from "./game/i18n";
 import { sfx } from "./game/sfx";
 import { useGame } from "./game/store";
 
@@ -12,7 +12,7 @@ function applyMute(muted: boolean) {
   sfx.setMuted(muted);
 }
 
-/** 接入趣游盒子宿主：弹弓小鸟 3D */
+/** 接入趣游盒子宿主：弹弓小鸟 */
 export const bridge = bindGameBridge("bird", useGame, {
   mapping: {
     state: (s) => mapState(s),
@@ -29,7 +29,11 @@ export const bridge = bindGameBridge("bird", useGame, {
         applyMute(command.muted);
         break;
       case "init":
+        i18n.setLocale(command.settings.locale);
         applyMute(command.settings.muted);
+        break;
+      case "setLocale":
+        i18n.setLocale(command.locale);
         break;
       default:
         break;

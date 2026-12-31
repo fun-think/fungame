@@ -41,7 +41,7 @@ import { CoverImage } from "../components/CoverImage";
 import { GameCard } from "../components/GameCard";
 import { PosterModal } from "../components/PosterModal";
 import { useGames, useT } from "../i18n";
-import { assetUrl, platform, services } from "../lib/services";
+import { assetUrl, heroUrl, platform, services } from "../lib/services";
 import { timeAgo } from "../lib/format";
 import { useAppStore } from "../store/appStore";
 import { useShareStore } from "../store/dialogStore";
@@ -203,7 +203,7 @@ export function HomePage() {
         >
           <Box pos="absolute" inset={0}>
             <CoverImage
-              src={assetUrl(hero.cover)}
+              src={heroUrl(hero.cover)}
               alt={hero.title}
               title={hero.title}
               accent={hero.accent}
@@ -303,7 +303,7 @@ export function HomePage() {
                     <Group gap="sm" wrap="nowrap">
                       <Box w={76} style={{ borderRadius: 10, overflow: "hidden", flexShrink: 0 }}>
                         <CoverImage
-                          src={assetUrl(game.cover)}
+                          src={heroUrl(game.cover)}
                           alt={game.title}
                           title={game.title}
                           accent={game.accent}
@@ -418,7 +418,7 @@ export function HomePage() {
                   </Text>
                   <Box w={72} style={{ borderRadius: 10, overflow: "hidden", flexShrink: 0 }}>
                     <CoverImage
-                      src={assetUrl(game.cover)}
+                      src={heroUrl(game.cover)}
                       alt={game.title}
                       title={game.title}
                       accent={game.accent}

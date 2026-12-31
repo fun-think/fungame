@@ -5,8 +5,6 @@ export type ObstacleKind = "buoy" | "ring" | "barricade";
 export type PickupKind = "starfish" | "duck";
 
 export interface ObstacleSpec {
-  /** 中文名（教学 / 结算 / 调试） */
-  label: string;
   /** 半宽（碰撞盒，米） */
   halfW: number;
   /** 碰撞高度（玩家脚底高于此值即可越过，米） */
@@ -17,9 +15,9 @@ export interface ObstacleSpec {
 
 /** 障碍碰撞规格：浮标高而窄（建议转向躲避，极限起跳也能越过），圆环低矮（一跳即过），路障中等（跳或绕） */
 export const OBSTACLE_SPECS: Record<ObstacleKind, ObstacleSpec> = {
-  buoy: { label: "浮标", halfW: 0.54, height: 1.58, halfD: 0.56 },
-  ring: { label: "圆环", halfW: 0.7, height: 0.5, halfD: 0.55 },
-  barricade: { label: "路障", halfW: 0.76, height: 1.0, halfD: 0.5 },
+  buoy: { halfW: 0.54, height: 1.58, halfD: 0.56 },
+  ring: { halfW: 0.7, height: 0.5, halfD: 0.55 },
+  barricade: { halfW: 0.76, height: 1.0, halfD: 0.5 },
 };
 
 export const LANES = 3;
@@ -50,15 +48,15 @@ export function cruiseSpeedAt(s: number): number {
 export interface SpeedTier {
   /** 进入该速度档的瞬时速度阈值（m/s） */
   at: number;
+  /** 文案 key（见 i18n.ts 的 tier.N） */
   name: string;
-  en: string;
 }
 
 export const SPEED_TIERS: SpeedTier[] = [
-  { at: 0, name: "碧波顺流", en: "CALM CURRENT" },
-  { at: 18, name: "激流勇进", en: "RAPIDS" },
-  { at: 22.5, name: "狂涛骇浪", en: "WILD WAVES" },
-  { at: 28, name: "怒海飞驰", en: "MAELSTROM" },
+  { at: 0, name: "tier.0" },
+  { at: 18, name: "tier.1" },
+  { at: 22.5, name: "tier.2" },
+  { at: 28, name: "tier.3" },
 ];
 
 /** 降档滞回：速度回落到档位阈值以下 HYSTERESIS 才降档，避免在阈值附近来回闪烁 */

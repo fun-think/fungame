@@ -1,13 +1,6 @@
 import { useGame } from "../game/store";
+import { useT } from "../game/i18n";
 import type { Medal } from "../game/logic";
-
-const MEDAL_LABEL: Record<Medal, string> = {
-  none: "未获得",
-  bronze: "铜牌",
-  silver: "银牌",
-  gold: "金牌",
-  platinum: "白金",
-};
 
 const MEDAL_ICON: Record<Medal, string> = {
   none: "?",
@@ -25,6 +18,7 @@ interface HudProps {
 }
 
 export function Hud({ onPrimary, onRestart, onToggleMute, onTogglePause }: HudProps) {
+  const { t } = useT();
   const phase = useGame((s) => s.phase);
   const score = useGame((s) => s.score);
   const best = useGame((s) => s.best);
@@ -51,14 +45,16 @@ export function Hud({ onPrimary, onRestart, onToggleMute, onTogglePause }: HudPr
 
       {phase === "ready" && !paused ? (
         <div className="center fade">
-          <h1 className="title">WINGDASH 3D</h1>
-          <p className="subtitle">穿过水管间隙，飞得越远越好</p>
+          <h1 className="title">{t("brand.title")}</h1>
+          <p className="subtitle">{t("brand.subtitle")}</p>
+          <p className="subtitle lead">{t("ready.lead")}</p>
           <div className="hint" onClick={onPrimary}>
-            点击 / 按 <kbd>空格</kbd> 起飞
+            {t("ready.hintBefore")} <kbd>{t("key.space")}</kbd> {t("ready.hintAfter")}
           </div>
-          {best > 0 ? <p className="best-badge">最高 {best}</p> : null}
+          {best > 0 ? <p className="best-badge">{t("hud.best", { best })}</p> : null}
           <p className="subtitle" style={{ opacity: 0.75, fontSize: 14 }}>
-            <kbd>R</kbd> 重开 · <kbd>P</kbd> 暂停 · <kbd>M</kbd> 静音
+            <kbd>R</kbd> {t("ready.restart")} · <kbd>P</kbd> {t("ready.pause")} · <kbd>M</kbd>{" "}
+            {t("ready.mute")}
           </p>
         </div>
       ) : null}
@@ -66,10 +62,10 @@ export function Hud({ onPrimary, onRestart, onToggleMute, onTogglePause }: HudPr
       {paused ? (
         <div className="center fade">
           <h1 className="title" style={{ fontSize: "clamp(32px,6vw,64px)" }}>
-            已暂停
+            {t("paused.title")}
           </h1>
           <div className="hint" onClick={onPrimary}>
-            点击或按 <kbd>空格</kbd> 继续
+            {t("paused.hintBefore")} <kbd>{t("key.space")}</kbd> {t("paused.hintAfter")}
           </div>
         </div>
       ) : null}
@@ -77,27 +73,27 @@ export function Hud({ onPrimary, onRestart, onToggleMute, onTogglePause }: HudPr
       {showOver ? (
         <div className="center">
           <div className="panel fade" onPointerDown={(e) => e.stopPropagation()}>
-            <h2>游戏结束</h2>
+            <h2>{t("over.title")}</h2>
             <div className="rows">
               <div className="medal">
                 <div className={`disc ${medal}`}>{MEDAL_ICON[medal]}</div>
-                {MEDAL_LABEL[medal]}
+                {t(`medal.${medal}`)}
               </div>
               <div className="stats">
-                {newBest ? <span className="newbest">新纪录!</span> : null}
+                {newBest ? <span className="newbest">{t("over.newBest")}</span> : null}
                 <div className="stat">
-                  <span>本局</span>
+                  <span>{t("over.score")}</span>
                   <b>{score}</b>
                 </div>
                 <div className="stat">
-                  <span>最高</span>
+                  <span>{t("over.best")}</span>
                   <b>{best}</b>
                 </div>
               </div>
             </div>
             <div className="actions">
               <button className="btn" onClick={onRestart}>
-                再来一局 <kbd>空格</kbd>
+                {t("over.retry")} <kbd>{t("key.space")}</kbd>
               </button>
             </div>
           </div>
@@ -107,7 +103,7 @@ export function Hud({ onPrimary, onRestart, onToggleMute, onTogglePause }: HudPr
       <div className="topright">
         <button
           className="icon"
-          title={paused ? "继续" : "暂停"}
+          title={paused ? t("controls.resume") : t("controls.pause")}
           onClick={onTogglePause}
           onPointerDown={(e) => e.stopPropagation()}
         >
@@ -115,7 +111,7 @@ export function Hud({ onPrimary, onRestart, onToggleMute, onTogglePause }: HudPr
         </button>
         <button
           className="icon"
-          title={muted ? "取消静音" : "静音"}
+          title={muted ? t("controls.unmute") : t("controls.mute")}
           onClick={onToggleMute}
           onPointerDown={(e) => e.stopPropagation()}
         >
@@ -124,7 +120,7 @@ export function Hud({ onPrimary, onRestart, onToggleMute, onTogglePause }: HudPr
       </div>
 
       {playing && !showOver ? (
-        <div className="corner-note">最高 {best}</div>
+        <div className="corner-note">{t("hud.best", { best })}</div>
       ) : null}
     </div>
   );
