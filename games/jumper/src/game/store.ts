@@ -5,6 +5,7 @@ import {
   playJump,
   playLand,
   playStart,
+  setBgmScene,
   setChargeLevel,
   setMuted as setAudioMuted,
   startCharge,
@@ -104,6 +105,7 @@ export const useGame = create<GameStore>((set, get) => ({
     const state = get();
     stopCharge();
     setAudioMuted(state.muted);
+    setBgmScene("playing");
     unlockAudio();
     playStart();
     const platforms = createInitialPlatforms();
@@ -127,6 +129,8 @@ export const useGame = create<GameStore>((set, get) => ({
   goHome: () => {
     const state = get();
     stopCharge();
+    setBgmScene("menu");
+    unlockAudio();
     const platforms = createInitialPlatforms();
     set({
       phase: "ready",
@@ -293,6 +297,7 @@ export const useGame = create<GameStore>((set, get) => ({
   finishGameOver: () => {
     const state = get();
     if (state.phase !== "falling") return;
+    setBgmScene("over");
     const best = Math.max(state.best, state.score);
     const eventId = state.eventSeq + 1;
     saveProgress({ best, bestCombo: state.bestCombo, muted: state.muted });

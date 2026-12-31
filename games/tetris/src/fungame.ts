@@ -1,4 +1,5 @@
 import { createGameBridge, type PlayState } from "@fungame/game-sdk";
+import { audio } from "./game/audio";
 import type { TetrisEngine } from "./game/engine";
 import { i18n } from "./game/i18n";
 
@@ -8,6 +9,10 @@ export const bridge = createGameBridge("tetris", {
     switch (command.type) {
       case "init":
         i18n.setLocale(command.settings.locale);
+        audio.setMuted(command.settings.muted);
+        break;
+      case "setMute":
+        audio.setMuted(command.muted);
         break;
       case "setLocale":
         i18n.setLocale(command.locale);

@@ -514,6 +514,35 @@ export const GAMES: GameMeta[] = [
     version: "1.0.0",
     online: true,
   },
+  {
+    id: "island",
+    title: "荒岛英雄",
+    subtitle: "3D 第一人称孤岛解放射击",
+    categories: ["shooter"],
+    tags: ["3D", "射击", "第一人称", "开放岛屿", "潜行", "动作", "Boss 战", "手柄", "触屏"],
+    accent: "#14b8a6",
+    accent2: "#ff8c42",
+    cover: "covers/island.jpg",
+    screenshots: screenshots("island"),
+    description:
+      "热带孤岛「翠潮岛」被海盗佣兵团黑鳍帮占据，军阀铁鲨盘踞铁鲨堡。第一人称孤岛解放射击：登岛侦察、举双筒望远镜标记守军，蹲入高草丛潜行或正面强攻，逐座清空珊瑚湾哨站、红树林伐木场、望海崖灯塔与铁鲨堡。打爆红色油桶、投掷燃烧瓶引燃草坡，火势顺风蔓延；敌人会奔向警报箱呼叫增援，提前击毁警报箱即可达成「寂静解放」。沿 XP 升级三选一（神枪手、潜行大师、纵火狂、消音器……），最后击败会召唤援军与投掷手雷的军阀铁鲨并升起义军旗帜；三档难度、激励广告复活与最高分排行。",
+    howToPlay:
+      "WASD 移动，鼠标视角（指针锁定），左键开火，右键瞄准，R 换弹，1-5 / Q / 滚轮切枪，E 互动 / 背后潜行击倒 / 升旗 / 开补给箱，F 近战，G 投掷燃烧瓶，H 使用医疗针，按住 V 举双筒望远镜标记敌人，C / Ctrl 蹲下（高草丛中蹲行可隐蔽），Shift 冲刺，Space 跳跃，Esc / P 暂停，M 静音。手柄与触屏已适配。清空据点守军后到旗杆升旗解放：未拉响警报即「寂静解放」额外加分，并解锁霰弹枪、狙击步枪或燃烧瓶容量与补给；解放三座前哨后攻入铁鲨堡。",
+    input: ["keyboard", "mouse", "gamepad", "touch"],
+    orientation: "landscape",
+    scoring: { type: "high", unit: "分", better: "higher" },
+    entry: "games/island/index.html",
+    adPlacements: ["revive"],
+    supportsPause: true,
+    heavy: true,
+    desktopRecommended: true,
+    featured: true,
+    rating: 4.8,
+    heat: 1760,
+    sortWeight: 99,
+    version: "1.0.0",
+    online: true,
+  },
 ];
 
 export const GAME_BY_ID: Record<string, GameMeta> = Object.fromEntries(

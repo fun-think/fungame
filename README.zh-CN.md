@@ -1,7 +1,7 @@
 # FunGame · 趣游盒子
 
 <p align="center">
-  <b>19 款完整可玩、封面级品质的 3D 游戏合集 — React 19 + Three.js + Tauri 2 打造的开源游戏大厅。</b>
+  <b>20 款完整可玩、封面级品质的 3D 游戏合集 — React 19 + Three.js + Tauri 2 打造的开源游戏大厅。</b>
 </p>
 
 <p align="center">
@@ -19,17 +19,17 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/lobby.jpg" alt="FunGame 游戏大厅 — 19 款可直接游玩的 3D 游戏" width="100%" />
+  <img src="docs/images/lobby.jpg" alt="FunGame 游戏大厅 — 20 款可直接游玩的 3D 游戏" width="100%" />
 </p>
 
 ---
 
 ## 为什么是 FunGame？
 
-- **19 款完整可玩的 3D 游戏，而不是演示 Demo。** 街机、益智解谜、塔防、横版平台、音游、棋牌、水上乐园滑道跑酷、3D 街机格斗、2.5D 俯视割草与反重力卡丁车大奖赛应有尽有，每款游戏都是独立的 Vite + Three.js 应用，并接入同一套大厅。
+- **20 款完整可玩的 3D 游戏，而不是演示 Demo。** 街机、益智解谜、塔防、横版平台、音游、棋牌、水上乐园滑道跑酷、3D 街机格斗、2.5D 俯视割草与反重力卡丁车大奖赛应有尽有，每款游戏都是独立的 Vite + Three.js 应用，并接入同一套大厅。
 - **一套代码，多端运行。** 同一份代码可以作为 **Web 页面**、**Windows 桌面应用**（Tauri 2）与 **移动端友好的响应式网页** 运行，支持键盘、鼠标、触屏与手柄。
 - **真正的游戏平台能力。** 账号身份、金币钱包、日/周/总排行榜、云存档、激励广告（可插拔 Provider）、邀请分享奖励、成绩海报、收藏与单游戏最高分，全部已经实现。
-- **端到端中英双语。** 大厅界面、游戏元数据、商店风格封面、海报、分享文案以及 **全部 19 款游戏的游戏内界面** 均支持简体中文 / English，可在顶部栏或设置页实时切换。
+- **端到端中英双语。** 大厅界面、游戏元数据、商店风格封面、海报、分享文案以及 **全部 20 款游戏的游戏内界面** 均支持简体中文 / English，可在顶部栏或设置页实时切换。
 - **默认零后端。** 内置完整的 Mock 服务层（localStorage / Tauri Store），`pnpm dev` 离线即可运行；改一个环境变量即可切换到自带的 Rust `axum + SQLite` 服务端。
 - **MIT 开源。** 可以随意 Fork：换掉游戏、保留大厅，或直接发布你自己的游戏盒子。
 
@@ -42,7 +42,7 @@
 | <img src="docs/images/games/3dball.jpg" alt="滚球奇旅封面" width="200" /><br/><sub><b>滚球奇旅</b> · 3D 物理滚球闯关</sub> | <img src="docs/images/games/bird.jpg" alt="弹弓小鸟封面" width="200" /><br/><sub><b>弹弓小鸟</b> · 3D 物理弹射破坏</sub> | <img src="docs/images/games/flappy.jpg" alt="扑翼飞行封面" width="200" /><br/><sub><b>扑翼飞行</b> · 低多边形 3D 飞跃挑战</sub> | <img src="docs/images/games/fruit.jpg" alt="水果切切乐封面" width="200" /><br/><sub><b>水果切切乐</b> · 3D 切水果连击挑战</sub> |
 | <img src="docs/images/games/jumper.jpg" alt="跳跳方块封面" width="200" /><br/><sub><b>跳跳方块</b> · 3D 蓄力跳跃挑战</sub> | <img src="docs/images/games/match3.jpg" alt="归位小屋封面" width="200" /><br/><sub><b>归位小屋</b> · 3D 收纳三消</sub> | <img src="docs/images/games/snake.jpg" alt="方块贪吃蛇封面" width="200" /><br/><sub><b>方块贪吃蛇</b> · 3D 经典街机</sub> | <img src="docs/images/games/tetris.jpg" alt="方块坠落封面" width="200" /><br/><sub><b>方块坠落</b> · 3D 固定视角方块堆叠</sub> |
 | <img src="docs/images/games/zombie.jpg" alt="植物守卫战封面" width="200" /><br/><sub><b>植物守卫战</b> · 3D 草坪塔防</sub> | <img src="docs/images/games/xiangqi.jpg" alt="楚河汉界封面" width="200" /><br/><sub><b>楚河汉界</b> · 3D 中国象棋对弈</sub> | <img src="docs/images/games/clover.jpg" alt="四叶草奇旅封面" width="200" /><br/><sub><b>四叶草奇旅</b> · 3D 卡通横版冒险</sub> | <img src="docs/images/games/mole.jpg" alt="锤锤地鼠封面" width="200" /><br/><sub><b>锤锤地鼠</b> · 3D 卡通打地鼠</sub> |
-| <img src="docs/images/games/rhythm.jpg" alt="节奏星球封面" width="200" /><br/><sub><b>节奏星球</b> · 3D 太空演唱会音游</sub> | <img src="docs/images/games/relic.jpg" alt="琳琅宝阁封面" width="200" /><br/><sub><b>琳琅宝阁</b> · 3D 国风珍宝连连看</sub> | <img src="docs/images/games/splash.jpg" alt="浪花滑道封面" width="200" /><br/><sub><b>浪花滑道</b> · 3D 水上乐园滑道跑酷</sub> |
+| <img src="docs/images/games/rhythm.jpg" alt="节奏星球封面" width="200" /><br/><sub><b>节奏星球</b> · 3D 太空演唱会音游</sub> | <img src="docs/images/games/relic.jpg" alt="琳琅宝阁封面" width="200" /><br/><sub><b>琳琅宝阁</b> · 3D 国风珍宝连连看</sub> | <img src="docs/images/games/splash.jpg" alt="浪花滑道封面" width="200" /><br/><sub><b>浪花滑道</b> · 3D 水上乐园滑道跑酷</sub> | <img src="docs/images/games/island.jpg" alt="荒岛英雄封面" width="200" /><br/><sub><b>荒岛英雄</b> · 3D 第一人称孤岛解放射击</sub> |
 | <img src="docs/images/games/topdown.jpg" alt="星野大割草封面" width="200" /><br/><sub><b>星野大割草</b> · 2.5D 俯视爽感割草</sub> | <img src="docs/images/games/fighter.jpg" alt="焰雷对决封面" width="200" /><br/><sub><b>焰雷对决</b> · 3D 街机格斗</sub> | <img src="docs/images/games/doudizhu.jpg" alt="茶馆斗地主封面" width="200" /><br/><sub><b>茶馆斗地主</b> · 3D 牌桌经典斗地主</sub> | <img src="docs/images/games/kart.jpg" alt="星环飞车封面" width="200" /><br/><sub><b>星环飞车</b> · 3D 反重力卡丁车大奖赛</sub> |
 
 <p align="center">
@@ -74,6 +74,7 @@
 | 17 | **焰雷对决 Blaze & Thunder** — 3D 街机格斗：烈焰拳豪「凌焰」对决惊雷腿姬「苍雷」，轻拳 / 重拳 / 腿法自由连段并取消成烈焰掌 / 苍雷破气功波、无敌升龙、下段扫堂腿与跳踢，攒满气槽释放带切入特写的超必杀连打，三档 AI 或本地双人、手柄与触屏三局两胜 | 动作冒险 | 键盘 / 鼠标 / 手柄 / 触屏 | 分数越高越好 |
 | 18 | **茶馆斗地主 Teahouse Dou Dizhu** — 3D 牌桌经典斗地主：3D 茶馆牌桌，叫分抢地主、三张底牌，完整斗地主牌型（顺子 / 连对 / 飞机 / 四带二 / 炸弹 / 王炸），三档牌力 AI 牌友与托管代打，炸弹与春天反春翻倍、单局赢豆计分 | 棋牌对弈 | 鼠标 / 键盘 / 触屏 | 单局赢豆（欢乐豆） |
 | 19 | **星环飞车 Cosmic Kart GP** — 3D 反重力卡丁车大奖赛：16 条主题赛道（4 座奖杯）、8 位动物车手、9 种名次加权道具，弯道漂移蓝 / 橙 / 紫三档 mini-turbo、跳台滑翔翼与 360° 特技、反重力悬浮过弯与旋转加速，50 / 100 / 150cc 三档引擎，单场竞速与四场积分大奖赛 | 竞速运动 | 键盘 / 手柄 / 触屏 | 星环积分 |
+| 20 | **荒岛英雄 Island Hero** — 3D 第一人称孤岛解放射击：举双筒望远镜侦察标记、蹲入高草丛潜行或正面强攻，自由攻克珊瑚湾哨站 / 红树林伐木场 / 望海崖灯塔 / 铁鲨堡四座据点；引爆连锁油桶、投掷燃烧瓶引燃草坡火势顺风蔓延，打掉警报箱或迎接增援，升级三选一技能（神枪手 / 潜行大师 / 纵火狂 / 消音器……），击败会召唤援军与投掷手雷的军阀铁鲨，三档难度与最高分排行 | 射击对抗 | 键盘 / 鼠标 / 手柄 / 触屏 | 分数越高越好 |
 
 每款游戏在大厅内都配有中英文双语封面（`covers/<id>.jpg` + `covers/<id>.en.jpg`）、无文字主视觉大图、两张实机截图与操作说明卡片。
 
@@ -179,7 +180,7 @@ fungame/
 │  │  ├─ public/            # 封面（<id>.jpg / <id>.en.jpg / <id>.hero.jpg）、截图、构建后的游戏（已 gitignore）
 │  │  └─ src-tauri/         # Tauri 2 Rust 壳
 │  └─ server/               # 可选 axum + SQLite 后端
-├─ games/                   # 19 款独立的 Three.js 游戏（各为一个 Vite 应用）
+├─ games/                   # 20 款独立的 Three.js 游戏（各为一个 Vite 应用）
 ├─ packages/
 │  ├─ game-registry/        # 游戏元数据、分类、计分、英文文案与 localizeGameMeta
 │  ├─ game-sdk/             # 宿主 ↔ 游戏桥（init、暂停、静音、语言、分数、结算、存档、广告、分享）+ createGameI18n
@@ -212,6 +213,14 @@ fungame/
 - 游戏元数据、计分单位、1080×1440 海报渲染、分享文案、Mock 钱包 / 邀请提示、时间格式化与商店封面均已按语言适配。
 - **游戏内界面**：每款游戏都维护 `src/game/i18n.ts` 中英词典（基于 [`@fungame/game-sdk`](packages/game-sdk/src/i18n.ts) 的 `createGameI18n({ zh, en })`）。宿主在 `init` 指令中下发 `settings.locale`，并在每次切换语言时推送 `{ type: "setLocale", locale }`，菜单、HUD、暂停 / 结算弹窗、道具名称与播报都会实时切换语言而无需重载；独立调试时可通过 `?locale=zh|en` 指定语言。
 - **双语封面**：`covers/<id>.jpg` 为简体中文封面，`covers/<id>.en.jpg` 为英文封面，`localizeGameMeta` 在英文模式下自动替换；`covers/<id>.hero.jpg` 为无文字主视觉，供中英文大厅与详情页的 Hero 横幅共用。
+
+## 项目简介与关键词
+
+**FunGame（趣游盒子）** 是一个 MIT 开源的 3D 游戏合集与大厅框架：内置 20 款完整可玩的 3D 游戏（街机、益智解谜、塔防、横版平台、音游、棋牌、格斗、竞速、割草、第一人称射击等），每款游戏都是独立的 Vite + Three.js 应用，接入同一套 React 19 + Mantine 大厅，并通过 Tauri 2 打包为 Windows 桌面应用。大厅内置账号、金币钱包、排行榜、云存档、激励广告、成绩海报、收藏与中英双语（含游戏内界面与双语封面），默认零后端，也可切换为自带的 Rust axum + SQLite 后端。
+
+**中文关键词**：3D 游戏合集 · 开源游戏 · 网页游戏 · 浏览器游戏 · HTML5 游戏 · 在线小游戏 · 游戏大厅 · 游戏盒子 · React Three Fiber · Three.js · React 19 · TypeScript · Vite · Tauri 2 · WebGL · WebGPU · Rust · 跨平台 · 中英双语 · 第一人称射击 · 塔防 · 音游 · 格斗 · 竞速 · 棋牌 · 三消 · 益智解谜 · 割草 · 独立游戏
+
+**English keywords**: 3D games, browser games, HTML5 games, open-source game, game collection, arcade, mini games, game launcher, Three.js, React Three Fiber, React, TypeScript, Vite, Tauri 2, WebGL, WebGPU, Rust, cross-platform, bilingual, first-person shooter, tower defense, rhythm game, fighting game, kart racing, board games, match-3, puzzle, horde survival, indie games, MIT license.
 
 ## 路线图
 

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { audio } from "./audio";
 import {
   BASE_INTERVAL,
   GRID,
@@ -89,6 +90,8 @@ export const useGame = create<GameStore>()((set, get) => ({
   best: loadBest(),
 
   start: () => {
+    audio.unlock();
+    audio.sfx("start");
     clock.progress = 1;
     set(playable());
   },
@@ -96,6 +99,7 @@ export const useGame = create<GameStore>()((set, get) => ({
   togglePause: () => {
     const { status } = get();
     if (status !== "running" && status !== "paused") return;
+    audio.sfx("pause");
     set({ status: status === "running" ? "paused" : "running" });
   },
 
@@ -105,6 +109,7 @@ export const useGame = create<GameStore>()((set, get) => ({
     // 只跟已经生效的方向比较,避免同一拍内连按两键导致 180 度掉头自杀
     if (d.x + dir.x === 0 && d.z + dir.z === 0) return;
     if (d.x === pendingDir.x && d.z === pendingDir.z) return;
+    audio.sfx("turn");
     set({ pendingDir: d });
   },
 
@@ -118,6 +123,7 @@ export const useGame = create<GameStore>()((set, get) => ({
 
     // 撞墙
     if (next.x < 0 || next.z < 0 || next.x >= GRID || next.z >= GRID) {
+      audio.sfx("die");
       set({ status: "over" });
       return;
     }
@@ -128,6 +134,7 @@ export const useGame = create<GameStore>()((set, get) => ({
     for (let i = 0; i < limit; i++) {
       const c = s.cells[i];
       if (c.x === next.x && c.z === next.z) {
+        audio.sfx("die");
         set({ status: "over" });
         return;
       }
@@ -135,6 +142,7 @@ export const useGame = create<GameStore>()((set, get) => ({
 
     const cells = [next, ...s.cells];
     if (!ate) cells.pop();
+    else audio.sfx("eat");
 
     const score = ate ? s.score + 1 : s.score;
     const best = Math.max(s.best, score);

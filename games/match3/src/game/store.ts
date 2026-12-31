@@ -112,6 +112,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (game.phase !== "menu") return;
     sound.unlockAudio();
     sound.playClick();
+    sound.setScene("playing");
     set({ game: startFromMenu(game), ...transientReset() });
   },
 
@@ -198,9 +199,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
       emitVfx({ type: "roomClear", origin: [0, 0.6, 0] });
     } else if (outcome.phase === "won") {
       sound.playWin();
+      sound.setScene("over");
       emitVfx({ type: "win", origin: [0, 0.6, 0] });
     } else if (outcome.phase === "lost") {
       sound.playLose();
+      sound.setScene("over");
       addTrauma(0.5);
     }
 
@@ -221,18 +224,21 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (game.phase !== "roomClear") return;
     sound.unlockAudio();
     sound.playClick();
+    sound.setScene("playing");
     set({ game: advanceRoom(game, LEVELS), ...transientReset() });
   },
 
   retryRoom() {
     sound.unlockAudio();
     sound.playClick();
+    sound.setScene("playing");
     set({ game: restartRoom(get().game, LEVELS), ...transientReset() });
   },
 
   restartGame() {
     sound.unlockAudio();
     sound.playClick();
+    sound.setScene("playing");
     set({ game: createGame(LEVELS, 0, 0, "playing"), ...transientReset() });
   },
 
@@ -240,6 +246,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { game } = get();
     if (game.phase !== "playing") return;
     sound.playClick();
+    sound.setScene("paused");
     set({ game: pauseGame(game) });
   },
 
@@ -247,6 +254,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { game } = get();
     if (game.phase !== "paused") return;
     sound.playClick();
+    sound.setScene("playing");
     set({ game: resumeGame(game) });
   },
 

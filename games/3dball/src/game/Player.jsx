@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { BallCollider, RigidBody, useRapier } from '@react-three/rapier'
 import * as THREE from 'three'
 import { PHASE, useGame } from './store'
+import { audio } from './audio'
 import { input } from './input'
 import {
   JUMP_IMPULSE,
@@ -28,6 +29,7 @@ export default function Player() {
   const wasGrounded = useRef(true)
   const direction = useRef(new THREE.Vector3())
   const lastVerticalSpeed = useRef(0)
+  const boostingRef = useRef(false)
 
   useEffect(() => {
     playerPosition.copy(SPAWN)
@@ -63,6 +65,7 @@ export default function Player() {
 
     if (!wasGrounded.current && grounded.current && lastVerticalSpeed.current < -1.5) {
       emitDust(new THREE.Vector3(position.x, position.y - RADIUS + 0.04, position.z), 12)
+      audio.sfx('land')
     }
     wasGrounded.current = grounded.current
     lastVerticalSpeed.current = playerVelocity.y
@@ -75,6 +78,7 @@ export default function Player() {
     if (phase !== PHASE.PLAYING) {
       input.jumpQueued = false
       input.padJumpQueued = false
+      boostingRef.current = false
       if (glow.current) glow.current.intensity = 4
       return
     }
@@ -88,6 +92,8 @@ export default function Player() {
     const boosting = input.boost || input.padBoost
     const force = boosting ? BOOST_FORCE : FORCE
     const maxSpeed = boosting ? BOOST_MAX_SPEED : MAX_SPEED
+    if (boosting && !boostingRef.current) audio.sfx('boost')
+    boostingRef.current = boosting
     if (glow.current) glow.current.intensity = boosting ? 9 : 4
 
     if (direction.current.lengthSq() > 0) {
@@ -112,6 +118,7 @@ export default function Player() {
     if (input.jumpQueued || input.padJumpQueued) {
       if (grounded.current) {
         rb.applyImpulse({ x: 0, y: JUMP_IMPULSE, z: 0 }, true)
+        audio.sfx('jump')
       }
       input.jumpQueued = false
       input.padJumpQueued = false

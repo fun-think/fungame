@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { PHASE, useGame } from './store'
+import { audio } from './audio'
 import { JUMP_IMPULSE, TriggerShake, playerBody, playerPosition } from './shared'
 
 const LAUNCH_SPEED = JUMP_IMPULSE * 1.5
@@ -35,6 +36,7 @@ export default function SpringPlatform({ segment, lane }) {
       const velocity = body.linvel()
       body.setLinvel({ x: velocity.x, y: LAUNCH_SPEED, z: velocity.z }, true)
       TriggerShake(0.15, 0.15)
+      audio.sfx('spring')
       armed.current = false
     }
   })

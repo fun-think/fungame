@@ -38,6 +38,8 @@ export interface Snapshot {
   level: number;
   status: Status;
   effects: ClearEffect[];
+  /** 方块落定的递增计数，供音效 / 动画订阅（非渲染用途） */
+  lockSeq: number;
 }
 
 const CLEAR_SCORE = [0, 100, 300, 500, 800];
@@ -60,6 +62,7 @@ function emptySnapshot(): Snapshot {
     level: 1,
     status: "over",
     effects: [],
+    lockSeq: 0,
   };
 }
 
@@ -218,6 +221,7 @@ export class TetrisEngine {
   private lock(): void {
     const { active, board } = this.snapshot;
     if (!active) return;
+    this.snapshot.lockSeq += 1;
     const next = board.map((row) => row.slice());
     for (const { x, y } of shapeCells(active.matrix)) {
       const bx = active.x + x;

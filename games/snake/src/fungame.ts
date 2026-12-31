@@ -1,4 +1,5 @@
 import { bindGameBridge, type PlayState } from "@fungame/game-sdk";
+import { audio } from "./game/audio";
 import { i18n } from "./game/i18n";
 import { useGame, type Status } from "./game/store";
 
@@ -21,6 +22,10 @@ export const bridge = bindGameBridge("snake", useGame, {
     switch (command.type) {
       case "init":
         i18n.setLocale(command.settings.locale);
+        audio.setMuted(command.settings.muted);
+        break;
+      case "setMute":
+        audio.setMuted(command.muted);
         break;
       case "setLocale":
         i18n.setLocale(command.locale);

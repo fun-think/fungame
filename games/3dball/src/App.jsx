@@ -5,7 +5,8 @@ import { installTouchControls } from '@fungame/game-sdk'
 import Scene from './game/Scene'
 import Hud from './ui/Hud'
 import Overlays from './ui/Overlays'
-import { useGame } from './game/store'
+import { audio } from './game/audio'
+import { PHASE, useGame } from './game/store'
 import { bindInput } from './game/input'
 import { useT } from './game/i18n'
 
@@ -14,6 +15,34 @@ export default function App() {
   const { locale, t } = useT()
 
   useEffect(() => bindInput(), [])
+
+  // 背景音乐随阶段切换，首次按键 / 触摸时解锁音频
+  useEffect(() => {
+    const sceneFor = (phase) => {
+      if (phase === PHASE.PLAYING) return 'playing'
+      if (phase === PHASE.GAMEOVER) return 'over'
+      return 'menu'
+    }
+    audio.setScene(sceneFor(useGame.getState().phase))
+    audio.startBgm()
+    const unsubscribe = useGame.subscribe((state, prev) => {
+      if (state.phase === prev.phase) return
+      audio.setScene(sceneFor(state.phase))
+      if (state.phase === PHASE.PLAYING) audio.sfx('start')
+      else if (state.phase === PHASE.GAMEOVER) {
+        audio.sfx('gameover')
+        audio.duck(1.2, 0.06)
+      }
+    })
+    const unlock = () => audio.unlock()
+    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('keydown', unlock)
+    return () => {
+      unsubscribe()
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [])
 
   // 触屏设备：左侧摇杆滚动，右侧跳跃 / 加速（文案随语言切换重建）
   useEffect(() => {

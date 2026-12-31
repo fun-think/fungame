@@ -1,5 +1,6 @@
 import useGame from '../game/store'
 import { useT } from '../game/i18n'
+import { playUi } from '../game/audio'
 
 export default function HUD() {
   const { locale, t } = useT()
@@ -43,7 +44,13 @@ export default function HUD() {
             <p className="subtitle">{t('brand.subtitle')}</p>
             <p className="tip">{t('menu.tipSlice')}</p>
             <p className="tip">{t('menu.tipBomb')}</p>
-            <button className="btn" onClick={start}>
+            <button
+              className="btn"
+              onClick={() => {
+                playUi()
+                start()
+              }}
+            >
               {t('menu.start')}
             </button>
           </div>
@@ -58,7 +65,13 @@ export default function HUD() {
               <h2 className="over-title">{reason === 'bomb' ? t('over.bomb') : t('over.miss')}</h2>
               <p className="final-score">{score}</p>
               <p className="tip">{t('over.best', { best })}</p>
-              <button className="btn" onClick={start}>
+              <button
+                className="btn"
+                onClick={() => {
+                  playUi()
+                  start()
+                }}
+              >
                 {t('over.retry')}
               </button>
             </div>

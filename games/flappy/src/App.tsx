@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { World } from "./game/world";
 import { FxSystem } from "./scene/fx";
 import { medalFor } from "./game/logic";
-import { sfx } from "./game/audio";
+import { sfx, type AudioScene } from "./game/audio";
 import { useGame } from "./game/store";
 import { GameScene } from "./scene/GameScene";
 import { Hud } from "./ui/Hud";
@@ -107,6 +107,23 @@ export function App() {
       useGame.getState().setMuted(true);
       sfx.setMuted(true);
     }
+  }, []);
+
+  // 背景音乐随游戏状态切换（菜单 / 游玩 / 暂停 / 结算）
+  useEffect(() => {
+    const sceneFor = (s: { phase: string; paused: boolean; settled: boolean }): AudioScene => {
+      if (s.phase === "ready") return "menu";
+      if (s.paused) return "paused";
+      if (s.phase === "dead") return s.settled ? "over" : "playing";
+      return "playing";
+    };
+    sfx.setScene(sceneFor(useGame.getState()));
+    sfx.startBgm();
+    return useGame.subscribe((state, prev) => {
+      const next = sceneFor(state);
+      const old = sceneFor(prev);
+      if (next !== old) sfx.setScene(next);
+    });
   }, []);
 
   // 仅开发构建暴露世界实例：便于在控制台/自动化里逐帧推演复现问题

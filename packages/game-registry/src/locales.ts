@@ -11,7 +11,7 @@ export interface GameTranslation {
   unit?: string;
 }
 
-/** 19 款游戏的英文元数据，键为 GameMeta.id */
+/** 20 款游戏的英文元数据，键为 GameMeta.id */
 export const GAME_EN: Record<string, GameTranslation> = {
   "3dball": {
     title: "Roll & Roll",
@@ -188,6 +188,16 @@ export const GAME_EN: Record<string, GameTranslation> = {
     howToPlay:
       "During bidding tap 1 / 2 / 3 or Pass (keys 0–3); a 3-point bid instantly makes you the landlord. Tap cards to select or deselect, then hit Play, Pass or Hint to cycle suggested combinations. Enter plays, Space hints, Q passes, Esc pauses, M mutes. The landlord leads; follow with the same pattern, same length and a higher rank, or beat anything with a bomb (the rocket beats everything). After two consecutive passes the last player to play leads a fresh trick. Toggle Auto any time to let the AI play your seat.",
     unit: "Beans",
+  },
+  island: {
+    title: "Island Hero",
+    subtitle: "3D first-person island liberation shooter",
+    tags: ["3D", "Shooter", "First-person", "Open Island", "Stealth", "Action", "Boss", "Gamepad", "Touch"],
+    description:
+      "The Blackfin Corsairs have seized Emerald Tide Island, and Warlord Ironfin rules from Ironfin Keep. Scout and tag guards with binoculars, slip through tall grass or charge in, and free four outposts: Coral Cove, Mangrove Sawmill, Seawatch Lighthouse and Ironfin Keep. Shoot red barrels, lob molotovs to set the slopes ablaze and watch the fire spread on the wind; guards run for the alarm box to call reinforcements, so destroy it first for a Silent Liberation bonus. Level up for three-way perk picks (Deadeye, Ghost, Pyromaniac, Suppressor and more), then defeat Ironfin and his summons, grenades and minigun to raise the rebel flag. Three difficulties, rewarded-ad revive and high-score rankings.",
+    howToPlay:
+      "WASD to move, mouse to look (pointer lock), LMB fire, RMB aim/scope, R reload, 1-5 / Q / wheel switch weapons, E interact / stealth takedown from behind / raise flag / open chests, F melee, G throw molotov, H use medkit, hold V for binocular tagging, C / Ctrl crouch (crouch in tall grass to hide), Shift sprint, Space jump, Esc / P pause, M mute. Gamepad and touch controls supported. Clear all guards then raise the outpost flag: no alarm means a Silent Liberation bonus plus a shotgun, sniper rifle or molotov capacity and supplies; free three outposts to open Ironfin Keep.",
+    unit: "pts",
   },
   zombie: {
     title: "Plant Defense",

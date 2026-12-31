@@ -1,8 +1,8 @@
 # FunGame
 
 <p align="center">
-  <b>19 finished, store-ready 3D games in one open arcade shell — built with React 19, Three.js and Tauri 2.</b><br/>
-  19 款完整可玩的 3D 游戏合集，一套开源的游戏大厅壳子。
+  <b>20 finished, store-ready 3D games in one open arcade shell — built with React 19, Three.js and Tauri 2.</b><br/>
+  20 款完整可玩的 3D 游戏合集，一套开源的游戏大厅壳子。
 </p>
 
 <p align="center">
@@ -20,17 +20,17 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/lobby-en.jpg" alt="FunGame lobby — 19 playable 3D games in one arcade shell" width="100%" />
+  <img src="docs/images/lobby-en.jpg" alt="FunGame lobby — 20 playable 3D games in one arcade shell" width="100%" />
 </p>
 
 ---
 
 ## Why FunGame?
 
-- **19 finished 3D games, not demos.** Arcade, puzzle, tower defense, platformers, rhythm, board games, water-park runner, a 3D arcade fighter, a 2.5D top-down horde-slayer and an anti-gravity kart grand prix — each is a self-contained Vite + Three.js app wired into one shell.
+- **20 finished 3D games, not demos.** Arcade, puzzle, tower defense, platformers, rhythm, board games, water-park runner, a 3D arcade fighter, a 2.5D top-down horde-slayer, an anti-gravity kart grand prix and a first-person island-liberation shooter — each is a self-contained Vite + Three.js app wired into one shell.
 - **One shell, many surfaces.** The same codebase runs as a **Web page**, a **Windows desktop app** (Tauri 2) and a **mobile-friendly** responsive web app, with keyboard + mouse + touch + gamepad support.
 - **Real game platform features.** Accounts, coins wallet, daily leaderboards, cloud saves, rewarded ads (pluggable provider), invite/share rewards, score posters, favorites and per-game best scores are all implemented.
-- **Bilingual end to end.** The host UI, game metadata, store covers, posters, share copy and **the in-game UI of all 19 games** are localized in Simplified Chinese and English, and switch live from the header or Settings.
+- **Bilingual end to end.** The host UI, game metadata, store covers, posters, share copy and **the in-game UI of all 20 games** are localized in Simplified Chinese and English, and switch live from the header or Settings.
 - **Zero-backend by default.** Ships with a complete Mock service layer (localStorage / Tauri Store) so `pnpm dev` works offline; flip one env var to use the included Rust `axum + SQLite` server.
 - **Open and MIT licensed.** Fork it, swap the games, keep the shell, or ship your own arcade.
 
@@ -43,7 +43,7 @@ Every game ships a professionally composed store cover (1536×960) in both Simpl
 | <img src="docs/images/games/3dball.en.jpg" alt="Roll &amp; Roll cover" width="200" /><br/><sub><b>Roll &amp; Roll</b> · 3D physics marble adventure</sub> | <img src="docs/images/games/bird.en.jpg" alt="Slingshot Birds cover" width="200" /><br/><sub><b>Slingshot Birds</b> · 3D physics destruction</sub> | <img src="docs/images/games/flappy.en.jpg" alt="Wingdash cover" width="200" /><br/><sub><b>Wingdash</b> · Low-poly 3D arcade flyer</sub> | <img src="docs/images/games/fruit.en.jpg" alt="Fruit Slice cover" width="200" /><br/><sub><b>Fruit Slice</b> · 3D slicing arcade</sub> |
 | <img src="docs/images/games/jumper.en.jpg" alt="Leap Blocks cover" width="200" /><br/><sub><b>Leap Blocks</b> · 3D charge-and-hop arcade</sub> | <img src="docs/images/games/match3.en.jpg" alt="Tidy Home cover" width="200" /><br/><sub><b>Tidy Home</b> · 3D tidy-up match-3</sub> | <img src="docs/images/games/snake.en.jpg" alt="Snake 3D cover" width="200" /><br/><sub><b>Snake 3D</b> · Classic arcade reborn</sub> | <img src="docs/images/games/tetris.en.jpg" alt="Cubefall cover" width="200" /><br/><sub><b>Cubefall</b> · 3D block-stacking puzzle</sub> |
 | <img src="docs/images/games/zombie.en.jpg" alt="Plant Defense cover" width="200" /><br/><sub><b>Plant Defense</b> · 3D lawn tower defense</sub> | <img src="docs/images/games/xiangqi.en.jpg" alt="Chu He Han Jie cover" width="200" /><br/><sub><b>Chu He Han Jie</b> · 3D Chinese chess</sub> | <img src="docs/images/games/clover.en.jpg" alt="Clover Quest cover" width="200" /><br/><sub><b>Clover Quest</b> · 3D cartoon platform adventure</sub> | <img src="docs/images/games/mole.en.jpg" alt="Whack-a-Mole cover" width="200" /><br/><sub><b>Whack-a-Mole</b> · 3D cartoon whack-a-mole</sub> |
-| <img src="docs/images/games/rhythm.en.jpg" alt="Rhythm Planet cover" width="200" /><br/><sub><b>Rhythm Planet</b> · 3D cosmic concert rhythm</sub> | <img src="docs/images/games/relic.en.jpg" alt="Relic Link cover" width="200" /><br/><sub><b>Relic Link</b> · 3D Chinese treasure link puzzle</sub> | <img src="docs/images/games/splash.en.jpg" alt="Splash Rush cover" width="200" /><br/><sub><b>Splash Rush</b> · 3D water-park slide runner</sub> |
+| <img src="docs/images/games/rhythm.en.jpg" alt="Rhythm Planet cover" width="200" /><br/><sub><b>Rhythm Planet</b> · 3D cosmic concert rhythm</sub> | <img src="docs/images/games/relic.en.jpg" alt="Relic Link cover" width="200" /><br/><sub><b>Relic Link</b> · 3D Chinese treasure link puzzle</sub> | <img src="docs/images/games/splash.en.jpg" alt="Splash Rush cover" width="200" /><br/><sub><b>Splash Rush</b> · 3D water-park slide runner</sub> | <img src="docs/images/games/island.en.jpg" alt="Island Hero cover" width="200" /><br/><sub><b>Island Hero</b> · 3D first-person island liberation shooter</sub> |
 | <img src="docs/images/games/topdown.en.jpg" alt="Mowstar cover" width="200" /><br/><sub><b>Mowstar</b> · 2.5D top-down horde-slayer</sub> | <img src="docs/images/games/fighter.en.jpg" alt="Blaze &amp; Thunder cover" width="200" /><br/><sub><b>Blaze &amp; Thunder</b> · 3D arcade fighting</sub> | <img src="docs/images/games/doudizhu.en.jpg" alt="Teahouse Dou Dizhu cover" width="200" /><br/><sub><b>Teahouse Dou Dizhu</b> · 3D classic card table</sub> | <img src="docs/images/games/kart.en.jpg" alt="Cosmic Kart GP cover" width="200" /><br/><sub><b>Cosmic Kart GP</b> · 3D anti-gravity kart grand prix</sub> |
 
 <p align="center">
@@ -75,6 +75,7 @@ Every game ships a professionally composed store cover (1536×960) in both Simpl
 | 17 | **Blaze & Thunder** — 3D arcade fighting: Ling Yan the Blazing Fist faces Cang Lei the Thunder Step — chain lights, heavies and kicks and cancel into fireballs, invincible rising dragon uppercuts, sweeping lows and jump kicks, then spend a full gauge on a cinematic Super Art barrage; three AI tiers or local 2P, gamepad and touch in a best-of-three showdown | Action | KB / Mouse / Gamepad / Touch | High score |
 | 18 | **Teahouse Dou Dizhu** — 3D classic card table: a 3D teahouse Dou Dizhu table — bid for landlord, claim the three bottom cards and play the full rule set (straights, consecutive pairs, airplanes, four-with-two, bombs, rocket) against two AI rivals across three skill tiers, with hints, auto-play and multipliers for bombs, spring and anti-spring | Board | Mouse / KB / Touch | Best single-round bean win |
 | 19 | **Cosmic Kart GP** — 3D anti-gravity kart grand prix: 16 themed circuits across four cups, eight animal racers, nine rank-weighted items, blue / orange / purple drift mini-turbos, glider ramps and 360° air tricks, anti-gravity hover zones with spin boosts, 50 / 100 / 150cc classes, single races and four-race point grand prixs | Racing | KB / Gamepad / Touch | Star points |
+| 20 | **Island Hero** — 3D first-person island liberation shooter: scout and tag guards with binoculars, sneak through tall grass or charge in, free four Blackfin outposts (Coral Cove, Mangrove Sawmill, Seawatch Lighthouse, Ironfin Keep), blow up chain-reacting barrels, set grass slopes ablaze with molotovs, silence or survive the alarm reinforcements, pick one of three perks on every level-up and defeat Warlord Ironfin; three difficulties and high-score rankings | Shooters | Keyboard / Mouse / Gamepad / Touch | Higher score |
 
 Every game also ships a localized store cover (`covers/<id>.jpg` + `covers/<id>.en.jpg`), a text-free hero banner, two in-game screenshots and a how-to-play card inside the app.
 
@@ -180,7 +181,7 @@ fungame/
 │  │  ├─ public/            # covers (<id>.jpg / <id>.en.jpg / <id>.hero.jpg), screenshots, built games (git-ignored)
 │  │  └─ src-tauri/         # Tauri 2 Rust shell
 │  └─ server/               # Optional axum + SQLite backend
-├─ games/                   # 19 standalone Three.js games (one Vite app each)
+├─ games/                   # 20 standalone Three.js games (one Vite app each)
 ├─ packages/
 │  ├─ game-registry/        # Game metadata, categories, scores, en translations, localizeGameMeta
 │  ├─ game-sdk/             # Host ↔ game bridge (init, pause, mute, locale, score, gameOver, save, ad, share) + createGameI18n
@@ -213,6 +214,14 @@ The host owns all platform concerns (coins, leaderboards, saves, ads, sharing, l
 - Game metadata, scoring units, the 1080×1440 poster renderer, share copy, mock wallet/invite messages, time formatting and the store covers are all locale-aware.
 - **In-game UI:** every game keeps a `src/game/i18n.ts` dictionary built with `createGameI18n({ zh, en })` from [`@fungame/game-sdk`](packages/game-sdk/src/i18n.ts). The host passes `locale` in the `init` command (`settings.locale`) and pushes `{ type: "setLocale", locale }` on every live switch, so menus, HUDs, overlays, item names and announcements all change language without reloading. Standalone dev builds accept `?locale=zh|en`.
 - **Localized covers:** `covers/<id>.jpg` holds the Simplified Chinese cover and `covers/<id>.en.jpg` the English one; `localizeGameMeta` swaps them for English, while `covers/<id>.hero.jpg` (text-free key art) powers the lobby and detail hero banners in both languages.
+
+## About & Keywords
+
+**FunGame** is an MIT-licensed, open-source 3D game collection and arcade shell: 20 complete, store-ready browser games — arcade, puzzle, tower defense, platformer, rhythm, board and card games, a 3D fighter, anti-gravity kart racing, a top-down horde-slayer and a first-person island-liberation shooter — each a standalone Vite + Three.js app wired into one React 19 + Mantine lobby and packaged with Tauri 2 for Windows desktop and mobile-friendly Web. The shell ships accounts, a coins wallet, leaderboards, cloud saves, rewarded ads, shareable score posters, favorites and live Simplified Chinese / English localization (including in-game UI and store covers). It runs with zero backend out of the box and can switch to the bundled Rust axum + SQLite server with one env var.
+
+**English keywords**: 3D games, browser games, HTML5 games, web games, open-source game, game collection, arcade, mini games, game launcher, Three.js, React Three Fiber, React, TypeScript, Vite, Tauri 2, WebGL, WebGPU, Rust, cross-platform, bilingual, first-person shooter, tower defense, rhythm game, fighting game, kart racing, board games, match-3, puzzle, horde survival, indie games, MIT license.
+
+**中文关键词**：3D 游戏合集 · 开源游戏 · 网页游戏 · 浏览器游戏 · HTML5 游戏 · 在线小游戏 · 游戏大厅 · 游戏盒子 · React Three Fiber · Three.js · React 19 · TypeScript · Vite · Tauri 2 · WebGL · WebGPU · Rust · 跨平台 · 中英双语 · 第一人称射击 · 塔防 · 音游 · 格斗 · 竞速 · 棋牌 · 三消 · 益智解谜 · 割草 · 独立游戏
 
 ## Roadmap
 

@@ -432,7 +432,7 @@ function PlaySession({ game }: { game: GameMeta }) {
         ref={iframeRef}
         src={iframeSrc}
         title={game.title}
-        allow="autoplay; fullscreen; gamepad"
+        allow="autoplay; fullscreen; gamepad; pointer-lock"
         allowFullScreen
         style={{
           position: "absolute",

@@ -1,8 +1,8 @@
 # WINGDASH · 扑翼飞行
 
 用 Three.js（React Three Fiber）实现的 3D 扑翼飞行小游戏：一只低多边形小鸟在草地上空穿行于水管之间，
-点击 / 空格拍翅，撞管或落地即结束。模型、地面贴图、天空、音效都由代码生成，
-只有远景视差背景用了外部 CC0 素材（见下方「素材与授权」）。
+点击 / 空格拍翅，撞管或落地即结束。模型、地面贴图、天空由代码生成，
+音效与背景音乐由代码通过 WebAudio 实时合成（零音频资源），只有远景视差背景用了外部 CC0 素材（见下方「素材与授权」）。
 
 ![游戏中](docs/state-play.png)
 
@@ -33,7 +33,7 @@ src/
     world.ts      # 世界状态机：ready → playing → dead，水管池回收复用
     rng.ts        # mulberry32 确定性随机源
     store.ts      # zustand：只存 UI 需要的状态（阶段/分数/最高/静音/暂停）
-    audio.ts      # WebAudio 实时合成音效
+    audio.ts      # WebAudio 实时合成音效 + 实时步进音序器合成循环 BGM
   scene/          # three 侧：每帧把 World 的数值抄进 mesh 的 transform
     GameScene.tsx # 唯一的一帧循环：推演世界 → 写小鸟/水管/视差/相机
     Bird.tsx  Pipes.tsx  Environment3D.tsx  SkyDome.tsx  Particles.tsx
@@ -96,7 +96,7 @@ public/bg/          # 加工后的背景贴图 + LICENSE.txt（来源/授权/加
 
 ## 已知边界
 
-- 音频用 WebAudio 现场合成，第一次用户手势后才创建 `AudioContext`（浏览器自动播放策略）。
+- 音效与循环背景音乐全部由 WebAudio 实时合成（振荡器 / 滤波噪声 + 步进音序器），不加载任何音频文件；第一次用户手势后才创建 `AudioContext` 并开始播放（浏览器自动播放策略）。
 - 依赖只保留实际用到的 `three`、`@react-three/fiber`、`zustand`、`react`（模板里的
   `@react-three/rapier`、`ecctrl`、`@react-three/uikit` 等冗余依赖已移除）。
 - 开发构建会把世界实例挂在 `window.__flappy`（`import.meta.env.DEV` 才生效），方便在控制台

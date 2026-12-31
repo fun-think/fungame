@@ -51,11 +51,18 @@ export function Hud() {
               const value = !muted;
               setMuted(value);
               sfx.setMuted(value);
+              sfx.ui();
             }}
           >
             {muted ? t("hud.audioOff") : t("hud.audioOn")}
           </button>
-          <button className="ghost-btn" onClick={retryLevel}>
+          <button
+            className="ghost-btn"
+            onClick={() => {
+              sfx.ui();
+              retryLevel();
+            }}
+          >
             {t("hud.restart")}
           </button>
         </div>
@@ -73,7 +80,13 @@ export function Hud() {
               <b>{formatScore(score)}</b>
             </p>
             <div className="actions">
-              <button className="primary-btn" onClick={nextLevel}>
+              <button
+                className="primary-btn"
+                onClick={() => {
+                  sfx.ui();
+                  nextLevel();
+                }}
+              >
                 {isLastLevel ? t("cleared.results") : t("cleared.next")}
               </button>
             </div>
@@ -90,10 +103,22 @@ export function Hud() {
               {pigsLeft === 1 ? t("failed.textOne", { count: pigsLeft }) : t("failed.text", { count: pigsLeft })}
             </p>
             <div className="actions">
-              <button className="primary-btn" onClick={retryLevel}>
+              <button
+                className="primary-btn"
+                onClick={() => {
+                  sfx.ui();
+                  retryLevel();
+                }}
+              >
                 {t("failed.retry")}
               </button>
-              <button className="ghost-btn wide" onClick={restartGame}>
+              <button
+                className="ghost-btn wide"
+                onClick={() => {
+                  sfx.ui();
+                  restartGame();
+                }}
+              >
                 {t("failed.restart")}
               </button>
             </div>
@@ -111,7 +136,13 @@ export function Hud() {
               <b>{formatScore(score)}</b>
             </p>
             <div className="actions">
-              <button className="primary-btn" onClick={restartGame}>
+              <button
+                className="primary-btn"
+                onClick={() => {
+                  sfx.ui();
+                  restartGame();
+                }}
+              >
                 {t("finished.again")}
               </button>
             </div>

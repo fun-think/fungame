@@ -29,6 +29,7 @@ apps/client/src-tauri/target/
 .claude
 .mcp.json
 skills-lock.json
+games/*/artifacts/
 
 # 文档：除 README 外的 Markdown 文件不提交
 *.md

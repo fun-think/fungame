@@ -1,4 +1,5 @@
 import { PHASE, useGame } from '../game/store'
+import { audio } from '../game/audio'
 import { releaseInput } from '../game/input'
 import { useT } from '../game/i18n'
 
@@ -48,6 +49,7 @@ export default function Overlays() {
           type="button"
           className="restart"
           onClick={() => {
+            audio.sfx('ui')
             releaseInput()
             restart()
           }}

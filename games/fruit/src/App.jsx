@@ -5,10 +5,17 @@ import FruitField from './components/FruitField'
 import Blade from './components/Blade'
 import HUD from './components/HUD'
 import { addPoint, setPressing } from './game/pointer'
+import { setScene, startBgm, unlockAudio } from './game/audio'
+import useGame from './game/store'
+
+const sceneFor = (status) => (status === 'menu' ? 'menu' : status === 'playing' ? 'playing' : 'over')
 
 export default function App() {
   useEffect(() => {
-    const onDown = () => setPressing(true)
+    const onDown = () => {
+      unlockAudio()
+      setPressing(true)
+    }
     const onUp = () => setPressing(false)
     const onMove = (e) => addPoint(e.clientX, e.clientY, e.pointerType)
 
@@ -18,7 +25,18 @@ export default function App() {
     window.addEventListener('pointerleave', onUp)
     window.addEventListener('pointermove', onMove)
 
+    // 背景音乐随游戏状态切换，首次触摸 / 按键时解锁音频
+    setScene(sceneFor(useGame.getState().status))
+    startBgm()
+    const unsubscribe = useGame.subscribe((state, prev) => {
+      if (state.status !== prev.status) setScene(sceneFor(state.status))
+    })
+    const unlock = () => unlockAudio()
+    window.addEventListener('keydown', unlock)
+
     return () => {
+      unsubscribe()
+      window.removeEventListener('keydown', unlock)
       window.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)

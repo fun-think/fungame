@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { CylinderCollider, RigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 import { PHASE, useGame } from './store'
+import { audio } from './audio'
 import { playerPosition } from './shared'
 import { emitCoinSparkle } from './particles'
 
@@ -36,6 +37,7 @@ export default function Coin({ position }) {
     state.picked = true
     state.bob = visual.current ? visual.current.position.y : 0
     useGame.getState().addCoin()
+    audio.sfx('coin')
     emitCoinSparkle(worldPos.current)
   }
 

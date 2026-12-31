@@ -33,7 +33,7 @@ src/
     layout.ts                世界与收纳盒槽位布局常量
     store.ts                 zustand 状态、飘字 / 消除动画残留 / 震动 / 音效触发
     feel.ts                  trauma 镜头震动、减少动态效果偏好
-    sound.ts                 Web Audio 合成音效（无音频资源文件）
+    sound.ts                 Web Audio 实时合成音效与循环背景音乐（无音频资源文件）
     vfxBus.ts                特效事件总线
   components/
     Scene.tsx                灯光、镜头（含移动端拉远与震动）、QA 钩子 window.__match3

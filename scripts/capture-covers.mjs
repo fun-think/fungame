@@ -39,6 +39,7 @@ const TUNING = {
   fighter: { wait: 9000, playWait: 250, query: "debug=1&post=0&low=1" },
   doudizhu: { wait: 5200, playWait: 2000, query: "debug=1" },
   kart: { wait: 4200, playWait: 2400, query: "debug=1" },
+  island: { wait: 9000, playWait: 650, query: "debug=1" },
 };
 
 const EDGE_CANDIDATES = [
@@ -275,6 +276,28 @@ const ACTIONS = {
       f.startMove(0, "super");
       f.step(22);
     }).catch(() => {});
+  },
+  // 荒岛英雄：点「开始登岛」，传送到珊瑚湾哨站外举枪瞄向据点并按住开火，截取枪口火光 / 曳光与警报交火的画面
+  island: async (page) => {
+    await page.locator(".btn-start").click().catch(() => {});
+    await page
+      .waitForFunction(() => window.__island?.store.getState().phase === "playing", null, { timeout: 30000 })
+      .catch(() => {});
+    await page.waitForTimeout(1400);
+    await page.evaluate(() => {
+      const z = window.__island;
+      if (!z) return;
+      const e = z.engine();
+      z.tp(49, 52);
+      const dx = 59 - e.player.x;
+      const dz = 43 - e.player.z;
+      z.look(Math.atan2(-dx, -dz), -0.035);
+    });
+    await page.waitForTimeout(3600);
+    await page.evaluate(() => {
+      const z = window.__island;
+      if (z) z.input.fire = true;
+    });
   },
   // 塔防：先点「开始游戏」，用数字键选卡并在草坪上放两张，再等僵尸走进画面
   zombie: async (page) => {

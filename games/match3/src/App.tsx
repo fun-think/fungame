@@ -14,6 +14,10 @@ export default function App() {
     sound.setAudioMuted(muted);
   }, [muted]);
 
+  useEffect(() => {
+    sound.startBgm();
+  }, []);
+
   return (
     <div className="app" data-room={roomId} onPointerDownCapture={() => sound.unlockAudio()}>
       <Canvas

@@ -1,51 +1,93 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import Scene from "./three/Scene";
 import { useGame } from "./game/useGame";
 import { useT } from "./game/i18n";
 import type { TetrisEngine } from "./game/engine";
-import { unlockAudio } from "./game/audio";
+import { audio } from "./game/audio";
 import { COLORS, SHAPES, shapeCells, type PieceType } from "./game/pieces";
 
-function useControls(engine: TetrisEngine) {
+/** 包装操作并触发对应音效（落定 / 消行 / 暂停 / 结束由 useGame 的帧循环监听快照） */
+function usePlayerActions(engine: TetrisEngine) {
+  return useMemo(() => {
+    const move = (dir: -1 | 1) => {
+      const before = engine.getSnapshot();
+      engine.move(dir);
+      if (engine.getSnapshot().active !== before.active) audio.sfx("move");
+    };
+    const rotate = (dir: 1 | -1) => {
+      const before = engine.getSnapshot();
+      engine.rotate(dir);
+      if (engine.getSnapshot().active !== before.active) audio.sfx("rotate");
+    };
+    const softDrop = () => {
+      const before = engine.getSnapshot();
+      engine.softDrop();
+      if (engine.getSnapshot().active !== before.active) audio.sfx("softdrop");
+    };
+    const hardDrop = () => {
+      const before = engine.getSnapshot();
+      if (before.status !== "playing" || !before.active) return;
+      engine.hardDrop();
+      audio.sfx("harddrop");
+    };
+    const hold = () => {
+      const before = engine.getSnapshot();
+      if (before.status !== "playing" || !before.active || !before.canHold) return;
+      engine.hold();
+      audio.sfx("hold");
+    };
+    const togglePause = () => engine.togglePause();
+    const start = () => {
+      const before = engine.getSnapshot().status;
+      engine.start();
+      if (before === "playing") audio.sfx("start");
+    };
+    return { move, rotate, softDrop, hardDrop, hold, togglePause, start };
+  }, [engine]);
+}
+
+type PlayerActions = ReturnType<typeof usePlayerActions>;
+
+function useControls(actions: PlayerActions) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       switch (e.code) {
         case "ArrowLeft":
           e.preventDefault();
-          engine.move(-1);
+          actions.move(-1);
           break;
         case "ArrowRight":
           e.preventDefault();
-          engine.move(1);
+          actions.move(1);
           break;
         case "ArrowDown":
           e.preventDefault();
-          engine.softDrop();
+          actions.softDrop();
           break;
         case "ArrowUp":
         case "KeyX":
           e.preventDefault();
-          engine.rotate(1);
+          actions.rotate(1);
           break;
         case "KeyZ":
         case "ControlLeft":
           e.preventDefault();
-          engine.rotate(-1);
+          actions.rotate(-1);
           break;
         case "Space":
           e.preventDefault();
-          engine.hardDrop();
+          actions.hardDrop();
           break;
         case "KeyC":
         case "ShiftLeft":
-          engine.hold();
+          actions.hold();
           break;
         case "KeyP":
         case "Escape":
-          engine.togglePause();
+          actions.togglePause();
           break;
         case "KeyR":
-          engine.start();
+          actions.start();
           break;
         default:
           break;
@@ -53,7 +95,7 @@ function useControls(engine: TetrisEngine) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [engine]);
+  }, [actions]);
 }
 
 function MiniPiece({ type, cell = 15 }: { type: PieceType; cell?: number }) {
@@ -91,10 +133,11 @@ function MiniPiece({ type, cell = 15 }: { type: PieceType; cell?: number }) {
 export default function App() {
   const { state, engine } = useGame();
   const { locale, t } = useT();
-  useControls(engine);
+  const actions = usePlayerActions(engine);
+  useControls(actions);
 
   useEffect(() => {
-    const unlock = () => unlockAudio();
+    const unlock = () => audio.unlock();
     window.addEventListener("pointerdown", unlock, { once: true });
     window.addEventListener("keydown", unlock, { once: true });
     return () => {
@@ -182,28 +225,28 @@ export default function App() {
         </section>
 
         <footer className="touch">
-          <button onPointerDown={() => engine.hold()} aria-label={t("aria.hold")}>
+          <button onPointerDown={() => actions.hold()} aria-label={t("aria.hold")}>
             {t("touch.hold")}
           </button>
-          <button onPointerDown={() => engine.rotate(-1)} aria-label={t("aria.rotateLeft")}>
+          <button onPointerDown={() => actions.rotate(-1)} aria-label={t("aria.rotateLeft")}>
             ⟲
           </button>
-          <button onPointerDown={() => engine.move(-1)} aria-label={t("aria.moveLeft")}>
+          <button onPointerDown={() => actions.move(-1)} aria-label={t("aria.moveLeft")}>
             ←
           </button>
-          <button onPointerDown={() => engine.softDrop()} aria-label={t("aria.softDrop")}>
+          <button onPointerDown={() => actions.softDrop()} aria-label={t("aria.softDrop")}>
             ↓
           </button>
-          <button onPointerDown={() => engine.move(1)} aria-label={t("aria.moveRight")}>
+          <button onPointerDown={() => actions.move(1)} aria-label={t("aria.moveRight")}>
             →
           </button>
-          <button onPointerDown={() => engine.rotate(1)} aria-label={t("aria.rotateRight")}>
+          <button onPointerDown={() => actions.rotate(1)} aria-label={t("aria.rotateRight")}>
             ⟳
           </button>
-          <button className="wide" onPointerDown={() => engine.hardDrop()} aria-label={t("aria.hardDrop")}>
+          <button className="wide" onPointerDown={() => actions.hardDrop()} aria-label={t("aria.hardDrop")}>
             {t("touch.drop")}
           </button>
-          <button onPointerDown={() => engine.togglePause()} aria-label={t("aria.pause")}>
+          <button onPointerDown={() => actions.togglePause()} aria-label={t("aria.pause")}>
             Ⅱ
           </button>
         </footer>
@@ -219,7 +262,7 @@ export default function App() {
               )}
               <button
                 className="primary"
-                onPointerDown={() => (status === "paused" ? engine.togglePause() : engine.start())}
+                onPointerDown={() => (status === "paused" ? actions.togglePause() : actions.start())}
               >
                 {status === "paused" ? t("action.resume") : t("action.retry")}
               </button>
